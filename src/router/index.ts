@@ -15,6 +15,7 @@ const router = createRouter({
       name: "login",
       component: LoginComponent,
     },
+//TODO: Create the path to /register
   ],
 });
 
