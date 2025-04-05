@@ -16,9 +16,9 @@
 </template>
 
 <script setup lang="ts">
+import Button from '@/components/ui/button/Button.vue';
+import Input from '@/components/ui/input/Input.vue';
 import { useRouter } from 'vue-router';
-import Button from './ui/button/Button.vue';
-import Input from './ui/input/Input.vue';
 
 const router = useRouter();
 
