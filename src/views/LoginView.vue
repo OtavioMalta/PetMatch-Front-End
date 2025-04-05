@@ -1,7 +1,7 @@
 <template>
     <div class="flex flex-col items-center">
         <div class="flex flex-col pt-20 items-center font-[chewy]">
-            <img class="w-36" src="/src/assets/petmatchlogo.png" alt="PetMatch Logo">
+            <img class="w-36" src="/src/assets/petmatchlogo.png" alt="Logo do PetMatch">
             <p class="text-6xl">PetMatch</p>
         </div>
         <form class="flex flex-col gap-3 items-center pt-20">
