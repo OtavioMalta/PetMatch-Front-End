@@ -62,7 +62,7 @@
         <span class="text-gray-600 text-sm">Foto do Perfil</span>
       </div>
       <Textarea class="w-xs h-44" placeholder="Biografia" />
-      <Button class="w-40 h-12">Criar conta</Button>
+      <Button @click="async () => await createAccount()" class="w-40 h-12">Criar conta</Button>
       <div>
         Já possui uma conta?
         <span class="text-blue-500" @click="() => router.push('/login')"
@@ -102,4 +102,8 @@ const onFileChange = (event: Event): void => {
   };
   reader.readAsDataURL(file);
 };
+
+const createAccount = async () => {
+  await router.push('/');
+}
 </script>
