@@ -98,6 +98,12 @@ const pets = ref([
     ],
   },
   {
+    name: 'Petz',
+    images: [
+      '/public/petz-ad.jpg'
+    ]
+  },
+  {
     name: 'Chico Caramelo',
     images: [
       '/public/caramelo1.jpeg',
