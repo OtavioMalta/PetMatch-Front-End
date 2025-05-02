@@ -1,16 +1,19 @@
 <template>
-  <div class="flex flex-col h-screen">
+  <div class="flex flex-col h-full">
     <!-- Header -->
-    <div class="flex justify-between items-center p-4">
-      <img src="@/assets/petmatchlogo.png" alt="PetMatch" class="h-8" />
+    <div class="flex justify-between items-center py-2 px-3">
+      <div class="flex flex-row items-center">
+        <p class="text-3xl font-[chewy]">PetMatch</p>
+        <img src="@/assets/petmatchlogo.png" alt="PetMatch" class="h-8" />
+      </div>
       <Bell class="h-6 w-6 text-blue-500" />
     </div>
 
     <!-- Pet Card -->
-    <div class="flex-1 flex items-center justify-center overflow-hidden relative">
+    <div class="flex-1 flex items-center justify-center relative">
       <div
         v-if="currentPet"
-        class="relative w-80 h-5/6 bg-white rounded-lg shadow-lg overflow-hidden flex flex-col items-center touch-none"
+        class="relative w-full max-w-full h-120 px-1 bg-white rounded-lg shadow-lg overflow-hidden flex flex-col items-center touch-none"
         :style="cardStyle"
         @mousedown="startDrag"
         @mousemove="onDrag"
@@ -42,9 +45,14 @@
           class="w-full h-full object-cover"
         />
 
-        <!-- Pet Name -->
+        <!-- Pet Name and show more pet information button-->
         <div class="absolute bottom-5 left-0 right-0 text-white text-2xl font-bold text-center">
-          {{ currentPet.name }}
+          <div class="flex flex-row items-center justify-between px-5">
+            {{ currentPet.name }}
+            <button class="border-2 rounded-2xl border-white">
+              <ArrowUp class="bg-gray-600 rounded-full p-1"/>
+            </button>
+          </div> 
         </div>
 
         <!-- Swipe Label -->
@@ -58,11 +66,11 @@
     </div>
 
     <!-- Buttons -->
-    <div class="flex justify-center gap-10 pb-8">
-      <button @click="dislike" class="bg-red-500 rounded-full p-4">
+    <div class="flex justify-center gap-10 py-1">
+      <button @click="dislike" class="bg-red-500 shadow-md/40 rounded-full p-4">
         <X class="text-white w-8 h-8" />
       </button>
-      <button @click="like" class="bg-green-500 rounded-full p-4">
+      <button @click="like" class="bg-green-500 shadow-md/40 rounded-full p-4">
         <Heart class="text-white w-8 h-8" />
       </button>
     </div>
@@ -79,7 +87,8 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue';
-import { Bell, Heart, X, PawPrint, Search, MessageSquare, User } from 'lucide-vue-next';
+import { Bell, Heart, X, PawPrint, Search, MessageSquare, User, ArrowUp } from 'lucide-vue-next';
+import Button from '@/components/ui/button/Button.vue';
 
 const pets = ref([
   {
