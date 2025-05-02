@@ -1,13 +1,7 @@
 <template>
   <div class="flex flex-col h-full">
-    <!-- Header -->
-    <div class="flex justify-between items-center py-2 px-3">
-      <div class="flex flex-row items-center">
-        <p class="text-3xl font-[chewy]">PetMatch</p>
-        <img src="@/assets/petmatchlogo.png" alt="PetMatch" class="h-8" />
-      </div>
-      <Bell class="h-6 w-6 text-blue-500" />
-    </div>
+    
+    <HeaderComponent/>
 
     <!-- Pet Card -->
     <div class="flex-1 flex items-center justify-center relative">
@@ -74,21 +68,15 @@
         <Heart class="text-white w-8 h-8" />
       </button>
     </div>
-
-    <!-- Bottom Navigation -->
-    <div class="flex justify-around p-4 border-t">
-      <PawPrint class="h-6 w-6 text-blue-500" />
-      <Search class="h-6 w-6 text-gray-400" />
-      <MessageSquare class="h-6 w-6 text-gray-400" />
-      <User class="h-6 w-6 text-gray-400" />
-    </div>
+    <NavBarComponent/>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed } from 'vue';
-import { Bell, Heart, X, PawPrint, Search, MessageSquare, User, ArrowUp } from 'lucide-vue-next';
-import Button from '@/components/ui/button/Button.vue';
+import { Heart, X, PawPrint, Search, MessageSquare, User, ArrowUp } from 'lucide-vue-next';
+import HeaderComponent from '@/components/HeaderComponent.vue';
+import NavBarComponent from '@/components/NavBarComponent.vue';
 
 const pets = ref([
   {
@@ -205,7 +193,3 @@ function nextImage() {
   }
 }
 </script>
-
-<style scoped>
-/* nenhuma animação extra necessária */
-</style>
