@@ -43,7 +43,7 @@
         />
 
         <!-- Pet Name -->
-        <div class="absolute bottom-20 left-0 right-0 text-white text-2xl font-bold text-center">
+        <div class="absolute bottom-5 left-0 right-0 text-white text-2xl font-bold text-center">
           {{ currentPet.name }}
         </div>
 
