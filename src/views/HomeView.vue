@@ -21,7 +21,7 @@
         <!-- Progress Bars -->
         <div class="absolute top-2 left-2 right-2 flex gap-1 z-10">
           <div
-            v-for="(image, index) in currentPet.images"
+            v-for="(image, index) in currentPet.info.photos"
             :key="index"
             class="flex-1 h-1 rounded-full"
             :class="{
@@ -34,7 +34,7 @@
 
         <!-- Pet Image -->
         <img
-          :src="currentPet.images[currentImageIndex]"
+          :src="currentPet.info.photos[currentImageIndex]"
           alt="Pet"
           class="w-full h-full object-cover"
         />
@@ -43,7 +43,7 @@
         <div class="absolute bottom-5 left-0 right-0 text-white text-2xl font-bold text-center">
           <div class="flex flex-row items-center justify-between px-5">
             {{ currentPet.name }}
-            <button class="border-2 rounded-2xl border-white">
+            <button class="border-2 rounded-2xl border-white" @click="() => toggleDetailedPetInformation()">
               <ArrowUp class="bg-gray-600 rounded-full p-1"/>
             </button>
           </div> 
@@ -73,42 +73,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, onBeforeMount } from 'vue';
 import { Heart, X, ArrowUp } from 'lucide-vue-next';
 import HeaderComponent from '@/components/HeaderComponent.vue';
 import NavBarComponent from '@/components/NavBarComponent.vue';
+import { loadPets } from '@/http/pet';
+import type Pet from '@/http/pet';
 
-const pets = ref([
-  {
-    name: 'Corginho da Massa',
-    images: [
-      '/corgi1.jpg',
-      '/corgi2.jpeg',
-      '/corgi3.jpeg',
-    ],
-  },
-  {
-    name: 'Terrier o Terrível',
-    images: [
-      '/terrier1.jpg',
-      '/terrier2.jpg',
-    ],
-  },
-  {
-    name: 'Petz',
-    images: [
-      '/petz-ad.jpg'
-    ]
-  },
-  {
-    name: 'Chico Caramelo',
-    images: [
-      '/caramelo1.jpeg',
-      '/caramelo2.jpg',
-      '/caramelo3.jpeg',
-    ],
-  },
-]);
+const pets = ref<Pet[]>([]);
 
 const currentPetIndex = ref(0);
 const currentImageIndex = ref(0);
@@ -118,7 +90,7 @@ const dragStartX = ref<number | null>(null);
 const dragX = ref(0);
 const isDragging = ref(false);
 
-const currentPet = computed(() => pets.value[currentPetIndex.value]);
+const currentPet = computed<Pet>(() => pets.value[currentPetIndex.value]);
 
 const cardStyle = computed(() => ({
   transform: `translateX(${dragX.value}px) rotate(${dragX.value / 20}deg)`,
@@ -186,10 +158,20 @@ function nextPet() {
 
 function nextImage() {
   if (!currentPet.value) return;
-  if (currentImageIndex.value < currentPet.value.images.length - 1) {
+  // if (currentImageIndex.value < currentPet.value.images.length - 1) {
+  if (currentImageIndex.value < currentPet.value.info.photos.length - 1) {
     currentImageIndex.value++;
   } else {
     currentImageIndex.value = 0;
   }
 }
+
+const toggleDetailedPetInformation = () => {
+  alert('vai togglar')
+};
+
+onBeforeMount(async () => {
+  pets.value = await loadPets();
+  console.log(pets.value);
+});
 </script>
