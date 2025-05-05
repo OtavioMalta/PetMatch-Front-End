@@ -60,7 +60,7 @@
     </div>
 
     <!-- Buttons -->
-    <div class="flex justify-center gap-10 py-1">
+    <div class="flex justify-center gap-10 pt-1 pb-2">
       <button @click="dislike" class="bg-red-500 shadow-md/40 rounded-full p-4">
         <X class="text-white w-8 h-8" />
       </button>

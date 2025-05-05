@@ -7,6 +7,7 @@ import SearchView from "@/views/SearchView.vue";
 import ChatsView from "@/views/ChatsView.vue";
 import ProfileView from "@/views/ProfileView.vue";
 import RegisterView2 from "@/views/RegisterView2.vue";
+import RegisterPetView from "@/views/RegisterPetView.vue";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -42,6 +43,11 @@ const router = createRouter({
       path: "/profile",
       name: "profile",
       component: ProfileView,
+    },
+    {
+      path: "/register-pet",
+      name: "register-pet",
+      component: RegisterPetView,
     },
     {
       path: "/notifications",
