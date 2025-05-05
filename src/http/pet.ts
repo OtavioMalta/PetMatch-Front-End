@@ -26,7 +26,7 @@ interface Needs {
   needsWalks: boolean;
   needsToys: boolean;
   grooming: boolean;
-  specialCareInstructions: null;
+  specialCareInstructions: string;
 }
 
 interface Info {
