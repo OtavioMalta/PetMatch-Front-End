@@ -4,60 +4,28 @@
     <img class="w-18" src="@/assets/petmatchlogo.png" alt="Logo do PetMatch" />
   </div>
   <form class="flex flex-col items-center pt-20">
-    <span
-      class="flex flex-col gap-5 items-center"
-      id="register-step-1"
-      :hidden="currentRegisterStep !== 1"
-    >
+    <span class="flex flex-col gap-5 items-center" id="register-step-1" :hidden="currentRegisterStep !== 1">
       <Input class="h-11 w-2xs" type="text" placeholder="Nome" />
       <Input class="h-11 w-2xs" type="email" placeholder="E-mail" />
       <Input class="h-11 w-2xs" type="tel" placeholder="Telefone" />
       <Input class="h-11 w-2xs" type="password" placeholder="Senha" />
-      <Input
-        class="h-11 w-2xs"
-        type="password"
-        placeholder="Confirme a senha"
-      />
-      <Button
-        class="w-40 h-12"
-        @click.prevent="() => (currentRegisterStep = 2)"
-      >
+      <Input class="h-11 w-2xs" type="password" placeholder="Confirme a senha" />
+      <Button class="w-40 h-12" @click.prevent="() => (currentRegisterStep = 2)">
         Próximo
       </Button>
     </span>
-    <span
-      id="register-step-2"
-      class="flex flex-col gap-5 items-center"
-      :hidden="currentRegisterStep !== 2"
-    >
+    <span id="register-step-2" class="flex flex-col gap-5 items-center" :hidden="currentRegisterStep !== 2">
       <div class="flex flex-col items-center space-y-4">
-        <div
-          class="relative w-44 h-44 rounded-full border-2 border-gray-300 overflow-hidden cursor-pointer"
-          @click="triggerFileInput"
-          :class="
-            !preview ? 'bg-[url(@/assets/user.png)] bg-cover bg-center' : ''
-          "
-        >
-          <img
-            v-if="preview"
-            :src="preview"
-            alt="Imagem do perfil"
-            class="w-full h-full object-cover"
-          />
+        <div class="relative w-44 h-44 rounded-full border-2 border-gray-300 overflow-hidden cursor-pointer"
+          @click="triggerFileInput" :class="!preview ? 'bg-[url(@/assets/user.png)] bg-cover bg-center' : ''
+            ">
+          <img v-if="preview" :src="preview" alt="Imagem do perfil" class="w-full h-full object-cover" />
 
-          <div
-            v-if="!preview"
-            class="absolute inset-0 flex items-center justify-center text-amber-50 text-4xl bg-black/20"
-          >
+          <div v-if="!preview"
+            class="absolute inset-0 flex items-center justify-center text-amber-50 text-4xl bg-black/20">
             +
           </div>
-          <input
-            type="file"
-            accept="image/*"
-            ref="fileInput"
-            class="hidden"
-            @change="onFileChange"
-          />
+          <input type="file" accept="image/*" ref="fileInput" class="hidden" @change="onFileChange" />
         </div>
         <span class="text-gray-600 text-sm">Foto do Perfil</span>
       </div>
@@ -65,9 +33,7 @@
       <Button @click="async () => await createAccount()" class="w-40 h-12">Criar conta</Button>
       <div>
         Já possui uma conta?
-        <span class="text-blue-500" @click="() => router.push('/login')"
-          >Entrar</span
-        >
+        <span class="text-blue-500" @click="() => router.push('/login')">Entrar</span>
       </div>
     </span>
   </form>
@@ -77,9 +43,12 @@ import Button from "@/components/ui/button/Button.vue";
 import Input from "@/components/ui/input/Input.vue";
 import { Textarea } from "@/components/ui/textarea";
 import { useRouter } from 'vue-router';
-import { ref } from "vue";
+import { onBeforeMount, ref } from "vue";
+import { IS_USER_AUTH } from "@/store";
+import { useStore } from "vuex";
 
 const router = useRouter();
+const { getters } = useStore();
 const currentRegisterStep = ref<1 | 2>(1);
 
 const fileInput = ref<HTMLInputElement | null>(null);
@@ -106,4 +75,10 @@ const onFileChange = (event: Event): void => {
 const createAccount = async () => {
   await router.push('/');
 }
+
+onBeforeMount(async () => {
+  if (getters[IS_USER_AUTH]) {
+    await router.push('/home')
+  }
+})
 </script>

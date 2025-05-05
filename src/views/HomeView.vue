@@ -74,7 +74,7 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue';
-import { Heart, X, PawPrint, Search, MessageSquare, User, ArrowUp } from 'lucide-vue-next';
+import { Heart, X, ArrowUp } from 'lucide-vue-next';
 import HeaderComponent from '@/components/HeaderComponent.vue';
 import NavBarComponent from '@/components/NavBarComponent.vue';
 
@@ -82,30 +82,30 @@ const pets = ref([
   {
     name: 'Corginho da Massa',
     images: [
-      '/public/corgi1.jpg',
-      '/public/corgi2.jpeg',
-      '/public/corgi3.jpeg',
+      '/corgi1.jpg',
+      '/corgi2.jpeg',
+      '/corgi3.jpeg',
     ],
   },
   {
     name: 'Terrier o Terrível',
     images: [
-      '/public/terrier1.jpg',
-      '/public/terrier2.jpg',
+      '/terrier1.jpg',
+      '/terrier2.jpg',
     ],
   },
   {
     name: 'Petz',
     images: [
-      '/public/petz-ad.jpg'
+      '/petz-ad.jpg'
     ]
   },
   {
     name: 'Chico Caramelo',
     images: [
-      '/public/caramelo1.jpeg',
-      '/public/caramelo2.jpg',
-      '/public/caramelo3.jpeg',
+      '/caramelo1.jpeg',
+      '/caramelo2.jpg',
+      '/caramelo3.jpeg',
     ],
   },
 ]);

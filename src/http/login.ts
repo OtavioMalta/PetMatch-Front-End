@@ -1,0 +1,34 @@
+import { BASE_URL } from "./api";
+
+export interface BasicCredentials {
+  email: string;
+  password: string;
+}
+
+export type JwtToken = string;
+export type APICredentials = BasicCredentials | JwtToken;
+
+export const loginWithCredentials = async (
+  credentials: BasicCredentials
+): Promise<JwtToken> => {
+  const url = `${BASE_URL}/auth/login`;
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      "email": credentials.email,
+      "password": credentials.password
+    }),
+  });
+
+  if (response.status === 401) {
+    throw new Error("Usuário ou senha incorretos.");
+  } else if (response.status >= 500) {
+    throw new Error("Houve um erro inesperado!");
+  }
+
+  const body: { token: string } = await response.json();
+  return body.token;
+};

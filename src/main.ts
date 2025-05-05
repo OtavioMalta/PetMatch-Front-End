@@ -1,11 +1,21 @@
-import './assets/main.css'
+import "./assets/main.css";
 
-import { createApp } from 'vue'
-import App from './App.vue'
-import router from './router'
+import { createApp } from "vue";
+import App from "./App.vue";
+import router from "./router";
+import store,{ CLEAR_AUTH, IS_USER_AUTH }  from "@/store";
 
-const app = createApp(App)
+/*
+router.beforeEach((to, from, next) => {
+  alert(to.path)
+  if (!['/login', '/register'].includes(to.path) && !store.getters[IS_USER_AUTH]) {
+    store.commit(CLEAR_AUTH);
+    return next({ path: "/login" });
+  }
 
-app.use(router)
-
-app.mount('#app')
+  if (to.path.startsWith("/login") && store.getters[IS_USER_AUTH]) {
+    return next({ path: "/home" });
+  }
+});
+*/
+const app = createApp(App).use(router).use(store).mount("#app");
