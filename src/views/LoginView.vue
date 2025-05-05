@@ -28,14 +28,14 @@
 import Button from "@/components/ui/button/Button.vue";
 import Input from "@/components/ui/input/Input.vue";
 import type { BasicCredentials } from "@/http/login";
-import { AUTHENTICATE, STORED_CREDENTIALS } from "@/store";
+import { AUTHENTICATE, IS_USER_AUTH } from "@/store";
 import { LoaderCircle } from "lucide-vue-next";
-import { ref } from "vue";
+import { onBeforeMount, ref } from "vue";
 import { useRouter } from "vue-router";
 import { useStore } from "vuex";
 
 const router = useRouter();
-const { dispatch } = useStore();
+const { dispatch, getters} = useStore();
 
 const isLoging = ref(false);
 const errorMessage = ref('')
@@ -60,4 +60,10 @@ const onSubmit = async (event: Event) => {
     isLoging.value = false;
   }
 };
+
+onBeforeMount( async () => {
+  if(getters[IS_USER_AUTH]) {
+    await router.push('/home')
+  }
+})
 </script>

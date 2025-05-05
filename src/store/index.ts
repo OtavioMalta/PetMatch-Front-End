@@ -2,9 +2,9 @@ import {
   type BasicCredentials,
   type APICredentials,
   loginWithCredentials,
-  type JwtToken,
 } from "@/http/login";
 import { createStore } from "vuex";
+import type { Store } from "vuex/types/index.js";
 
 export const AUTHENTICATE = "AUTHENTICATE";
 export const STORED_CREDENTIALS = "CREDENTIALS";
@@ -20,7 +20,7 @@ const createBaseStoreState = (): PetMatchStore => ({
   credentials: localStorage.getItem(STORED_CREDENTIALS) ?? undefined,
 });
 
-export default createStore<PetMatchStore>({
+const appStore = createStore({
   state: createBaseStoreState(),
   getters: {
     [IS_USER_AUTH]: (state): boolean => {
@@ -40,7 +40,7 @@ export default createStore<PetMatchStore>({
     },
   },
   actions: {
-    [AUTHENTICATE]: async ({ commit }, payload: BasicCredentials): void => {
+    [AUTHENTICATE]: async ({ commit }, payload: BasicCredentials) => {
       try {
         const token = await loginWithCredentials(payload);
         commit(SET_CREDENTIALS, token);
@@ -50,3 +50,6 @@ export default createStore<PetMatchStore>({
     },
   },
 });
+
+const store: Store<PetMatchStore> = appStore;
+  export default store;
