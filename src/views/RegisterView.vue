@@ -1,10 +1,10 @@
 <template>
-  <div class="flex flex-row justify-center items-center">
+  <div class="flex flex-row justify-center items-center pt-3">
     <span class="text-6xl font-[chewy]"> PetMatch </span>
     <img class="w-18" src="@/assets/petmatchlogo.png" alt="Logo do PetMatch" />
   </div>
-  <form class="flex flex-col items-center pt-20">
-    <span class="flex flex-col gap-5 items-center" id="register-step-1" :hidden="currentRegisterStep !== 1">
+  <form class="flex flex-col items-center pt-10">
+    <span class="flex flex-col gap-3 items-center" id="register-step-1" :hidden="currentRegisterStep !== 1">
       <Input class="h-11 w-2xs" type="text" placeholder="Nome" />
       <Input class="h-11 w-2xs" type="email" placeholder="E-mail" />
       <Input class="h-11 w-2xs" type="tel" placeholder="Telefone" />
@@ -14,7 +14,7 @@
         Próximo
       </Button>
     </span>
-    <span id="register-step-2" class="flex flex-col gap-5 items-center" :hidden="currentRegisterStep !== 2">
+    <span id="register-step-2" class="flex flex-col gap-3 items-center" :hidden="currentRegisterStep !== 2">
       <div class="flex flex-col items-center space-y-4">
         <div class="relative w-44 h-44 rounded-full border-2 border-gray-300 overflow-hidden cursor-pointer"
           @click="triggerFileInput" :class="!preview ? 'bg-[url(@/assets/user.png)] bg-cover bg-center' : ''
@@ -31,11 +31,12 @@
       </div>
       <Textarea class="w-xs h-44" placeholder="Biografia" />
       <Button @click="async () => await createAccount()" class="w-40 h-12">Criar conta</Button>
-      <div>
-        Já possui uma conta?
-        <span class="text-blue-500" @click="() => router.push('/login')">Entrar</span>
-      </div>
+
     </span>
+    <div class="pt-5">
+      Já possui uma conta?
+      <span class="text-blue-500" @click="() => router.push('/login')">Entrar</span>
+    </div>
   </form>
 </template>
 <script setup lang="ts">
