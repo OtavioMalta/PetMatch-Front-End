@@ -1,6 +1,6 @@
 <template>
 	<HeaderComponent />
-	<div class="flex flex-col h-">
+	<div class="flex flex-col h-full">
 		<h2 class="text-2xl font-bold pl-3 my-3">Notificações</h2>
 		<div class="h-125 overflow-y-scroll">
 			<NotificationCard v-for="notification in notifications" 
