@@ -1,4 +1,6 @@
-export default interface PetDTO {
+import mockedPets from './mockedPets.json';
+
+export default interface Pet {
   name: string;
   size: string;
   weight: number;
@@ -59,3 +61,7 @@ interface Age {
   ageBetweenStart: number;
   ageBetweenEnd: number;
 }
+
+export const loadPets = (): Pet[] => {
+  return mockedPets;
+};

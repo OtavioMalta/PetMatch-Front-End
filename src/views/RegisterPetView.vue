@@ -194,7 +194,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import HeaderComponent from '@/components/HeaderComponent.vue';
-import type PetDTO from '@/http/pet';
+import type Pet from '@/http/pet';
 import Input from '@/components/ui/input/Input.vue';
 import Button from '@/components/ui/button/Button.vue';
 import NavBarComponent from '@/components/NavBarComponent.vue';
@@ -219,7 +219,7 @@ const handleSpecialNeeds = () => {
 };
 
 
-const pet = ref<PetDTO>({
+const pet = ref<Pet>({
 	name: "",
 	size: "",
 	weight: 0,

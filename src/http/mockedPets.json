@@ -1,0 +1,330 @@
+[
+  {
+    "name": "Luna",
+    "size": "MEDIUM",
+    "weight": 4.5,
+    "age": {
+      "ageBetweenStart": 2,
+      "ageBetweenEnd": 3
+    },
+    "color": "Branco e Preto",
+    "gender": "FEMALE",
+    "type": {
+      "species": "CAT",
+      "breed": "Siamês"
+    },
+    "info": {
+      "vaccinated": true,
+      "neuteredSpayed": true,
+      "medicalHistory":
+        "Luna foi resgatada de um abrigo há 1 ano. Fez todos os exames de rotina e está com a saúde em dia. Realiza check-up anual e está com todas as vacinas em dia.",
+      "temperament": "CALM",
+      "goodWithKids": true,
+      "goodWithPets": true,
+      "activityLevel": "LIGHT",
+      "guardianTemporary": {
+        "id": "68156f626453c43047becacb"
+      },
+      "description":
+        "Luna é uma gata siamesa muito calma e independente. Adora carinho, mas também gosta de seu espaço. Está acostumada a viver em apartamento e é muito limpa com a caixa de areia.",
+      "photos": [
+        "luna1.jpg",
+        "luna2.jpg"
+      ],
+      "adoptionStatus": "PENDING",
+      "conditions": ["NONE"],
+      "city": "São Paulo",
+      "neighborhood": "Vila Mariana"
+    },
+    "needs": {
+      "specialFood": false,
+      "specialFeedingTime": false,
+      "needsBackyard": false,
+      "constantPresence": false,
+      "houseScreened": true,
+      "needsBeWithOtherAnimals": false,
+      "needsBeTheOnlyAnimal": false,
+      "hasSpecialCare": false,
+      "haveIllnesses": false,
+      "needsToBeCastrated": false,
+      "needsSpecialVeterinaryCare": false,
+      "needsWalks": false,
+      "needsToys": true,
+      "grooming": true,
+      "specialCareInstructions": ""
+    },
+    "specialNeeds": ["NONE"]
+  },
+  {
+    "name": "Thor",
+    "size": "LARGE",
+    "weight": 28,
+    "age": {
+      "ageBetweenStart": 3,
+      "ageBetweenEnd": 5
+    },
+    "color": "Marrom e Preto",
+    "gender": "MALE",
+    "type": {
+      "species": "DOG",
+      "breed": "Pastor Alemão"
+    },
+    "info": {
+      "vaccinated": true,
+      "neuteredSpayed": true,
+      "medicalHistory": "Fez cirurgia no quadril quando filhote, está 100% recuperado.",
+      "temperament": "PROTECTIVE",
+      "goodWithKids": true,
+      "goodWithPets": false,
+      "activityLevel": "HIGH",
+      "guardianTemporary": {
+        "id": "a4bc12e345fe892bf01d112c"
+      },
+      "description": "Thor é um cão protetor e muito inteligente. Ideal para quem busca segurança e companheirismo.",
+      "photos": [
+        "thor1.jpg",
+        "thor2.jpg"
+      ],
+      "adoptionStatus": "AVAILABLE",
+      "conditions": ["NONE"],
+      "city": "Campinas",
+      "neighborhood": "Barão Geraldo"
+    },
+    "needs": {
+      "specialFood": false,
+      "specialFeedingTime": false,
+      "needsBackyard": true,
+      "constantPresence": false,
+      "houseScreened": false,
+      "needsBeWithOtherAnimals": false,
+      "needsBeTheOnlyAnimal": true,
+      "hasSpecialCare": false,
+      "haveIllnesses": false,
+      "needsToBeCastrated": false,
+      "needsSpecialVeterinaryCare": false,
+      "needsWalks": true,
+      "needsToys": true,
+      "grooming": false,
+      "specialCareInstructions": ""
+    },
+    "specialNeeds": ["NONE"]
+  },
+  {
+    "name": "Maya",
+    "size": "SMALL",
+    "weight": 2.1,
+    "age": {
+      "ageBetweenStart": 1,
+      "ageBetweenEnd": 1
+    },
+    "color": "Cinza",
+    "gender": "FEMALE",
+    "type": {
+      "species": "CAT",
+      "breed": "Persa"
+    },
+    "info": {
+      "vaccinated": true,
+      "neuteredSpayed": false,
+      "medicalHistory": "Sem histórico de doenças.",
+      "temperament": "SHY",
+      "goodWithKids": false,
+      "goodWithPets": true,
+      "activityLevel": "MODERATE",
+      "guardianTemporary": {
+        "id": "b821dbe621ceff0cd231c7b1"
+      },
+      "description": "Maya é uma gatinha tímida, mas muito carinhosa quando se sente segura.",
+      "photos": [
+        "maya1.jpg",
+        "maya2.jpg"
+      ],
+      "adoptionStatus": "AVAILABLE",
+      "conditions": ["NONE"],
+      "city": "Belo Horizonte",
+      "neighborhood": "Savassi"
+    },
+    "needs": {
+      "specialFood": false,
+      "specialFeedingTime": false,
+      "needsBackyard": false,
+      "constantPresence": false,
+      "houseScreened": true,
+      "needsBeWithOtherAnimals": false,
+      "needsBeTheOnlyAnimal": false,
+      "hasSpecialCare": false,
+      "haveIllnesses": false,
+      "needsToBeCastrated": true,
+      "needsSpecialVeterinaryCare": false,
+      "needsWalks": false,
+      "needsToys": false,
+      "grooming": true,
+      "specialCareInstructions": ""
+    },
+    "specialNeeds": ["NONE"]
+  },
+  {
+    "name": "Zeca",
+    "size": "MEDIUM",
+    "weight": 12.5,
+    "age": {
+      "ageBetweenStart": 6,
+      "ageBetweenEnd": 7
+    },
+    "color": "Caramelo",
+    "gender": "MALE",
+    "type": {
+      "species": "DOG",
+      "breed": "SRD"
+    },
+    "info": {
+      "vaccinated": true,
+      "neuteredSpayed": true,
+      "medicalHistory": "Já teve sarna demodécica, está curado.",
+      "temperament": "PLAYFUL",
+      "goodWithKids": true,
+      "goodWithPets": true,
+      "activityLevel": "MODERATE",
+      "guardianTemporary": {
+        "id": "aa33ffdd4455cc332211bbaa"
+      },
+      "description": "Zeca é brincalhão e amoroso, adora correr e estar com pessoas.",
+      "photos": [
+       "zeca1.jpeg",
+       "zeca2.jpg",
+       "zeca3.jpeg"
+      ],
+      "adoptionStatus": "PENDING",
+      "conditions": ["NONE"],
+      "city": "Rio de Janeiro",
+      "neighborhood": "Tijuca"
+    },
+    "needs": {
+      "specialFood": false,
+      "specialFeedingTime": false,
+      "needsBackyard": false,
+      "constantPresence": true,
+      "houseScreened": false,
+      "needsBeWithOtherAnimals": false,
+      "needsBeTheOnlyAnimal": false,
+      "hasSpecialCare": false,
+      "haveIllnesses": false,
+      "needsToBeCastrated": false,
+      "needsSpecialVeterinaryCare": false,
+      "needsWalks": true,
+      "needsToys": true,
+      "grooming": false,
+      "specialCareInstructions": ""
+    },
+    "specialNeeds": ["NONE"]
+  },
+  {
+    "name": "Lola",
+    "size": "SMALL",
+    "weight": 3.2,
+    "age": {
+      "ageBetweenStart": 4,
+      "ageBetweenEnd": 5
+    },
+    "color": "Branco",
+    "gender": "FEMALE",
+    "type": {
+      "species": "DOG",
+      "breed": "Poodle Toy"
+    },
+    "info": {
+      "vaccinated": true,
+      "neuteredSpayed": true,
+      "medicalHistory": "Tem epilepsia leve, controlada com medicação.",
+      "temperament": "DOCILE",
+      "goodWithKids": true,
+      "goodWithPets": true,
+      "activityLevel": "LIGHT",
+      "guardianTemporary": {
+        "id": "dda9900ffccbb1122eeddff3"
+      },
+      "description": "Lola é doce, tranquila e adora colo. Ideal para apartamento.",
+      "photos": [
+        "lola1.jpg",
+        "lola2.jpg",
+        "lola3.jpg"
+      ],
+      "adoptionStatus": "AVAILABLE",
+      "conditions": ["EPILEPSY"],
+      "city": "Curitiba",
+      "neighborhood": "Batel"
+    },
+    "needs": {
+      "specialFood": false,
+      "specialFeedingTime": true,
+      "needsBackyard": false,
+      "constantPresence": true,
+      "houseScreened": false,
+      "needsBeWithOtherAnimals": false,
+      "needsBeTheOnlyAnimal": false,
+      "hasSpecialCare": true,
+      "haveIllnesses": true,
+      "needsToBeCastrated": false,
+      "needsSpecialVeterinaryCare": true,
+      "needsWalks": false,
+      "needsToys": false,
+      "grooming": true,
+      "specialCareInstructions": "Deve tomar medicação anticonvulsiva 2x ao dia."
+    },
+    "specialNeeds": ["EPILEPSY"]
+  },
+  {
+    "name": "Chico",
+    "size": "LARGE",
+    "weight": 6.3,
+    "age": {
+      "ageBetweenStart": 5,
+      "ageBetweenEnd": 6
+    },
+    "color": "Cinza e Branco",
+    "gender": "MALE",
+    "type": {
+      "species": "RABBIT",
+      "breed": "Gigante de Flandres"
+    },
+    "info": {
+      "vaccinated": false,
+      "neuteredSpayed": false,
+      "medicalHistory": "Sem histórico médico registrado.",
+      "temperament": "CALM",
+      "goodWithKids": true,
+      "goodWithPets": true,
+      "activityLevel": "LIGHT",
+      "guardianTemporary": {
+        "id": "rabbitguardian123"
+      },
+      "description": "Chico é um coelho gigante tranquilo e sociável. Gosta de ficar solto e receber carinho.",
+      "photos": [
+        "chico1.jpg",
+        "chico2.jpg"
+      ],
+      "adoptionStatus": "AVAILABLE",
+      "conditions": ["NONE"],
+      "city": "Porto Alegre",
+      "neighborhood": "Cidade Baixa"
+    },
+    "needs": {
+      "specialFood": true,
+      "specialFeedingTime": false,
+      "needsBackyard": false,
+      "constantPresence": false,
+      "houseScreened": true,
+      "needsBeWithOtherAnimals": false,
+      "needsBeTheOnlyAnimal": false,
+      "hasSpecialCare": false,
+      "haveIllnesses": false,
+      "needsToBeCastrated": false,
+      "needsSpecialVeterinaryCare": false,
+      "needsWalks": false,
+      "needsToys": true,
+      "grooming": true,
+      "specialCareInstructions": ""
+    },
+    "specialNeeds": ["NONE"]
+  }
+]
