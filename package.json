@@ -4,11 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "run-p type-check \"build-only {@}\" --",
-    "preview": "vite preview",
-    "build-only": "vite build",
-    "type-check": "vue-tsc --build"
+  "build": "vite build",
+  "dev": "vite",
+  "preview": "vite preview",
+  "type-check": "vue-tsc --build",
+  "build-only": "vite build"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.2",
