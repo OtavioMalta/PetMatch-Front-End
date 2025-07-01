@@ -1,4 +1,5 @@
 import { BASE_URL } from "./api";
+import { loadPets } from '@/http/pet';
 
 export interface BasicCredentials {
   email: string;
@@ -30,5 +31,10 @@ export const loginWithCredentials = async (
   }
 
   const body: { token: string } = await response.json();
+  console.log("Resposta da API:", body);
+  localStorage.setItem('token', body.token);
+  console.log("Token salvo no localStorage:", body.token);
   return body.token;
 };
+
+const token = localStorage.getItem('token');

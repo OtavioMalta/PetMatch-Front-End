@@ -1,4 +1,4 @@
-import mockedPets from './mockedPets.json';
+import { BASE_URL } from "./api";
 
 export default interface Pet {
   name: string;
@@ -62,6 +62,21 @@ interface Age {
   ageBetweenEnd: number;
 }
 
-export const loadPets = (): Pet[] => {
-  return mockedPets;
+export const loadPets = async (page = 0): Promise<Pet[]> => {
+  console.log("Token no loadPets:", localStorage.getItem('token'));
+  const token = localStorage.getItem('token');
+  console.log("Token no loadPets:", token);
+  const url = `${BASE_URL}/v1/pet/random?page=${page}`;
+  const response = await fetch(url, {
+    method: 'GET',
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${token}`,
+    },
+  });
+  if (!response.ok) {
+    throw new Error("Erro ao buscar pets do backend");
+  }
+  const data = await response.json();
+  return data.content;
 };

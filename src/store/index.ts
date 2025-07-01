@@ -17,10 +17,10 @@ export interface PetMatchStore {
 }
 
 const createBaseStoreState = (): PetMatchStore => ({
-  credentials: localStorage.getItem(STORED_CREDENTIALS) ?? undefined,
+  credentials: localStorage.getItem('token') ?? undefined,
 });
 
-const appStore = createStore<PetMatchStore>({  // <--- tipar o createStore
+const appStore = createStore({
   state: createBaseStoreState(),
   getters: {
     [IS_USER_AUTH]: (state: PetMatchStore): boolean => {  // tipo explícito do state
@@ -31,11 +31,11 @@ const appStore = createStore<PetMatchStore>({  // <--- tipar o createStore
     [SET_CREDENTIALS]: (state: PetMatchStore, payload: APICredentials | string): void => {  // tipar state e payload
       state.credentials = payload;
       if (typeof payload === "string") {
-        localStorage.setItem(STORED_CREDENTIALS, payload);
+        localStorage.setItem('token', payload);
       }
     },
     [CLEAR_AUTH]: (state: PetMatchStore): void => {  // tipar state
-      localStorage.removeItem(STORED_CREDENTIALS);
+      localStorage.removeItem('token');
       delete state.credentials;
     },
   },
