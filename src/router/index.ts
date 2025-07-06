@@ -12,6 +12,11 @@ import RegisterPetView from "@/views/RegisterPetView.vue";
 const router = createRouter({
   history: createWebHashHistory(),
   routes: [
+    // Rota raiz - sempre redireciona para login se não autenticado
+    {
+      path: "/",
+      redirect: '/login'
+    },
     //non-authenticated routes
     {
       path: "/login",
@@ -55,6 +60,32 @@ const router = createRouter({
       component: NotificationsView,
     },
   ],
+});
+
+// Guard para proteger rotas autenticadas
+router.beforeEach((to, from, next) => {
+  const token = localStorage.getItem('token');
+  const publicRoutes = ['/login', '/register'];
+  
+  console.log('🔒 Router guard - Path:', to.path, 'Token:', token ? 'exists' : 'null');
+  
+  // Se a rota é pública, permite acesso
+  if (publicRoutes.includes(to.path)) {
+    console.log('✅ Public route, allowing access');
+    next();
+    return;
+  }
+  
+  // Se não há token e a rota requer autenticação, redireciona para login
+  if (!token) {
+    console.log('❌ No token, redirecting to login');
+    next('/login');
+    return;
+  }
+  
+  // Se há token, permite acesso
+  console.log('✅ Token exists, allowing access');
+  next();
 });
 
 export default router;

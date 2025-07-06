@@ -16,9 +16,18 @@ export interface PetMatchStore {
   credentials?: APICredentials | string | undefined;
 }
 
-const createBaseStoreState = (): PetMatchStore => ({
-  credentials: localStorage.getItem('token') ?? undefined,
-});
+const createBaseStoreState = (): PetMatchStore => {
+  try {
+    return {
+      credentials: localStorage.getItem('token') ?? undefined,
+    };
+  } catch (error) {
+    console.warn('localStorage not available:', error);
+    return {
+      credentials: undefined,
+    };
+  }
+};
 
 const appStore = createStore({
   state: createBaseStoreState(),

@@ -96,6 +96,7 @@ import HeaderComponent from '@/components/HeaderComponent.vue';
 import NavBarComponent from '@/components/NavBarComponent.vue';
 import { loadPets } from '@/http/pet';
 import type Pet from '@/http/pet';
+import { useRouter } from 'vue-router';
 
 const pets = ref<Pet[]>([]);
 
@@ -188,8 +189,25 @@ const toggleDetailedPetInformation = () => {
   showDetailedPetInformations.value = !showDetailedPetInformations.value;
 };
 
+const router = useRouter();
+
 onBeforeMount(async () => {
-  pets.value = await loadPets();
-  console.log(pets.value);
+  // Verificar token antes de qualquer coisa
+  const token = localStorage.getItem('token');
+  if (!token) {
+    console.log('No token found, redirecting to login');
+    router.push('/login');
+    return;
+  }
+
+  try {
+    pets.value = await loadPets();
+    console.log(pets.value);
+  } catch (error) {
+    console.error('Erro ao carregar pets:', error);
+    // Se der erro 401, o router guard já deve ter redirecionado
+    // Mas vamos garantir que não há pets para evitar erros de render
+    pets.value = [];
+  }
 });
 </script>

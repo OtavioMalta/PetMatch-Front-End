@@ -5,54 +5,56 @@
       <p class="text-6xl">PetMatch</p>
     </div>
     <form class="flex flex-col gap-3 items-center pt-20" @submit="onSubmit">
-      <Input class="h-11 w-2xs" type="text" v-model="email" placeholder="Nome de usuário" />
-      <Input class="h-11 w-2xs" type="password" v-model="password" placeholder="Senha" />
-      <Button class="w-40 h-12" type="submit">
-        <LoaderCircle class="animate-spin" v-if="isLoging" />
-        <span v-else>
-          Entrar
-        </span>
-      </Button>
+      <input 
+        class="h-11 w-2xs border rounded px-3" 
+        type="text" 
+        v-model="email" 
+        placeholder="Nome de usuário" 
+      />
+      <input 
+        class="h-11 w-2xs border rounded px-3" 
+        type="password" 
+        v-model="password" 
+        placeholder="Senha" 
+      />
+      <button class="w-40 h-12 bg-blue-500 text-white rounded" type="submit">
+        <span v-if="!isLoging">Entrar</span>
+        <span v-else>Carregando...</span>
+      </button>
     </form>
     <div v-if="errorMessage !== ''" class="pt-3 text-red-500">
       {{ errorMessage }}
     </div>
     <div class="pt-5">
       Não possui uma conta?
-      <span class="text-blue-500" @click="() => router.push('/register')">Criar conta</span>
+      <span class="text-blue-500 cursor-pointer" @click="() => router.push('/register')">Criar conta</span>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import Button from "@/components/ui/button/Button.vue";
-import Input from "@/components/ui/input/Input.vue";
-import type { BasicCredentials } from "@/http/login";
-import { AUTHENTICATE, IS_USER_AUTH } from "@/store";
-import { LoaderCircle } from "lucide-vue-next";
-import { onBeforeMount, ref } from "vue";
-import { useRouter } from "vue-router";
-import { useStore } from "vuex";
+import { ref, onBeforeMount } from 'vue';
+import { useRouter } from 'vue-router';
+import { loginWithCredentials } from '@/http/login';
 
 const router = useRouter();
-const { dispatch, getters} = useStore();
-
 const isLoging = ref(false);
-const errorMessage = ref('')
+const errorMessage = ref('');
 const email = ref('');
 const password = ref('');
 
 const onSubmit = async (event: Event) => {
   event.preventDefault();
 
-  const credentials: BasicCredentials = {
+  const credentials = {
     email: email.value,
     password: password.value
   };
 
   try {
     isLoging.value = true;
-    await dispatch(AUTHENTICATE, credentials);
+    const token = await loginWithCredentials(credentials);
+    localStorage.setItem('token', token);
     isLoging.value = false;
     await router.push("/home");
   } catch (e) { 
@@ -61,9 +63,13 @@ const onSubmit = async (event: Event) => {
   }
 };
 
-onBeforeMount( async () => {
-  if(getters[IS_USER_AUTH]) {
-    await router.push('/home')
+onBeforeMount(async () => {
+  const token = localStorage.getItem('token');
+  if (token) {
+    console.log('Token encontrado, redirecionando para /home');
+    await router.push('/home');
+  } else {
+    console.log('Nenhum token encontrado, permanecendo na página de login');
   }
-})
+});
 </script>
