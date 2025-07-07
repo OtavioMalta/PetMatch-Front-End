@@ -227,6 +227,33 @@
       />
     </span>
 
+    <!-- Etapa 5 - Foto e Biografia -->
+    <span v-show="currentRegisterStep === 5" class="flex flex-col gap-3 items-center">
+      <h3 class="text-lg font-semibold mb-2">Foto e Biografia</h3>
+      
+      <!-- Upload de foto -->
+      <div class="flex flex-col items-center space-y-3">
+        <label class="text-sm text-gray-600">Foto do Perfil</label>
+        <div class="relative w-32 h-32 rounded-full border-2 border-gray-300 overflow-hidden cursor-pointer"
+          @click="triggerFileInput" :class="!photoPreview ? 'bg-[url(@/assets/user.png)] bg-cover bg-center' : ''">
+          <img v-if="photoPreview" :src="photoPreview" alt="Foto do perfil" class="w-full h-full object-cover" />
+          <div v-if="!photoPreview"
+            class="absolute inset-0 flex items-center justify-center text-amber-50 text-2xl bg-black/20">
+            +
+          </div>
+          <input type="file" accept="image/*" ref="fileInput" class="hidden" @change="onPhotoChange" />
+        </div>
+        <span class="text-gray-600 text-sm">Clique para selecionar uma foto</span>
+      </div>
+
+      <!-- Biografia -->
+      <Textarea 
+        class="w-2xs h-32" 
+        placeholder="Conte um pouco sobre você (opcional)" 
+        v-model="form.customerInfo.biography" 
+      />
+    </span>
+
     <!-- Navegação -->
     <div class="flex flex-row gap-5 pt-5">
       <Button 
@@ -241,9 +268,9 @@
       <Button 
         type="button"
         class="w-40 h-12" 
-        @click="(currentRegisterStep !== 4) ? goToNextStep() : registerCustomer()"
+        @click="(currentRegisterStep !== 5) ? goToNextStep() : registerCustomer()"
       >
-        {{ (currentRegisterStep === 4) ? "Finalizar Cadastro" : "Próximo" }}
+        {{ (currentRegisterStep === 5) ? "Finalizar Cadastro" : "Próximo" }}
       </Button>
     </div>
 
@@ -285,10 +312,12 @@ import { brazilianStates } from "@/lib/states";
 const router = useRouter();
 const { getters } = useStore();
 
-const currentRegisterStep = ref<1 | 2 | 3 | 4>(1);
+const currentRegisterStep = ref<1 | 2 | 3 | 4 | 5>(1);
 const confirmPassword = ref('');
 const hasAttemptedValidation = ref(false);
 const cepError = ref('');
+const photoPreview = ref<string | null>(null);
+const fileInput = ref<HTMLInputElement | null>(null);
 
 const errors = reactive({
   name: '',
@@ -307,7 +336,7 @@ const errors = reactive({
 
 const form = reactive<CustomerDTO>({
   customer: { name: "", email: "", password: "" },
-  customerInfo: { cpf: "", phone: "", biography: "", photo: null },
+  customerInfo: { cpf: "", phone: "", biography: "", photo: null as string | null },
   address: {
     street: "", number: null, isApartment: false,
     apartmentNumber: "", apartmentBlock: "",
@@ -359,6 +388,25 @@ const allowOnlyNumbers = (event: KeyboardEvent) => {
   if (!/\d/.test(key) && key !== 'Backspace' && key !== 'Delete' && key !== 'Tab' && key !== 'ArrowLeft' && key !== 'ArrowRight') {
     event.preventDefault();
   }
+};
+
+const triggerFileInput = (): void => {
+  fileInput.value?.click();
+};
+
+const onPhotoChange = (event: Event): void => {
+  const input = event.target as HTMLInputElement;
+  if (!input.files || input.files.length === 0) return;
+
+  const file = input.files[0];
+  if (!file.type.startsWith("image/")) return;
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    photoPreview.value = reader.result as string;
+    form.customerInfo.photo = reader.result as string;
+  };
+  reader.readAsDataURL(file);
 };
 
 // Validações
@@ -489,6 +537,9 @@ const validateStep = (): boolean => {
     case 4:
       // Etapa 4 é opcional, sempre válida
       break;
+    case 5:
+      // Etapa 5 é opcional, sempre válida
+      break;
   }
   
   return true;
@@ -501,13 +552,148 @@ const goToPreviousStep = () => {
 };
 
 const goToNextStep = () => {
-  if (validateStep() && currentRegisterStep.value < 4) {
+  if (validateStep() && currentRegisterStep.value < 5) {
     currentRegisterStep.value++;
   }
 };
 
-const collectCustomerData = (): CustomerDTO => {
-  return JSON.parse(JSON.stringify(form));
+const collectCustomerData = (): any => {
+  // Função para converter espécie para enum
+  const convertSpeciesToEnum = (species: string): string => {
+    const speciesLower = species.toLowerCase();
+    if (speciesLower.includes('cão') || speciesLower.includes('cachorro') || speciesLower.includes('dog')) {
+      return 'DOG';
+    } else if (speciesLower.includes('gato') || speciesLower.includes('cat')) {
+      return 'CAT';
+    } else if (speciesLower.includes('ave') || speciesLower.includes('bird')) {
+      return 'BIRD';
+    } else if (speciesLower.includes('peixe') || speciesLower.includes('fish')) {
+      return 'FISH';
+    } else if (speciesLower.includes('roedor') || speciesLower.includes('rodent')) {
+      return 'RODENT';
+    } else if (speciesLower.includes('réptil') || speciesLower.includes('reptile')) {
+      return 'REPTILE';
+    }
+    return 'DOG'; // padrão
+  };
+
+  // Função para converter tamanho para enum
+  const convertSizeToEnum = (size: string): string => {
+    const sizeLower = size.toLowerCase();
+    if (sizeLower.includes('pequeno') || sizeLower.includes('small')) {
+      return 'SMALL';
+    } else if (sizeLower.includes('médio') || sizeLower.includes('medium')) {
+      return 'MEDIUM';
+    } else if (sizeLower.includes('grande') || sizeLower.includes('large')) {
+      return 'LARGE';
+    }
+    return 'SMALL'; // padrão
+  };
+
+  // Função para converter temperamento para enum
+  const convertTemperamentToEnum = (temperament: string): string => {
+    const temperamentLower = temperament.toLowerCase();
+    if (temperamentLower.includes('amigável') || temperamentLower.includes('friendly')) {
+      return 'FRIENDLY';
+    } else if (temperamentLower.includes('calmo') || temperamentLower.includes('calm')) {
+      return 'CALM';
+    } else if (temperamentLower.includes('ativo') || temperamentLower.includes('active')) {
+      return 'ACTIVE';
+    } else if (temperamentLower.includes('tímido') || temperamentLower.includes('shy')) {
+      return 'SHY';
+    }
+    return 'FRIENDLY'; // padrão
+  };
+
+  // Função para converter nível de atividade para enum
+  const convertActivityLevelToEnum = (activity: string): string => {
+    const activityLower = activity.toLowerCase();
+    if (activityLower.includes('sedentário') || activityLower.includes('sedentary')) {
+      return 'SEDENTARY';
+    } else if (activityLower.includes('moderado') || activityLower.includes('moderate')) {
+      return 'MODERATE';
+    } else if (activityLower.includes('ativo') || activityLower.includes('active')) {
+      return 'ACTIVE';
+    }
+    return 'SEDENTARY'; // padrão
+  };
+
+  // Monta o JSON no formato esperado pela API
+  const data: any = {
+    customer: {
+      name: form.customer.name || "",
+      email: form.customer.email || "",
+      password: form.customer.password || ""
+    },
+    customerInfo: {
+      address: {
+        street: form.address.street || "",
+        number: form.address.number || 0,
+        isApartment: form.address.isApartment || false,
+        apartmentNumber: form.address.apartmentNumber || "",
+        apartmentBlock: form.address.apartmentBlock || "",
+        neighborhood: form.address.neighborhood || "",
+        city: form.address.city || "",
+        state: form.address.state || "",
+        zipCode: form.address.zipCode || ""
+      },
+      cpf: form.customerInfo.cpf || "",
+      phone: form.customerInfo.phone || "",
+      photo: form.customerInfo.photo || "",
+      biography: form.customerInfo.biography || ""
+    },
+    address: {
+      street: form.address.street || "",
+      number: form.address.number || 0,
+      isApartment: form.address.isApartment || false,
+      apartmentNumber: form.address.apartmentNumber || "",
+      apartmentBlock: form.address.apartmentBlock || "",
+      neighborhood: form.address.neighborhood || "",
+      city: form.address.city || "",
+      state: form.address.state || "",
+      zipCode: form.address.zipCode || ""
+    },
+    wishes: {
+      petType: {
+        species: convertSpeciesToEnum(form.wishes.petType.species),
+        breed: form.wishes.petType.breed || ""
+      },
+      petAge: {
+        ageBetweenStart: form.wishes.petAge.ageBetweenStart || 0,
+        ageBetweenEnd: form.wishes.petAge.ageBetweenEnd || 0,
+        monthOrYear: "MONTH"
+      },
+      size: convertSizeToEnum(form.wishes.size),
+      temperament: convertTemperamentToEnum(form.wishes.temperament),
+      activityLevel: convertActivityLevelToEnum(form.wishes.activityLevel),
+      goodWithKidsRequired: form.wishes.goodWithKidsRequired || false,
+      goodWithPetsRequired: form.wishes.goodWithPetsRequired || false,
+      neuteredOnly: form.wishes.neuteredOnly || false,
+      vaccinatedOnly: form.wishes.vaccinatedOnly || false,
+      grooming: form.wishes.grooming || false,
+      specialNeeds: form.wishes.acceptsSpecialNeeds ? ["SPECIAL_CARE"] : ["NONE"],
+      leashTrainedPreferred: form.wishes.leashTrainedPreferred || false,
+      apartmentFriendly: form.wishes.apartmentFriendly || false,
+      litterBoxTrainedPreferred: form.wishes.litterBoxTrainedPreferred || false,
+      indoorOnly: form.wishes.indoorOnly || false
+    },
+    features: {
+      ownsOtherAnimals: form.features.ownsOtherAnimals || false,
+      hasBackyard: form.features.hasBackyard || false,
+      houseScreened: form.features.houseScreened || false,
+      workFromHome: form.features.workFromHome || false,
+      timeWithPet: form.features.timeWithPet || 0,
+      streetAccess: form.features.streetAccess || false,
+      hasPurchasingPowerToCastrate: form.features.hasPurchasingPowerToCastrate || false,
+      hasPurchasingPowerToVaccinate: form.features.hasPurchasingPowerToVaccinate || false,
+      hasPurchasingPowerToVeterinaryNeeds: form.features.hasPurchasingPowerToVeterinaryNeeds || false
+    }
+  };
+  
+  // Log detalhado para debug
+  console.log("Dados coletados para envio:", JSON.stringify(data, null, 2));
+  
+  return data;
 };
 
 const registerCustomer = async () => {

@@ -62,7 +62,7 @@ interface CustomerInfo {
   cpf: string;
   phone: string;
   biography: string;
-  photo: null;
+  photo: string | null;
 }
 
 interface Customer {
@@ -77,7 +77,7 @@ export const registerCustomer = async (customerData: CustomerDTO): Promise<any> 
   try {
     const apiUrl = BASE_URL || 'https://petmatch-back-end.onrender.com';
     console.log('URL da API:', `${apiUrl}/v1/customer/create`);
-    console.log('Dados sendo enviados:', customerData);
+    console.log('Dados sendo enviados:', JSON.stringify(customerData, null, 2));
     
     const response = await fetch(`${apiUrl}/v1/customer/create`, {
       method: 'POST',
@@ -92,9 +92,45 @@ export const registerCustomer = async (customerData: CustomerDTO): Promise<any> 
     console.log('Headers da resposta:', Object.fromEntries(response.headers.entries()));
 
     if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      console.error('Dados do erro:', errorData);
-      throw new Error(errorData.message || `Erro ${response.status}: ${response.statusText}`);
+      let errorMessage = `Erro ${response.status}: ${response.statusText}`;
+      
+      try {
+        const errorData = await response.json();
+        console.error('Dados completos do erro:', JSON.stringify(errorData, null, 2));
+        
+        // Tenta extrair mensagem de erro de diferentes formatos possíveis
+        if (errorData.message) {
+          errorMessage = errorData.message;
+        } else if (errorData.error) {
+          errorMessage = errorData.error;
+        } else if (errorData.details) {
+          errorMessage = errorData.details;
+        } else if (typeof errorData === 'string') {
+          errorMessage = errorData;
+        }
+        
+        // Se há erros de validação específicos, adiciona ao log
+        if (errorData.errors) {
+          console.error('Erros de validação:', JSON.stringify(errorData.errors, null, 2));
+          errorMessage += ` - Detalhes: ${JSON.stringify(errorData.errors)}`;
+        }
+        
+        // Log de todos os campos do erro para debug
+        console.error('Todos os campos do erro:', Object.keys(errorData));
+        
+      } catch (parseError) {
+        console.error('Erro ao fazer parse da resposta de erro:', parseError);
+        // Tenta ler como texto se não conseguir fazer parse como JSON
+        try {
+          const errorText = await response.text();
+          console.error('Resposta de erro como texto:', errorText);
+          errorMessage = errorText;
+        } catch (textError) {
+          console.error('Erro ao ler resposta como texto:', textError);
+        }
+      }
+      
+      throw new Error(errorMessage);
     }
 
     const data = await response.json();
