@@ -75,16 +75,25 @@ import { BASE_URL } from "./api";
 
 export const registerCustomer = async (customerData: CustomerDTO): Promise<any> => {
   try {
-    const response = await fetch(`${BASE_URL}/customers`, {
+    const apiUrl = BASE_URL || 'https://petmatch-back-end.onrender.com';
+    console.log('URL da API:', `${apiUrl}/v1/customer/create`);
+    console.log('Dados sendo enviados:', customerData);
+    
+    const response = await fetch(`${apiUrl}/v1/customer/create`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'Accept': 'application/json',
       },
       body: JSON.stringify(customerData),
     });
 
+    console.log('Status da resposta:', response.status);
+    console.log('Headers da resposta:', Object.fromEntries(response.headers.entries()));
+
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
+      console.error('Dados do erro:', errorData);
       throw new Error(errorData.message || `Erro ${response.status}: ${response.statusText}`);
     }
 
