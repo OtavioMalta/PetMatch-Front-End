@@ -34,6 +34,21 @@ export const loginWithCredentials = async (
   console.log("Resposta da API:", body);
   localStorage.setItem('token', body.token);
   console.log("Token salvo no localStorage:", body.token);
+  // Decodifica o JWT para extrair e persistir o userId (quando disponível)
+  try {
+    const payloadPart = body.token.split('.')[1];
+    if (payloadPart) {
+      const base64 = payloadPart.replace(/-/g, '+').replace(/_/g, '/');
+      const json = decodeURIComponent(atob(base64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
+      const payload = JSON.parse(json);
+      const possibleId = payload.sub || payload.id || payload.userId || payload.customerId;
+      if (possibleId) {
+        localStorage.setItem('userId', String(possibleId));
+      }
+    }
+  } catch (e) {
+    console.warn('Não foi possível decodificar o token para obter userId', e);
+  }
   return body.token;
 };
 

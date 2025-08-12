@@ -1,9 +1,42 @@
 <template>
-  <div class="flex flex-row justify-center items-center pt-3">
+  <div class="flex flex-row justify-center items-center pt-3 cursor-pointer" @click="async () => await goHome()">
     <span class="text-6xl font-[chewy]"> PetMatch </span>
     <img class="w-18" src="@/assets/petmatchlogo.png" alt="Logo do PetMatch" />
   </div>
   <form class="flex flex-col items-center pt-10" @submit.prevent>
+    <!-- Escolha do tipo de usuário -->
+    <div class="flex flex-col items-center gap-3 mb-6">
+      <h3 class="text-lg font-semibold">Como deseja se cadastrar?</h3>
+      <div class="relative w-80 h-10 border rounded-md bg-secondary overflow-hidden select-none">
+        <div
+          class="absolute inset-y-0 left-0 w-1/2 bg-primary transition-transform duration-300 ease-out"
+          :class="{
+            'translate-x-0': selectedUserType === 'temporary',
+            'translate-x-full': selectedUserType === 'adopter',
+            'hidden': !selectedUserType
+          }"
+        />
+        <div class="relative z-10 grid grid-cols-2 h-full">
+          <button
+            type="button"
+            class="text-sm font-medium flex items-center justify-center transition-colors"
+            :class="selectedUserType === 'temporary' ? 'text-primary-foreground' : 'text-foreground'"
+            @click="selectUserType('temporary')"
+          >
+            Tutor temporário
+          </button>
+          <button
+            type="button"
+            class="text-sm font-medium flex items-center justify-center transition-colors"
+            :class="selectedUserType === 'adopter' ? 'text-primary-foreground' : 'text-foreground'"
+            @click="selectUserType('adopter')"
+          >
+            Adotante
+          </button>
+        </div>
+      </div>
+      <span v-if="userTypeError" class="text-red-500 text-sm">{{ userTypeError }}</span>
+    </div>
     <!-- Etapa 1 -->
     <span v-show="currentRegisterStep === 1" class="flex flex-col gap-3 items-center">
       <Input 
@@ -140,95 +173,8 @@
       <span v-if="hasAttemptedValidation && errors.state" class="text-red-500 text-sm -mt-2">{{ errors.state }}</span>
     </span>
 
-    <!-- Etapa 3 -->
+    <!-- Etapa 3 - Foto e Biografia -->
     <span v-show="currentRegisterStep === 3" class="flex flex-col gap-3 items-center">
-      <h3 class="text-lg font-semibold mb-2">Preferências de Pet</h3>
-      <Input 
-        class="h-11 w-2xs" 
-        v-model="form.wishes.petType.species" 
-        placeholder="Espécie (ex: Cão, Gato)" 
-      />
-      <Input 
-        class="h-11 w-2xs" 
-        v-model="form.wishes.petType.breed" 
-        placeholder="Raça (opcional)" 
-      />
-      <div class="flex gap-2">
-        <Input 
-          class="h-11 w-xs" 
-          type="number" 
-          :model-value="form.wishes.petAge.ageBetweenStart ?? ''"
-          @update:model-value="(v: string | number | undefined) => form.wishes.petAge.ageBetweenStart = v ? Number(v) : null"
-          placeholder="Idade mínima (meses)" 
-        />
-        <Input 
-          class="h-11 w-xs" 
-          type="number" 
-          :model-value="form.wishes.petAge.ageBetweenEnd ?? ''"
-          @update:model-value="(v: string | number | undefined) => form.wishes.petAge.ageBetweenEnd = v ? Number(v) : null"
-          placeholder="Idade máxima (meses)" 
-        />
-      </div>
-      <Input 
-        class="h-11 w-2xs" 
-        v-model="form.wishes.size" 
-        placeholder="Tamanho (ex: Pequeno, Médio, Grande)" 
-      />
-      <Input 
-        class="h-11 w-2xs" 
-        v-model="form.wishes.temperament" 
-        placeholder="Temperamento (ex: Calmo, Ativo)" 
-      />
-      <Input 
-        class="h-11 w-2xs" 
-        v-model="form.wishes.activityLevel" 
-        placeholder="Nível de atividade (ex: Baixo, Médio, Alto)" 
-      />
-      <div class="grid grid-cols-2 gap-3 mx-10">
-        <CheckboxField v-model="form.wishes.goodWithKidsRequired" label="Bom com crianças" />
-        <CheckboxField v-model="form.wishes.goodWithPetsRequired" label="Bom com pets" />
-        <CheckboxField v-model="form.wishes.neuteredOnly" label="Somente castrados" />
-        <CheckboxField v-model="form.wishes.vaccinatedOnly" label="Somente vacinados" />
-        <CheckboxField v-model="form.wishes.grooming" label="Aceita cuidados com higiene" />
-        <CheckboxField v-model="form.wishes.leashTrainedPreferred" label="Adestrado na guia" />
-        <CheckboxField v-model="form.wishes.apartmentFriendly" label="Apto-friendly" />
-        <CheckboxField v-model="form.wishes.litterBoxTrainedPreferred" label="Usa caixa de areia" />
-        <CheckboxField v-model="form.wishes.indoorOnly" label="Somente ambiente interno" />
-      </div>
-      <Textarea 
-        class="w-70 h-32" 
-        placeholder="Necessidades especiais que você pode atender" 
-        v-model="form.wishes.acceptsSpecialNeeds" 
-      />
-    </span>
-
-    <!-- Etapa 4 -->
-    <span v-show="currentRegisterStep === 4" class="flex flex-col gap-3 items-center">
-      <h3 class="text-lg font-semibold mb-2">Sobre Você</h3>
-      <div class="grid grid-cols-2 gap-3 mx-10">
-        <CheckboxField v-model="form.features.ownsOtherAnimals" label="Possui outros animais" />
-        <CheckboxField v-model="form.features.hasBackyard" label="Possui quintal" />
-        <CheckboxField v-model="form.features.houseScreened" label="Casa protegida" />
-        <CheckboxField v-model="form.features.workFromHome" label="Trabalha em casa" />
-        <CheckboxField v-model="form.features.streetAccess" label="Acesso à rua" />
-        <CheckboxField v-model="form.features.hasPurchasingPowerToCastrate" label="Pode castrar" />
-        <CheckboxField v-model="form.features.hasPurchasingPowerToVaccinate" label="Pode vacinar" />
-        <CheckboxField v-model="form.features.hasPurchasingPowerToVeterinaryNeeds" label="Pode arcar com veterinário" />
-      </div>
-      <label class="text-sm text-gray-600">Horas disponíveis por dia para o pet</label>
-      <Input 
-        class="h-11 w-2xs" 
-        type="number" 
-        :model-value="form.features.timeWithPet ?? ''"
-        @update:model-value="(v: string | number | undefined) => form.features.timeWithPet = v ? Number(v) : null"
-        placeholder="Horas disponíveis por dia" 
-        min="0"
-        max="24"
-      />
-    </span>
-
-    <!-- Etapa 5 - Foto e Biografia -->
-    <span v-show="currentRegisterStep === 5" class="flex flex-col gap-3 items-center">
       <h3 class="text-lg font-semibold mb-2">Foto e Biografia</h3>
       
       <!-- Upload de foto -->
@@ -254,6 +200,145 @@
       />
     </span>
 
+    <!-- Etapa 4 - Preferências de Pet -->
+    <span v-show="currentRegisterStep === 4" class="flex flex-col gap-3 items-center">
+      <h3 class="text-lg font-semibold mb-2">Preferências de Pet</h3>
+      <Select v-model="form.wishes.petType.species">
+        <SelectTrigger class="h-11 w-2xs">
+          <SelectValue placeholder="Espécie" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectGroup>
+            <SelectLabel>Espécie</SelectLabel>
+            <SelectItem value="DOG"><SelectItemText>Cão</SelectItemText></SelectItem>
+            <SelectItem value="CAT"><SelectItemText>Gato</SelectItemText></SelectItem>
+            <SelectItem value="BIRD"><SelectItemText>Ave</SelectItemText></SelectItem>
+            <SelectItem value="RABBIT"><SelectItemText>Coelho</SelectItemText></SelectItem>
+            <SelectItem value="HAMSTER"><SelectItemText>Hamster</SelectItemText></SelectItem>
+            <SelectItem value="FISH"><SelectItemText>Peixe</SelectItemText></SelectItem>
+            <SelectItem value="OTHER"><SelectItemText>Outro</SelectItemText></SelectItem>
+          </SelectGroup>
+        </SelectContent>
+      </Select>
+      <Input 
+        class="h-11 w-2xs" 
+        v-model="form.wishes.petType.breed" 
+        placeholder="Raça (opcional)" 
+      />
+      <div class="flex flex-col gap-2 w-2xs">
+        <Input 
+          class="h-11" 
+          type="number" 
+          :model-value="form.wishes.petAge.ageBetweenStart ?? ''"
+          @update:model-value="(v: string | number | undefined) => form.wishes.petAge.ageBetweenStart = v ? Number(v) : null"
+          placeholder="Idade mínima (meses)" 
+        />
+        <Input 
+          class="h-11" 
+          type="number" 
+          :model-value="form.wishes.petAge.ageBetweenEnd ?? ''"
+          @update:model-value="(v: string | number | undefined) => form.wishes.petAge.ageBetweenEnd = v ? Number(v) : null"
+          placeholder="Idade máxima (meses)" 
+        />
+      </div>
+      <Select v-model="form.wishes.size">
+        <SelectTrigger class="h-11 w-2xs">
+          <SelectValue placeholder="Tamanho" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectGroup>
+            <SelectLabel>Tamanho</SelectLabel>
+            <SelectItem value="SMALL"><SelectItemText>Pequeno</SelectItemText></SelectItem>
+            <SelectItem value="MEDIUM"><SelectItemText>Médio</SelectItemText></SelectItem>
+            <SelectItem value="LARGE"><SelectItemText>Grande</SelectItemText></SelectItem>
+          </SelectGroup>
+        </SelectContent>
+      </Select>
+
+      <Select v-model="form.wishes.temperament">
+        <SelectTrigger class="h-11 w-2xs">
+          <SelectValue placeholder="Temperamento" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectGroup>
+            <SelectLabel>Temperamento</SelectLabel>
+            <SelectItem value="FRIENDLY"><SelectItemText>Amigável</SelectItemText></SelectItem>
+            <SelectItem value="PLAYFUL"><SelectItemText>Brincalhão</SelectItemText></SelectItem>
+            <SelectItem value="CALM"><SelectItemText>Calmo</SelectItemText></SelectItem>
+            <SelectItem value="SHY"><SelectItemText>Tímido</SelectItemText></SelectItem>
+            <SelectItem value="INDEPENDENT"><SelectItemText>Independente</SelectItemText></SelectItem>
+            <SelectItem value="AFFECTIONATE"><SelectItemText>Afetuoso</SelectItemText></SelectItem>
+            <SelectItem value="CURIOUS"><SelectItemText>Curioso</SelectItemText></SelectItem>
+            <SelectItem value="AGGRESSIVE"><SelectItemText>Agressivo</SelectItemText></SelectItem>
+            <SelectItem value="PROTECTIVE"><SelectItemText>Protetor</SelectItemText></SelectItem>
+            <SelectItem value="HIGH_ENERGY"><SelectItemText>Muita energia</SelectItemText></SelectItem>
+            <SelectItem value="GENTLE"><SelectItemText>Gentil</SelectItemText></SelectItem>
+            <SelectItem value="VOCAL"><SelectItemText>Comunicativo</SelectItemText></SelectItem>
+            <SelectItem value="ADAPTABLE"><SelectItemText>Adaptável</SelectItemText></SelectItem>
+            <SelectItem value="SKITTISH"><SelectItemText>Arisco</SelectItemText></SelectItem>
+            <SelectItem value="LAZY"><SelectItemText>Preguiçoso</SelectItemText></SelectItem>
+          </SelectGroup>
+        </SelectContent>
+      </Select>
+
+      <Select v-model="form.wishes.activityLevel">
+        <SelectTrigger class="h-11 w-2xs">
+          <SelectValue placeholder="Nível de atividade" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectGroup>
+            <SelectLabel>Nível de atividade</SelectLabel>
+            <SelectItem value="SEDENTARY"><SelectItemText>Sedentário</SelectItemText></SelectItem>
+            <SelectItem value="LIGHT"><SelectItemText>Leve</SelectItemText></SelectItem>
+            <SelectItem value="MODERATE"><SelectItemText>Moderado</SelectItemText></SelectItem>
+            <SelectItem value="HIGH"><SelectItemText>Alto</SelectItemText></SelectItem>
+            <SelectItem value="HYPERACTIVE"><SelectItemText>Hiperativo</SelectItemText></SelectItem>
+          </SelectGroup>
+        </SelectContent>
+      </Select>
+      <div class="grid grid-cols-2 gap-3 mx-10">
+        <CheckboxField v-model="form.wishes.goodWithKidsRequired" label="Bom com crianças" />
+        <CheckboxField v-model="form.wishes.goodWithPetsRequired" label="Bom com pets" />
+        <CheckboxField v-model="form.wishes.neuteredOnly" label="Somente castrados" />
+        <CheckboxField v-model="form.wishes.vaccinatedOnly" label="Somente vacinados" />
+        <CheckboxField v-model="form.wishes.grooming" label="Aceita cuidados com higiene" />
+        <CheckboxField v-model="form.wishes.leashTrainedPreferred" label="Adestrado na guia" />
+        <CheckboxField v-model="form.wishes.apartmentFriendly" label="Apto-friendly" />
+        <CheckboxField v-model="form.wishes.litterBoxTrainedPreferred" label="Usa caixa de areia" />
+        <CheckboxField v-model="form.wishes.indoorOnly" label="Somente ambiente interno" />
+      </div>
+      <Textarea 
+        class="w-70 h-32" 
+        placeholder="Observações adicionais (opcional)" 
+        v-model="form.wishes.acceptsSpecialNeeds" 
+      />
+    </span>
+
+    <!-- Etapa 5 - Sobre Você -->
+    <span v-show="currentRegisterStep === 5" class="flex flex-col gap-3 items-center">
+      <h3 class="text-lg font-semibold mb-2">Sobre Você</h3>
+      <div class="grid grid-cols-2 gap-3 mx-10">
+        <CheckboxField v-model="form.features.ownsOtherAnimals" label="Possui outros animais" />
+        <CheckboxField v-model="form.features.hasBackyard" label="Possui quintal" />
+        <CheckboxField v-model="form.features.houseScreened" label="Casa protegida" />
+        <CheckboxField v-model="form.features.workFromHome" label="Trabalha em casa" />
+        <CheckboxField v-model="form.features.streetAccess" label="Acesso à rua" />
+        <CheckboxField v-model="form.features.hasPurchasingPowerToCastrate" label="Pode castrar" />
+        <CheckboxField v-model="form.features.hasPurchasingPowerToVaccinate" label="Pode vacinar" />
+        <CheckboxField v-model="form.features.hasPurchasingPowerToVeterinaryNeeds" label="Pode arcar com veterinário" />
+      </div>
+      <label class="text-sm text-gray-600">Horas disponíveis por dia para o pet</label>
+      <Input 
+        class="h-11 w-2xs" 
+        type="number" 
+        :model-value="form.features.timeWithPet ?? ''"
+        @update:model-value="(v: string | number | undefined) => form.features.timeWithPet = v ? Number(v) : null"
+        placeholder="Horas disponíveis por dia" 
+        min="0"
+        max="24"
+      />
+    </span>
+
     <!-- Navegação -->
     <div class="flex flex-row gap-5 pt-5">
       <Button 
@@ -268,9 +353,15 @@
       <Button 
         type="button"
         class="w-40 h-12" 
-        @click="(currentRegisterStep !== 5) ? goToNextStep() : registerCustomer()"
+        @click="handlePrimaryAction()"
       >
-        {{ (currentRegisterStep === 5) ? "Finalizar Cadastro" : "Próximo" }}
+        {{
+          (currentRegisterStep === 3 && selectedUserType === 'temporary')
+            ? 'Finalizar Cadastro'
+            : (currentRegisterStep === 5
+                ? 'Finalizar Cadastro'
+                : 'Próximo')
+        }}
       </Button>
     </div>
 
@@ -278,7 +369,7 @@
 
     <div class="py-5">
       Já possui uma conta?
-      <span class="text-blue-500 cursor-pointer" @click="() => router.push('/login')">Entrar</span>
+      <span class="text-primary cursor-pointer" @click="() => router.push('/login')">Entrar</span>
     </div>
   </form>
 </template>
@@ -304,7 +395,7 @@ import {
 } from "@/components/ui/select";
 
 import type { CustomerDTO } from "@/http/customer";
-import { registerCustomer as registerCustomerAPI } from "@/http/customer";
+import { registerCustomer as registerCustomerAPI, registerGuardianTemporary as registerGuardianTemporaryAPI } from "@/http/customer";
 import CheckboxField from "@/components/CheckboxField.vue";
 import { fetchAddressByCEP, validateCEP } from "@/lib/cep";
 import { brazilianStates } from "@/lib/states";
@@ -312,7 +403,14 @@ import { brazilianStates } from "@/lib/states";
 const router = useRouter();
 const { getters } = useStore();
 
+const goHome = async () => {
+  const token = localStorage.getItem('token');
+  await router.push(token ? '/home' : '/login');
+}
+
 const currentRegisterStep = ref<1 | 2 | 3 | 4 | 5>(1);
+const selectedUserType = ref<'temporary' | 'adopter' | null>(null);
+const userTypeError = ref('');
 const confirmPassword = ref('');
 const hasAttemptedValidation = ref(false);
 const cepError = ref('');
@@ -349,6 +447,7 @@ const form = reactive<CustomerDTO>({
     goodWithKidsRequired: false, goodWithPetsRequired: false,
     neuteredOnly: false, vaccinatedOnly: false, grooming: false,
     acceptsSpecialNeeds: "", leashTrainedPreferred: false,
+    acceptsSpecialNeedsList: [] as string[],
     apartmentFriendly: false, litterBoxTrainedPreferred: false,
     indoorOnly: false
   },
@@ -552,7 +651,14 @@ const goToPreviousStep = () => {
 };
 
 const goToNextStep = () => {
-  if (validateStep() && currentRegisterStep.value < 5) {
+  if (!selectedUserType.value) {
+    userTypeError.value = 'Selecione uma opção: Tutor temporário ou Adotante';
+    return;
+  }
+  userTypeError.value = '';
+  if (!validateStep()) return;
+
+  if (currentRegisterStep.value < 5) {
     currentRegisterStep.value++;
   }
 };
@@ -618,14 +724,16 @@ const collectCustomerData = (): any => {
     return 'SEDENTARY'; // padrão
   };
 
-  // Monta o JSON no formato esperado pela API
+  // Monta o JSON no novo formato esperado pela API /api/guardian-definitive
+  const nowIso = new Date().toISOString();
+  const acceptsSpecialNeedsArray = (form.wishes.acceptsSpecialNeeds && form.wishes.acceptsSpecialNeeds.trim().length > 0)
+    ? form.wishes.acceptsSpecialNeeds.split(',').map((v) => v.trim()).filter((v) => v.length > 0)
+    : ["NONE"];
+
   const data: any = {
-    customer: {
-      name: form.customer.name || "",
-      email: form.customer.email || "",
-      password: form.customer.password || ""
-    },
+    id: "",
     customerInfo: {
+      id: "",
       address: {
         street: form.address.street || "",
         number: form.address.number || 0,
@@ -640,21 +748,34 @@ const collectCustomerData = (): any => {
       cpf: form.customerInfo.cpf || "",
       phone: form.customerInfo.phone || "",
       photo: form.customerInfo.photo || "",
-      biography: form.customerInfo.biography || ""
+      biography: form.customerInfo.biography || "",
+      customer: {
+        name: form.customer.name || "",
+        email: form.customer.email || "",
+        password: form.customer.password || ""
+      }
     },
-    address: {
-      street: form.address.street || "",
-      number: form.address.number || 0,
-      isApartment: form.address.isApartment || false,
-      apartmentNumber: form.address.apartmentNumber || "",
-      apartmentBlock: form.address.apartmentBlock || "",
-      neighborhood: form.address.neighborhood || "",
-      city: form.address.city || "",
-      state: form.address.state || "",
-      zipCode: form.address.zipCode || ""
+    guardianDefinitiveFeatures: {
+      id: "",
+      ownsOtherAnimals: form.features.ownsOtherAnimals || false,
+      hasBackyard: form.features.hasBackyard || false,
+      houseScreened: form.features.houseScreened || false,
+      workFromHome: form.features.workFromHome || false,
+      timeWithPet: form.features.timeWithPet || 0,
+      streetAccess: form.features.streetAccess || false,
+      hasPurchasingPowerToCastrate: form.features.hasPurchasingPowerToCastrate || false,
+      hasPurchasingPowerToVaccinate: form.features.hasPurchasingPowerToVaccinate || false,
+      hasPurchasingPowerToVeterinaryNeeds: form.features.hasPurchasingPowerToVeterinaryNeeds || false
     },
-    wishes: {
+    guardianDefinitiveWishes: {
+      id: "",
       petType: {
+        active: true,
+        createdAt: nowIso,
+        createdBy: "",
+        updateAt: nowIso,
+        updateBy: "",
+        id: "",
         species: convertSpeciesToEnum(form.wishes.petType.species),
         breed: form.wishes.petType.breed || ""
       },
@@ -671,28 +792,48 @@ const collectCustomerData = (): any => {
       neuteredOnly: form.wishes.neuteredOnly || false,
       vaccinatedOnly: form.wishes.vaccinatedOnly || false,
       grooming: form.wishes.grooming || false,
-      specialNeeds: form.wishes.acceptsSpecialNeeds ? ["SPECIAL_CARE"] : ["NONE"],
+      acceptsSpecialNeeds: acceptsSpecialNeedsArray,
       leashTrainedPreferred: form.wishes.leashTrainedPreferred || false,
       apartmentFriendly: form.wishes.apartmentFriendly || false,
       litterBoxTrainedPreferred: form.wishes.litterBoxTrainedPreferred || false,
       indoorOnly: form.wishes.indoorOnly || false
-    },
-    features: {
-      ownsOtherAnimals: form.features.ownsOtherAnimals || false,
-      hasBackyard: form.features.hasBackyard || false,
-      houseScreened: form.features.houseScreened || false,
-      workFromHome: form.features.workFromHome || false,
-      timeWithPet: form.features.timeWithPet || 0,
-      streetAccess: form.features.streetAccess || false,
-      hasPurchasingPowerToCastrate: form.features.hasPurchasingPowerToCastrate || false,
-      hasPurchasingPowerToVaccinate: form.features.hasPurchasingPowerToVaccinate || false,
-      hasPurchasingPowerToVeterinaryNeeds: form.features.hasPurchasingPowerToVeterinaryNeeds || false
     }
   };
   
   // Log detalhado para debug
   console.log("Dados coletados para envio:", JSON.stringify(data, null, 2));
   
+  return data;
+};
+
+const collectTemporaryData = (): any => {
+  const data: any = {
+    id: "",
+    customerInfo: {
+      id: "",
+      address: {
+        street: form.address.street || "",
+        number: form.address.number || 0,
+        isApartment: form.address.isApartment || false,
+        apartmentNumber: form.address.apartmentNumber || "",
+        apartmentBlock: form.address.apartmentBlock || "",
+        neighborhood: form.address.neighborhood || "",
+        city: form.address.city || "",
+        state: form.address.state || "",
+        zipCode: form.address.zipCode || ""
+      },
+      cpf: form.customerInfo.cpf || "",
+      phone: form.customerInfo.phone || "",
+      photo: form.customerInfo.photo || "",
+      biography: form.customerInfo.biography || "",
+      customer: {
+        name: form.customer.name || "",
+        email: form.customer.email || "",
+        password: form.customer.password || ""
+      }
+    }
+  };
+  console.log("Dados coletados (temporário):", JSON.stringify(data, null, 2));
   return data;
 };
 
@@ -714,6 +855,132 @@ const registerCustomer = async () => {
     console.error("Erro ao cadastrar usuário:", error);
     alert(`Erro ao cadastrar usuário: ${error instanceof Error ? error.message : 'Erro desconhecido'}`);
   }
+};
+
+const buildCreateCustomerPayload = (): any => {
+  const nowIso = new Date().toISOString();
+  const acceptsArray = ["NONE"]; 
+
+  const topAddress = {
+    street: form.address.street || "",
+    number: form.address.number || 0,
+    isApartment: form.address.isApartment || false,
+    apartmentNumber: form.address.apartmentNumber || "",
+    apartmentBlock: form.address.apartmentBlock || "",
+    neighborhood: form.address.neighborhood || "",
+    city: form.address.city || "",
+    state: form.address.state || "",
+    zipCode: form.address.zipCode || "",
+  };
+
+  return {
+    customer: {
+      name: form.customer.name || "",
+      email: form.customer.email || "",
+      password: form.customer.password || "",
+    },
+    customerInfo: {
+      id: "",
+      address: { ...topAddress },
+      cpf: form.customerInfo.cpf || "",
+      phone: form.customerInfo.phone || "",
+      photo: form.customerInfo.photo || "",
+      biography: form.customerInfo.biography || "",
+      customer: {
+        name: form.customer.name || "",
+        email: form.customer.email || "",
+        password: form.customer.password || "",
+      },
+    },
+    address: { ...topAddress },
+    wishes: {
+      id: "",
+      petType: {
+        active: true,
+        createdAt: nowIso,
+        createdBy: "",
+        updateAt: nowIso,
+        updateBy: "",
+        id: "",
+        species: (form.wishes.petType.species || "DOG").toString().toUpperCase(),
+        breed: form.wishes.petType.breed || "",
+      },
+      petAge: {
+        ageBetweenStart: form.wishes.petAge.ageBetweenStart || 0,
+        ageBetweenEnd: form.wishes.petAge.ageBetweenEnd || 0,
+        monthOrYear: "MONTH",
+      },
+      size: (form.wishes.size || "SMALL").toString().toUpperCase(),
+      temperament: (form.wishes.temperament || "FRIENDLY").toString().toUpperCase(),
+      activityLevel: (form.wishes.activityLevel || "SEDENTARY").toString().toUpperCase(),
+      goodWithKidsRequired: form.wishes.goodWithKidsRequired || false,
+      goodWithPetsRequired: form.wishes.goodWithPetsRequired || false,
+      neuteredOnly: form.wishes.neuteredOnly || false,
+      vaccinatedOnly: form.wishes.vaccinatedOnly || false,
+      grooming: form.wishes.grooming || false,
+      acceptsSpecialNeeds: acceptsArray,
+      leashTrainedPreferred: form.wishes.leashTrainedPreferred || false,
+      apartmentFriendly: form.wishes.apartmentFriendly || false,
+      litterBoxTrainedPreferred: form.wishes.litterBoxTrainedPreferred || false,
+      indoorOnly: form.wishes.indoorOnly || false,
+    },
+    features: {
+      id: "",
+      ownsOtherAnimals: form.features.ownsOtherAnimals || false,
+      hasBackyard: form.features.hasBackyard || false,
+      houseScreened: form.features.houseScreened || false,
+      workFromHome: form.features.workFromHome || false,
+      timeWithPet: form.features.timeWithPet || 0,
+      streetAccess: form.features.streetAccess || false,
+      hasPurchasingPowerToCastrate: form.features.hasPurchasingPowerToCastrate || false,
+      hasPurchasingPowerToVaccinate: form.features.hasPurchasingPowerToVaccinate || false,
+      hasPurchasingPowerToVeterinaryNeeds: form.features.hasPurchasingPowerToVeterinaryNeeds || false,
+    },
+    id: "",
+  };
+};
+
+const submitRegistration = async () => {
+    if (!selectedUserType.value) {
+      userTypeError.value = 'Selecione uma opção: Tutor temporário ou Adotante';
+      return;
+    }
+    userTypeError.value = '';
+
+    const data = buildCreateCustomerPayload();
+    try {
+      if (selectedUserType.value === 'temporary') {
+        const response = await registerGuardianTemporaryAPI(data);
+        console.log('Cadastro temporário concluído OK:', response);
+        alert('Cadastro temporário concluído com sucesso!');
+      } else {
+        const response = await registerCustomerAPI(data);
+        console.log('Cadastro de adotante concluído OK:', response);
+        alert('Cadastro de adotante concluído com sucesso!');
+      }
+      router.push('/login');
+    } catch (error) {
+      console.error('Erro ao enviar cadastro:', error);
+      alert(`Erro ao enviar cadastro: ${error instanceof Error ? error.message : 'Erro desconhecido'}`);
+    }
+  };
+
+  const handlePrimaryAction = async () => {
+    // Se for tutor temporário, finaliza no passo 3 (Foto e Bio)
+    if (currentRegisterStep.value === 3 && selectedUserType.value === 'temporary') {
+      await submitRegistration();
+      return;
+    }
+    // Se for adotante, finaliza no passo 5; nos demais passos, avança
+    if (selectedUserType.value === 'adopter' && currentRegisterStep.value === 5) {
+      await submitRegistration();
+      return;
+    }
+    goToNextStep();
+  };
+
+const selectUserType = (type: 'temporary' | 'adopter') => {
+  selectedUserType.value = type;
 };
 
 

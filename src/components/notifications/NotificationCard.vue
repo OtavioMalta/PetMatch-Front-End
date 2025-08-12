@@ -4,7 +4,7 @@
 			<p class="font-bold">{{ props.title }}</p>
 			{{ props.content || "" }}
 		</div>
-		<CircleSmall :size="12" color="blue" :stroke-width="3" class="bg-blue-600 rounded-4xl" v-if="!props.readed" />
+        <CircleSmall :size="12" color="#1d527e" :stroke-width="3" class="bg-primary rounded-4xl" v-if="!props.readed" />
 	</div>
 </template>
 

@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-row justify-center items-center pt-3">
+  <div class="flex flex-row justify-center items-center pt-3 cursor-pointer" @click="async () => await goHome()">
     <span class="text-6xl font-[chewy]"> PetMatch </span>
     <img class="w-18" src="@/assets/petmatchlogo.png" alt="Logo do PetMatch" />
   </div>
@@ -35,7 +35,7 @@
     </span>
     <div class="pt-5">
       Já possui uma conta?
-      <span class="text-blue-500" @click="() => router.push('/login')">Entrar</span>
+      <span class="text-primary" @click="() => router.push('/login')">Entrar</span>
     </div>
   </form>
 </template>
@@ -49,6 +49,10 @@ import { IS_USER_AUTH } from "@/store";
 import { useStore } from "vuex";
 
 const router = useRouter();
+const goHome = async () => {
+  const token = localStorage.getItem('token');
+  await router.push(token ? '/home' : '/login');
+}
 const { getters } = useStore();
 const currentRegisterStep = ref<1 | 2>(1);
 

@@ -1,7 +1,7 @@
 <template>
   <div class="flex flex-col h-full">
 
-    <HeaderComponent />
+    <HeaderComponent :show-notifications="false" />
 
     <!-- Pet Card -->
     <div class="flex-1 flex items-center justify-center relative">
@@ -11,7 +11,7 @@
         @touchstart="startDrag" @touchmove="onDrag" @touchend="endDrag" @click="nextImage">
         <!-- Progress Bars -->
         <div class="absolute top-2 left-2 right-2 flex gap-1 z-10">
-          <div v-for="(image, index) in currentPet.info.photos" :key="index" class="flex-1 h-1 rounded-full" :class="{
+          <div v-for="(image, index) in (currentPet?.info?.photos || [])" :key="index" class="flex-1 h-1 rounded-full" :class="{
             'bg-white/80': currentImageIndex > index,
             'bg-white/50': currentImageIndex === index,
             'bg-white/20': currentImageIndex < index
@@ -19,13 +19,13 @@
         </div>
 
         <!-- Pet Image -->
-        <img :src="currentPet.info.photos[currentImageIndex]" alt="Pet" class="w-full h-full object-cover" />
+        <img v-if="currentPet?.info?.photos?.length" :src="currentPet.info.photos[currentImageIndex]" alt="Pet" class="w-full h-full object-cover" />
 
         <!-- Pet Name and show more pet information button-->
         <div class="absolute bottom-5 left-0 right-0 text-white text-2xl font-bold text-center">
           <div class="flex flex-row items-center justify-between px-5">
             <span class="text-gray-300">
-              {{ currentPet.name }}
+              {{ currentPet?.name || '' }}
             </span>
             <button class="border-2 rounded-2xl border-white" @click="() => toggleDetailedPetInformation()">
               <ArrowUp class="bg-gray-600 rounded-full p-1" v-if="!showDetailedPetInformations"/>
@@ -43,34 +43,34 @@
     </div>
 
     <div :hidden="!showDetailedPetInformations" class="m-2">
-      <div class="bg-blue-300 p-2 rounded-sm my-3">
+      <div v-if="currentPet" class="bg-primary/20 p-2 rounded-sm my-3">
         <h4 class="font-bold text-lg">Informações básicas</h4>
-        <p><span class="font-bold">Tamanho: </span>{{ currentPet.size }}</p>
-        <p><span class="font-bold">Peso: </span>{{ currentPet.weight }} Kg</p>
-        <p><span class="font-bold">Gênero: </span>{{ currentPet.gender }}</p>
-        <p><span class="font-bold">Cor: </span>{{ currentPet.color }}</p>
+        <p><span class="font-bold">Tamanho: </span>{{ currentPet?.size }}</p>
+        <p><span class="font-bold">Peso: </span>{{ currentPet?.weight }} Kg</p>
+        <p><span class="font-bold">Gênero: </span>{{ currentPet?.gender }}</p>
+        <p><span class="font-bold">Cor: </span>{{ currentPet?.color }}</p>
       </div>
 
-      <div class="bg-blue-300 p-2 rounded-sm my-3">
+      <div v-if="currentPet" class="bg-primary/20 p-2 rounded-sm my-3">
         <h4 class="font-bold text-lg">Descrição</h4>
-        <p>{{ currentPet.info.description }}</p>
+        <p>{{ currentPet?.info?.description }}</p>
       </div>
 
-      <div class="bg-blue-300 p-2 rounded-sm my-3">
+      <div v-if="currentPet" class="bg-primary/20 p-2 rounded-sm my-3">
         <h4 class="font-bold text-lg">Informações Médicas e comportamentais</h4>
-        <p><span class="font-bold">Histórico médico: </span>{{ currentPet.info.medicalHistory }}</p>
-        <p><span class="font-bold">Vacinado: </span>{{ currentPet.info.vaccinated }}</p>
-        <p><span class="font-bold">Castrado: </span>{{ currentPet.info.neuteredSpayed }}</p>
-        <p><span class="font-bold">Temperamento: </span>{{ currentPet.info.temperament }}</p>
-        <p><span class="font-bold">Bom com crianças: </span>{{ currentPet.info.goodWithKids }}</p>
-        <p><span class="font-bold">Bom com pets: </span>{{ currentPet.info.goodWithPets }}</p>
-        <p><span class="font-bold">Nível de atividade: </span>{{ currentPet.info.activityLevel }}</p>
+        <p><span class="font-bold">Histórico médico: </span>{{ currentPet?.info?.medicalHistory }}</p>
+        <p><span class="font-bold">Vacinado: </span>{{ currentPet?.info?.vaccinated }}</p>
+        <p><span class="font-bold">Castrado: </span>{{ currentPet?.info?.neuteredSpayed }}</p>
+        <p><span class="font-bold">Temperamento: </span>{{ currentPet?.info?.temperament }}</p>
+        <p><span class="font-bold">Bom com crianças: </span>{{ currentPet?.info?.goodWithKids }}</p>
+        <p><span class="font-bold">Bom com pets: </span>{{ currentPet?.info?.goodWithPets }}</p>
+        <p><span class="font-bold">Nível de atividade: </span>{{ currentPet?.info?.activityLevel }}</p>
       </div>
 
-      <div class="bg-blue-300 p-2 rounded-sm my-3">
+      <div v-if="currentPet" class="bg-primary/20 p-2 rounded-sm my-3">
         <h4 class="font-bold text-lg pb-2">Necessidades do pet</h4>
         <div class="flex flex-wrap gap-2">
-          <span v-for="(value, key) in currentPet.needs">
+          <span v-for="(value, key) in (currentPet?.needs || {})">
             <span class="bg-cyan-700 text-white px-5 py-1 rounded-xl" v-if="value"> {{ key }}</span>
           </span>
         </div>
@@ -85,7 +85,7 @@
         <Heart class="text-white w-8 h-8" />
       </button>
     </div>
-    <NavBarComponent />
+    <NavBarComponent :show-search="false" />
   </div>
 </template>
 

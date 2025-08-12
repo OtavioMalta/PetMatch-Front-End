@@ -73,23 +73,24 @@ interface Customer {
 
 import { BASE_URL } from "./api";
 
-export const registerCustomer = async (customerData: CustomerDTO): Promise<any> => {
+export const registerCustomer = async (customerData: any) => {
   try {
     const apiUrl = BASE_URL || 'https://petmatch-back-end.onrender.com';
     console.log('URL da API:', `${apiUrl}/v1/customer/create`);
     console.log('Dados sendo enviados:', JSON.stringify(customerData, null, 2));
     
+    const token = localStorage.getItem('token');
     const response = await fetch(`${apiUrl}/v1/customer/create`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
+        ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
       },
       body: JSON.stringify(customerData),
     });
 
     console.log('Status da resposta:', response.status);
-    console.log('Headers da resposta:', Object.fromEntries(response.headers.entries()));
 
     if (!response.ok) {
       let errorMessage = `Erro ${response.status}: ${response.statusText}`;
@@ -139,4 +140,61 @@ export const registerCustomer = async (customerData: CustomerDTO): Promise<any> 
     console.error('Erro ao cadastrar usuário:', error);
     throw error;
   }
+};
+
+export const registerGuardianTemporary = async (customerData: any) => {
+  try {
+    const apiUrl = BASE_URL || 'https://petmatch-back-end.onrender.com';
+    console.log('URL da API (temporário):', `${apiUrl}/v1/customer/create`);
+    console.log('Dados sendo enviados (temporário):', JSON.stringify(customerData, null, 2));
+
+    const token = localStorage.getItem('token');
+    const response = await fetch(`${apiUrl}/v1/customer/create`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify(customerData),
+    });
+
+    console.log('Status da resposta (temporário):', response.status);
+
+    if (!response.ok) {
+      let errorMessage = `Erro ${response.status}: ${response.statusText}`;
+      try {
+        const errorData = await response.json();
+        if (errorData.message) errorMessage = errorData.message;
+        else if (errorData.error) errorMessage = errorData.error;
+        else if (errorData.details) errorMessage = errorData.details;
+        else if (typeof errorData === 'string') errorMessage = errorData;
+      } catch {
+        try {
+          const errorText = await response.text();
+          errorMessage = errorText;
+        } catch {}
+      }
+      throw new Error(errorMessage);
+    }
+
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error('Erro ao cadastrar tutor temporário:', error);
+    throw error;
+  }
+};
+
+// Load guardian definitive by id
+export const loadGuardianDefinitiveById = async (id: string) => {
+  const apiUrl = BASE_URL || 'https://petmatch-back-end.onrender.com';
+  const response = await fetch(`${apiUrl}/api/guardian-definitive/${id}`, {
+    method: 'GET',
+    headers: { 'Accept': 'application/json' },
+  });
+  if (!response.ok) {
+    throw new Error(`Erro ${response.status}: ${response.statusText}`);
+  }
+  return await response.json();
 };

@@ -1,22 +1,46 @@
 <template>
-	<HeaderComponent />
+    <HeaderComponent />
 	<div class="flex flex-col h-full">
-		<div class="flex flex-row items-center justify-between px-3">
-			<h2 class="text-2xl font-bold my-3">Perfil</h2>
-			<LogOut class="text-blue-500" @click="async () => logout()" :size="24" />
-		</div>
-		<div class="flex flex-col items-start gap-3 text-[28px] text-gray-300 h-125 mx-5 overflow-y-scroll">
-			<div class="flex flex-row items-center mb-5 gap-2">
-				<Skeleton class="w-15 h-15 rounded-full"/>
-				<Skeleton class="w-64 h-9 rounded-md" />
-			</div>
-			<Skeleton class="w-full h-9 rounded-md" />
-			<Skeleton class="w-full h-9 rounded-md" />
-			<Skeleton class="w-full h-9 rounded-md" />
-			<Skeleton class="w-full h-9 rounded-md" />
-			<Skeleton class="w-full h-9 rounded-md" />
-			<Button @click="async () => await router.push('/register-pet')">Cadastrar Pet</Button>
-		</div>
+        <div class="flex flex-row items-center justify-between px-3">
+            <h2 class="text-2xl font-bold my-3">Perfil</h2>
+            <div class="flex items-center gap-3">
+                <div class="p-2 bg-blue-500 rounded-lg cursor-pointer hover:bg-blue-600 transition-colors" @click="async () => await editProfile()" title="Editar perfil">
+                    <Edit class="h-5 w-5 text-white" />
+                </div>
+                <div class="p-2 bg-red-500 rounded-lg cursor-pointer hover:bg-red-600 transition-colors" @click="async () => await deleteProfile()" title="Excluir perfil">
+                    <Trash2 class="h-5 w-5 text-white" />
+                </div>
+                <div class="p-2 bg-green-500 rounded-lg cursor-pointer hover:bg-green-600 transition-colors" @click="async () => await addPet()" title="Adicionar pet">
+                    <Plus class="h-5 w-5 text-white" />
+                </div>
+                <div class="p-2 bg-gray-500 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors" @click="async () => logout()" title="Sair">
+                    <LogOut class="h-5 w-5 text-white" />
+                </div>
+            </div>
+        </div>
+        <div class="flex flex-col gap-4 text-base text-foreground h-125 mx-5 overflow-y-auto">
+            <div class="flex items-center gap-3 py-2">
+                <img v-if="user?.customerInfo?.photo && user.customerInfo.photo.length > 0" :src="user.customerInfo.photo[0]" alt="Foto do perfil" class="w-20 h-20 rounded-full object-cover" />
+                <div>
+                    <p class="text-xl font-semibold">{{ user?.customerInfo?.customer?.name || '-' }}</p>
+                    <p class="text-sm text-muted-foreground">{{ user?.customerInfo?.customer?.email || '-' }}</p>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 gap-3">
+                <div>
+                    <p class="font-medium">Biografia</p>
+                    <p class="text-sm">{{ user?.customerInfo?.biography || '-' }}</p>
+                </div>
+                <div>
+                    <p class="font-medium">Telefone</p>
+                    <p class="text-sm">{{ user?.customerInfo?.phone || '-' }}</p>
+                </div>
+                <div>
+                    <p class="font-medium">Endereço</p>
+                    <p class="text-sm">{{ formatAddress(user?.customerInfo?.address) }}</p>
+                </div>
+            </div>
+        </div>
 	</div>
 	<NavBarComponent />
 </template>
@@ -24,12 +48,14 @@
 <script setup lang="ts">
 import HeaderComponent from '@/components/HeaderComponent.vue';
 import NavBarComponent from '@/components/NavBarComponent.vue';
-import Button from '@/components/ui/button/Button.vue';
+
 import Skeleton from '@/components/ui/skeleton/Skeleton.vue';
 import { CLEAR_AUTH } from '@/store';
-import { LogOut, User } from 'lucide-vue-next';
+import { LogOut, User, Edit, Trash2, Plus } from 'lucide-vue-next';
 import { useRouter } from 'vue-router';
 import { useStore } from 'vuex';
+import { loadGuardianDefinitiveById } from '@/http/customer';
+import { onBeforeMount, ref } from 'vue';
 
 const { commit } = useStore();
 const router = useRouter();
@@ -38,5 +64,63 @@ const logout = async () => {
 	await commit(CLEAR_AUTH);
 	await router.push('/login');
 }
+
+const user = ref<any>(null);
+const isLoading = ref<boolean>(true);
+
+const getUserId = (): string | null => {
+    const stored = localStorage.getItem('userId');
+    if (stored) return stored;
+    const token = localStorage.getItem('token');
+    if (!token) return null;
+    try {
+        const payloadPart = token.split('.')[1];
+        if (!payloadPart) return null;
+        const base64 = payloadPart.replace(/-/g, '+').replace(/_/g, '/');
+        const json = decodeURIComponent(atob(base64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
+        const payload = JSON.parse(json);
+        const possibleId = payload.sub || payload.id || payload.userId || payload.customerId || null;
+        if (possibleId) localStorage.setItem('userId', possibleId);
+        return possibleId;
+    } catch (e) {
+        console.warn('Não foi possível decodificar o token para obter userId', e);
+        return null;
+    }
+}
+
+const formatAddress = (addr?: any): string => {
+    if (!addr) return '-';
+    const parts = [addr.street, addr.number, addr.neighborhood, addr.city, addr.state, addr.zipCode].filter(Boolean);
+    return parts.join(', ');
+}
+
+const editProfile = async () => {
+    // navegação futura para tela de edição
+    alert('Funcionalidade de edição em desenvolvimento.');
+}
+
+const deleteProfile = async () => {
+    // remoção futura com confirmação
+    alert('Funcionalidade de exclusão em desenvolvimento.');
+}
+
+const addPet = async () => {
+    await router.push('/register-pet');
+}
+
+onBeforeMount(async () => {
+    try {
+        const storedId = getUserId();
+        if (!storedId) {
+            isLoading.value = false;
+            return;
+        }
+        user.value = await loadGuardianDefinitiveById(storedId);
+    } catch (e) {
+        console.error('Erro ao carregar dados do usuário', e);
+    } finally {
+        isLoading.value = false;
+    }
+});
 
 </script>

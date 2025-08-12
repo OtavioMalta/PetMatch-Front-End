@@ -1,6 +1,6 @@
 <template>
   <div class="flex flex-col items-center">
-    <div class="flex flex-col pt-20 items-center font-[chewy]">
+    <div class="flex flex-col pt-20 items-center font-[chewy] cursor-pointer" @click="async () => await router.push('/login')">
       <img class="w-36" src="/src/assets/petmatchlogo.png" alt="Logo do PetMatch" />
       <p class="text-6xl">PetMatch</p>
     </div>
@@ -17,7 +17,7 @@
         v-model="password" 
         placeholder="Senha" 
       />
-      <button class="w-40 h-12 bg-blue-500 text-white rounded" type="submit">
+      <button class="w-40 h-12 bg-primary text-primary-foreground rounded" type="submit">
         <span v-if="!isLoging">Entrar</span>
         <span v-else>Carregando...</span>
       </button>
@@ -27,7 +27,7 @@
     </div>
     <div class="pt-5">
       Não possui uma conta?
-      <span class="text-blue-500 cursor-pointer" @click="() => router.push('/register')">Criar conta</span>
+      <span class="text-primary cursor-pointer" @click="() => router.push('/register')">Criar conta</span>
     </div>
   </div>
 </template>
