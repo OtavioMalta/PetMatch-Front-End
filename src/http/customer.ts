@@ -446,115 +446,13 @@ export const loadGuardianDefinitiveById = async (id: string) => {
   const response = await fetch(`${apiUrl}/v1/customer/${id}`, {
     method: 'GET',
     headers: { 'Accept': 'application/json' },
+    // envia token de autenticacao
+    Authorization: `Bearer ${localStorage.getItem('token')}`
   });
   if (!response.ok) {
     throw new Error(`Erro ${response.status}: ${response.statusText}`);
   }
   return await response.json();
-};
-
-// Função para testar com payload mínimo
-export const testGuardianDefinitiveAPI = async () => {
-  const apiUrl = BASE_URL || 'https://petmatch-back-end.onrender.com';
-  const nowIso = new Date().toISOString();
-  
-  const testPayload = {
-    id: "1",
-    customerInfo: {
-      id: "1",
-      address: {
-        street: "Rua Teste",
-        number: 123,
-        isApartment: false,
-        apartmentNumber: "",
-        apartmentBlock: "",
-        neighborhood: "Bairro Teste",
-        city: "Cidade Teste",
-        state: "SP",
-        zipCode: "01234-567"
-      },
-      cpf: "123.456.789-00",
-      phone: "(11) 99999-9999",
-      photo: "",
-      biography: "Teste",
-      customer: {
-        name: "Usuário Teste",
-        email: "teste@teste.com",
-        password: "123456"
-      }
-    },
-    guardianDefinitiveFeatures: {
-      id: "1",
-      ownsOtherAnimals: false,
-      hasBackyard: false,
-      houseScreened: false,
-      workFromHome: false,
-      timeWithPet: 0,
-      streetAccess: false,
-      hasPurchasingPowerToCastrate: false,
-      hasPurchasingPowerToVaccinate: false,
-      hasPurchasingPowerToVeterinaryNeeds: false
-    },
-    guardianDefinitiveWishes: {
-      id: "1",
-      petType: {
-        active: true,
-        createdAt: nowIso,
-        createdBy: "system",
-        updateAt: nowIso,
-        updateBy: "system",
-        id: "1",
-        species: "DOG",
-        breed: ""
-      },
-      petAge: {
-        ageBetweenStart: 0,
-        ageBetweenEnd: 0,
-        monthOrYear: "MONTH"
-      },
-      size: "SMALL",
-      temperament: "FRIENDLY",
-      activityLevel: "SEDENTARY",
-      goodWithKidsRequired: false,
-      goodWithPetsRequired: false,
-      neuteredOnly: false,
-      vaccinatedOnly: false,
-      grooming: false,
-      acceptsSpecialNeeds: ["NONE"],
-      leashTrainedPreferred: false,
-      apartmentFriendly: false,
-      litterBoxTrainedPreferred: false,
-      indoorOnly: false
-    }
-  };
-  
-  console.log('Testando API com payload mínimo:', JSON.stringify(testPayload, null, 2));
-  
-  try {
-    const response = await fetch(`${apiUrl}/v1/customer/create`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-      },
-      body: JSON.stringify(testPayload),
-    });
-    
-    console.log('Status da resposta (teste):', response.status);
-    
-    if (!response.ok) {
-      const errorData = await response.json();
-      console.error('Erro no teste:', JSON.stringify(errorData, null, 2));
-      throw new Error(`Erro ${response.status}: ${errorData.error || response.statusText}`);
-    }
-    
-    const data = await response.json();
-    console.log('Sucesso no teste:', data);
-    return data;
-  } catch (error) {
-    console.error('Erro no teste da API:', error);
-    throw error;
-  }
 };
 
 // Função para verificar se email já existe
@@ -563,34 +461,34 @@ export const checkEmailExists = async (email: string): Promise<boolean> => {
     const apiUrl = BASE_URL || 'https://petmatch-back-end.onrender.com';
     const url = `${apiUrl}/v1/customer/exists-email/${encodeURIComponent(email)}`;
     
-    console.log('🔍 [checkEmailExists] Verificando email:', email);
-    console.log('🔍 [checkEmailExists] URL da API:', url);
+    console.log(' [checkEmailExists] Verificando email:', email);
+    console.log(' [checkEmailExists] URL da API:', url);
     
     const response = await fetch(url, {
       method: 'GET',
       headers: { 'Accept': 'application/json' },
     });
     
-    console.log('🔍 [checkEmailExists] Status da resposta:', response.status);
-    console.log('🔍 [checkEmailExists] Headers da resposta:', Object.fromEntries(response.headers.entries()));
+    console.log(' [checkEmailExists] Status da resposta:', response.status);
+    console.log(' [checkEmailExists] Headers da resposta:', Object.fromEntries(response.headers.entries()));
     
     if (!response.ok) {
-      console.error('❌ [checkEmailExists] Erro na resposta:', response.status, response.statusText);
+      console.error(' [checkEmailExists] Erro na resposta:', response.status, response.statusText);
       throw new Error(`Erro ${response.status}: ${response.statusText}`);
     }
     
     const data = await response.json();
-    console.log('🔍 [checkEmailExists] Dados brutos da resposta:', data);
-    console.log('🔍 [checkEmailExists] Tipo de data:', typeof data);
-    console.log('🔍 [checkEmailExists] data.exists:', data.exists);
-    console.log('🔍 [checkEmailExists] data.exists === true:', data.exists === true);
+    console.log(' [checkEmailExists] Dados brutos da resposta:', data);
+    console.log(' [checkEmailExists] Tipo de data:', typeof data);
+    console.log(' [checkEmailExists] data.exists:', data.exists);
+    console.log(' [checkEmailExists] data.exists === true:', data.exists === true);
     
     const result = data.exists || false;
-    console.log('🔍 [checkEmailExists] Resultado final:', result);
+    console.log(' [checkEmailExists] Resultado final:', result);
     
     return result;
   } catch (error) {
-    console.error('❌ [checkEmailExists] Erro ao verificar email:', error);
+    console.error('[checkEmailExists] Erro ao verificar email:', error);
     throw error;
   }
 };
@@ -601,34 +499,34 @@ export const checkCpfExists = async (cpf: string): Promise<boolean> => {
     const apiUrl = BASE_URL || 'https://petmatch-back-end.onrender.com';
     const url = `${apiUrl}/v1/customer/exists-cpf/${encodeURIComponent(cpf)}`;
     
-    console.log('🔍 [checkCpfExists] Verificando CPF:', cpf);
-    console.log('🔍 [checkCpfExists] URL da API:', url);
+    console.log(' [checkCpfExists] Verificando CPF:', cpf);
+    console.log(' [checkCpfExists] URL da API:', url);
     
     const response = await fetch(url, {
       method: 'GET',
       headers: { 'Accept': 'application/json' },
     });
     
-    console.log('🔍 [checkCpfExists] Status da resposta:', response.status);
-    console.log('🔍 [checkCpfExists] Headers da resposta:', Object.fromEntries(response.headers.entries()));
+    console.log(' [checkCpfExists] Status da resposta:', response.status);
+    console.log(' [checkCpfExists] Headers da resposta:', Object.fromEntries(response.headers.entries()));
     
     if (!response.ok) {
-      console.error('❌ [checkCpfExists] Erro na resposta:', response.status, response.statusText);
+      console.error(' [checkCpfExists] Erro na resposta:', response.status, response.statusText);
       throw new Error(`Erro ${response.status}: ${response.statusText}`);
     }
     
     const data = await response.json();
-    console.log('🔍 [checkCpfExists] Dados brutos da resposta:', data);
-    console.log('🔍 [checkCpfExists] Tipo de data:', typeof data);
-    console.log('🔍 [checkCpfExists] data.exists:', data.exists);
-    console.log('🔍 [checkCpfExists] data.exists === true:', data.exists === true);
+    console.log(' [checkCpfExists] Dados brutos da resposta:', data);
+    console.log(' [checkCpfExists] Tipo de data:', typeof data);
+    console.log(' [checkCpfExists] data.exists:', data.exists);
+    console.log(' [checkCpfExists] data.exists === true:', data.exists === true);
     
     const result = data.exists || false;
-    console.log('🔍 [checkCpfExists] Resultado final:', result);
+    console.log(' [checkCpfExists] Resultado final:', result);
     
     return result;
   } catch (error) {
-    console.error('❌ [checkCpfExists] Erro ao verificar CPF:', error);
+    console.error(' [checkCpfExists] Erro ao verificar CPF:', error);
     throw error;
   }
 };

@@ -78,7 +78,7 @@ router.beforeEach((to, from, next) => {
   
   // Se não há token e a rota requer autenticação, redireciona para login
   if (!token) {
-    console.log('❌ No token, redirecting to login');
+    console.log(' No token, redirecting to login');
     next('/login');
     return;
   }

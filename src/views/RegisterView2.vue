@@ -798,18 +798,18 @@ const goToNextStep = async () => {
   
   if (!selectedUserType.value) {
     userTypeError.value = 'Selecione uma opção: Tutor temporário ou Adotante';
-    console.log('❌ Tipo de usuário não selecionado');
+    console.log(' Tipo de usuário não selecionado');
     return;
   }
   
   userTypeError.value = '';
-  console.log('🔍 Chamando validateStep...');
+  console.log(' Chamando validateStep...');
   
   const validationResult = await validateStep();
   console.log('📊 Resultado da validação:', validationResult);
   
   if (!validationResult) {
-    console.log('❌ Validação falhou, não avançando');
+    console.log(' Validação falhou, não avançando');
     return;
   }
 
