@@ -228,6 +228,7 @@ import { useRouter } from 'vue-router';
 import { LoaderCircle } from 'lucide-vue-next';
 import { createPet, uploadPetPhotos } from '@/http/pet';
 import { loadGuardianDefinitiveById } from '@/http/customer';
+import { c } from 'node_modules/vite/dist/node/moduleRunnerTransport.d-DJ_mE5sf';
 
 const router = useRouter();
 
@@ -442,6 +443,7 @@ const handleSubmit = async () => {
     };
     // Busca o email do usuário no backend e inclui no guardianTemporary.customer
     const uid = pet.value.info.guardianTemporary?.id || getUserId();
+	console.log("ID do guardião temporário:", uid);
     if (uid) {
       try {
         const customer = await loadGuardianDefinitiveById(uid);
@@ -472,25 +474,9 @@ const handleSubmit = async () => {
   }
 };
 
-// Vincula o usuário autenticado como tutor temporário do pet
 const getUserId = (): string | null => {
-  const stored = localStorage.getItem('userId');
-  if (stored) return stored;
-  const token = localStorage.getItem('token');
-  if (!token) return null;
-  try {
-    const payloadPart = token.split('.')[1];
-    if (!payloadPart) return null;
-    const base64 = payloadPart.replace(/-/g, '+').replace(/_/g, '/');
-    const json = decodeURIComponent(atob(base64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
-    const payload = JSON.parse(json);
-    const possibleId = payload.sub || payload.id || payload.userId || payload.customerId || null;
-    if (possibleId) localStorage.setItem('userId', possibleId);
-    return possibleId;
-  } catch (e) {
-    console.warn('Não foi possível decodificar o token para obter userId', e);
-    return null;
-  }
+	// Agora o userId é salvo diretamente no localStorage após o login
+	return localStorage.getItem('userId');
 }
 
 onMounted(() => {

@@ -69,23 +69,8 @@ const user = ref<any>(null);
 const isLoading = ref<boolean>(true);
 
 const getUserId = (): string | null => {
-    const stored = localStorage.getItem('userId');
-    if (stored) return stored;
-    const token = localStorage.getItem('token');
-    if (!token) return null;
-    try {
-        const payloadPart = token.split('.')[1];
-        if (!payloadPart) return null;
-        const base64 = payloadPart.replace(/-/g, '+').replace(/_/g, '/');
-        const json = decodeURIComponent(atob(base64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
-        const payload = JSON.parse(json);
-        const possibleId = payload.sub || payload.id || payload.userId || payload.customerId || null;
-        if (possibleId) localStorage.setItem('userId', possibleId);
-        return possibleId;
-    } catch (e) {
-        console.warn('Não foi possível decodificar o token para obter userId', e);
-        return null;
-    }
+    // Agora o userId é salvo diretamente no localStorage após o login
+    return localStorage.getItem('userId');
 }
 
 const formatAddress = (addr?: any): string => {
