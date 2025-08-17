@@ -228,7 +228,6 @@ import { useRouter } from 'vue-router';
 import { LoaderCircle } from 'lucide-vue-next';
 import { createPet, uploadPetPhotos } from '@/http/pet';
 import { loadGuardianDefinitiveById } from '@/http/customer';
-import { c } from 'node_modules/vite/dist/node/moduleRunnerTransport.d-DJ_mE5sf';
 
 const router = useRouter();
 
