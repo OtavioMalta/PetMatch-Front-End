@@ -272,13 +272,13 @@ const convertMonthOrYearToEnum = (monthOrYear: string): string => {
 export const registerGuardianDefinitive = async (customerData: any) => {
   try {
     const apiUrl = BASE_URL || 'https://petmatch-back-end.onrender.com';
-    console.log('URL da API:', `${apiUrl}/api/guardian-definitive/create`);
+    console.log('URL da API:', `${apiUrl}/v1/customer/create`);
     console.log('Dados sendo enviados:', JSON.stringify(customerData, null, 2));
     console.log('Tipo de dados:', typeof customerData);
     console.log('Estrutura do payload:', Object.keys(customerData));
     
     const token = localStorage.getItem('token');
-    const response = await fetch(`${apiUrl}/api/guardian-definitive/create`, {
+    const response = await fetch(`${apiUrl}/v1/customer/create`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -443,7 +443,7 @@ export const registerGuardianTemporary = async (customerData: any) => {
 // Load guardian definitive by id
 export const loadGuardianDefinitiveById = async (id: string) => {
   const apiUrl = BASE_URL || 'https://petmatch-back-end.onrender.com';
-  const response = await fetch(`${apiUrl}/api/guardian-definitive/${id}`, {
+  const response = await fetch(`${apiUrl}/v1/customer/${id}`, {
     method: 'GET',
     headers: { 'Accept': 'application/json' },
   });
@@ -531,7 +531,7 @@ export const testGuardianDefinitiveAPI = async () => {
   console.log('Testando API com payload mínimo:', JSON.stringify(testPayload, null, 2));
   
   try {
-    const response = await fetch(`${apiUrl}/api/guardian-definitive/create`, {
+    const response = await fetch(`${apiUrl}/v1/customer/create`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

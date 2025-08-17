@@ -34,7 +34,6 @@ export const loginWithCredentials = async (
   console.log("Resposta da API:", body);
   localStorage.setItem('token', body.token);
   console.log("Token salvo no localStorage:", body.token);
-  // Salva diretamente o userId retornado pela API, se disponível
   if ('userId' in body && body.userId) {
     localStorage.setItem('userId', String(body.userId));
     console.log("userId salvo no localStorage:", body.userId);
