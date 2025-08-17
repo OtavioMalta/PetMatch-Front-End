@@ -73,14 +73,212 @@ interface Customer {
 
 import { BASE_URL } from "./api";
 
-export const registerCustomer = async (customerData: any) => {
+// Nova interface para o payload do endpoint guardian-definitive
+interface GuardianDefinitivePayload {
+  id: string;
+  customerInfo: {
+    id: string;
+    address: {
+      street: string;
+      number: number;
+      isApartment: boolean;
+      apartmentNumber: string;
+      apartmentBlock: string;
+      neighborhood: string;
+      city: string;
+      state: string;
+      zipCode: string;
+    };
+    cpf: string;
+    phone: string;
+    photo: string | null;
+    biography: string;
+    customer: {
+      name: string;
+      email: string;
+      password: string;
+    };
+  };
+  guardianDefinitiveFeatures: {
+    id: string;
+    ownsOtherAnimals: boolean;
+    hasBackyard: boolean;
+    houseScreened: boolean;
+    workFromHome: boolean;
+    timeWithPet: number;
+    streetAccess: boolean;
+    hasPurchasingPowerToCastrate: boolean;
+    hasPurchasingPowerToVaccinate: boolean;
+    hasPurchasingPowerToVeterinaryNeeds: boolean;
+  };
+  guardianDefinitiveWishes: {
+    id: string;
+    petType: {
+      active: boolean;
+      createdAt: string;
+      createdBy: string;
+      updateAt: string;
+      updateBy: string;
+      id: string;
+      species: string;
+      breed: string;
+    };
+    petAge: {
+      ageBetweenStart: number;
+      ageBetweenEnd: number;
+      monthOrYear: string;
+    };
+    size: string;
+    temperament: string;
+    activityLevel: string;
+    goodWithKidsRequired: boolean;
+    goodWithPetsRequired: boolean;
+    neuteredOnly: boolean;
+    vaccinatedOnly: boolean;
+    grooming: boolean;
+    acceptsSpecialNeeds: string[];
+    leashTrainedPreferred: boolean;
+    apartmentFriendly: boolean;
+    litterBoxTrainedPreferred: boolean;
+    indoorOnly: boolean;
+  };
+}
+
+// Função auxiliar para converter valores vazios para null
+const convertEmptyToNull = (value: any): any => {
+  if (value === '' || value === undefined || value === null) {
+    return null;
+  }
+  return value;
+};
+
+// Função auxiliar para limpar e validar base64
+const cleanBase64Photo = (photo: string | null): string | null => {
+  if (!photo || photo === '') {
+    return null;
+  }
+  
+  try {
+    // Remove possíveis prefixos de data URL
+    if (photo.startsWith('data:image/')) {
+      const base64Start = photo.indexOf(',');
+      if (base64Start !== -1) {
+        photo = photo.substring(base64Start + 1);
+      }
+    }
+    
+    // Remove caracteres inválidos de base64
+    photo = photo.replace(/[^A-Za-z0-9+/=]/g, '');
+    
+    // Valida se é base64 válido
+    if (photo.length % 4 !== 0) {
+      console.warn('Base64 inválido, removendo foto');
+      return null;
+    }
+    
+    // Adiciona padding se necessário
+    while (photo.length % 4 !== 0) {
+      photo += '=';
+    }
+    
+    console.log('Foto base64 limpa e válida, tamanho:', photo.length);
+    return photo;
+  } catch (error) {
+    console.error('Erro ao limpar base64:', error);
+    return null;
+  }
+};
+
+// Função auxiliar para converter espécie para enum
+const convertSpeciesToEnum = (species: string): string => {
+  if (!species) return 'DOG';
+  const speciesLower = species.toLowerCase();
+  if (speciesLower.includes('cão') || speciesLower.includes('cachorro') || speciesLower.includes('dog')) {
+    return 'DOG';
+  } else if (speciesLower.includes('gato') || speciesLower.includes('cat')) {
+    return 'CAT';
+  } else if (speciesLower.includes('ave') || speciesLower.includes('bird')) {
+    return 'BIRD';
+  } else if (speciesLower.includes('peixe') || speciesLower.includes('fish')) {
+    return 'FISH';
+  } else if (speciesLower.includes('roedor') || speciesLower.includes('rodent')) {
+    return 'RODENT';
+  } else if (speciesLower.includes('réptil') || speciesLower.includes('reptile')) {
+    return 'REPTILE';
+  }
+  return 'DOG';
+};
+
+// Função auxiliar para converter tamanho para enum
+const convertSizeToEnum = (size: string): string => {
+  if (!size) return 'SMALL';
+  const sizeLower = size.toLowerCase();
+  if (sizeLower.includes('pequeno') || sizeLower.includes('small')) {
+    return 'SMALL';
+  } else if (sizeLower.includes('médio') || sizeLower.includes('medium')) {
+    return 'MEDIUM';
+  } else if (sizeLower.includes('grande') || sizeLower.includes('large')) {
+    return 'LARGE';
+  }
+  return 'SMALL';
+};
+
+// Função auxiliar para converter temperamento para enum
+const convertTemperamentToEnum = (temperament: string): string => {
+  if (!temperament) return 'FRIENDLY';
+  const tempLower = temperament.toLowerCase();
+  if (tempLower.includes('amigável') || tempLower.includes('friendly')) {
+    return 'FRIENDLY';
+  } else if (tempLower.includes('calmo') || tempLower.includes('calm')) {
+    return 'CALM';
+  } else if (tempLower.includes('energético') || tempLower.includes('energetic')) {
+    return 'ENERGETIC';
+  } else if (tempLower.includes('independente') || tempLower.includes('independent')) {
+    return 'INDEPENDENT';
+  } else if (tempLower.includes('brincalhão') || tempLower.includes('playful')) {
+    return 'PLAYFUL';
+  }
+  return 'FRIENDLY';
+};
+
+// Função auxiliar para converter nível de atividade para enum
+const convertActivityLevelToEnum = (activityLevel: string): string => {
+  if (!activityLevel) return 'SEDENTARY';
+  const activityLower = activityLevel.toLowerCase();
+  if (activityLower.includes('sedentário') || activityLower.includes('sedentary')) {
+    return 'SEDENTARY';
+  } else if (activityLower.includes('moderado') || activityLower.includes('moderate')) {
+    return 'MODERATE';
+  } else if (activityLower.includes('ativo') || activityLower.includes('active')) {
+    return 'ACTIVE';
+  } else if (activityLower.includes('muito ativo') || activityLower.includes('very active')) {
+    return 'VERY_ACTIVE';
+  }
+  return 'SEDENTARY';
+};
+
+// Função auxiliar para converter mês/ano para enum
+const convertMonthOrYearToEnum = (monthOrYear: string): string => {
+  if (!monthOrYear) return 'MONTH';
+  const myLower = monthOrYear.toLowerCase();
+  if (myLower.includes('mês') || myLower.includes('month')) {
+    return 'MONTH';
+  } else if (myLower.includes('ano') || myLower.includes('year')) {
+    return 'YEAR';
+  }
+  return 'MONTH';
+};
+
+export const registerGuardianDefinitive = async (customerData: any) => {
   try {
     const apiUrl = BASE_URL || 'https://petmatch-back-end.onrender.com';
-    console.log('URL da API:', `${apiUrl}/v1/customer/create`);
+    console.log('URL da API:', `${apiUrl}/api/guardian-definitive/create`);
     console.log('Dados sendo enviados:', JSON.stringify(customerData, null, 2));
+    console.log('Tipo de dados:', typeof customerData);
+    console.log('Estrutura do payload:', Object.keys(customerData));
     
     const token = localStorage.getItem('token');
-    const response = await fetch(`${apiUrl}/v1/customer/create`, {
+    const response = await fetch(`${apiUrl}/api/guardian-definitive/create`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -99,7 +297,6 @@ export const registerCustomer = async (customerData: any) => {
         const errorData = await response.json();
         console.error('Dados completos do erro:', JSON.stringify(errorData, null, 2));
         
-        // Tenta extrair mensagem de erro de diferentes formatos possíveis
         if (errorData.message) {
           errorMessage = errorData.message;
         } else if (errorData.error) {
@@ -110,18 +307,15 @@ export const registerCustomer = async (customerData: any) => {
           errorMessage = errorData;
         }
         
-        // Se há erros de validação específicos, adiciona ao log
         if (errorData.errors) {
           console.error('Erros de validação:', JSON.stringify(errorData.errors, null, 2));
           errorMessage += ` - Detalhes: ${JSON.stringify(errorData.errors)}`;
         }
         
-        // Log de todos os campos do erro para debug
         console.error('Todos os campos do erro:', Object.keys(errorData));
         
       } catch (parseError) {
         console.error('Erro ao fazer parse da resposta de erro:', parseError);
-        // Tenta ler como texto se não conseguir fazer parse como JSON
         try {
           const errorText = await response.text();
           console.error('Resposta de erro como texto:', errorText);
@@ -142,48 +336,108 @@ export const registerCustomer = async (customerData: any) => {
   }
 };
 
-export const registerGuardianTemporary = async (customerData: any) => {
-  try {
-    const apiUrl = BASE_URL || 'https://petmatch-back-end.onrender.com';
-    console.log('URL da API (temporário):', `${apiUrl}/v1/customer/create`);
-    console.log('Dados sendo enviados (temporário):', JSON.stringify(customerData, null, 2));
-
-    const token = localStorage.getItem('token');
-    const response = await fetch(`${apiUrl}/v1/customer/create`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
-      },
-      body: JSON.stringify(customerData),
-    });
-
-    console.log('Status da resposta (temporário):', response.status);
-
-    if (!response.ok) {
-      let errorMessage = `Erro ${response.status}: ${response.statusText}`;
-      try {
-        const errorData = await response.json();
-        if (errorData.message) errorMessage = errorData.message;
-        else if (errorData.error) errorMessage = errorData.error;
-        else if (errorData.details) errorMessage = errorData.details;
-        else if (typeof errorData === 'string') errorMessage = errorData;
-      } catch {
-        try {
-          const errorText = await response.text();
-          errorMessage = errorText;
-        } catch {}
-      }
-      throw new Error(errorMessage);
-    }
-
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.error('Erro ao cadastrar tutor temporário:', error);
-    throw error;
+// Função para construir o payload no formato correto
+export const buildGuardianDefinitivePayload = (form: any): GuardianDefinitivePayload => {
+  const nowIso = new Date().toISOString();
+  
+  // Validações básicas
+  if (!form.customer?.name || !form.customer?.email || !form.customer?.password) {
+    throw new Error('Dados básicos do usuário são obrigatórios (nome, email, senha)');
   }
+  
+  // Limpa e valida dados antes de construir o payload
+  const cleanName = form.customer?.name?.trim() || "";
+  const cleanEmail = form.customer?.email?.trim() || "";
+  const cleanPassword = form.customer?.password || "";
+  const cleanPhoto = cleanBase64Photo(form.customerInfo?.photo);
+  
+  console.log('Foto original:', form.customerInfo?.photo ? 'Presente' : 'Ausente');
+  console.log('Foto limpa:', cleanPhoto ? 'Válida' : 'Inválida ou ausente');
+  
+  // Criando um payload mais simples para teste
+  const payload = {
+    id: "1",
+    customerInfo: {
+      id: "1",
+      address: {
+        street: convertEmptyToNull(form.address?.street) || "",
+        number: convertEmptyToNull(form.address?.number) || 0,
+        isApartment: form.address?.isApartment || false,
+        apartmentNumber: convertEmptyToNull(form.address?.apartmentNumber) || "",
+        apartmentBlock: convertEmptyToNull(form.address?.apartmentBlock) || "",
+        neighborhood: convertEmptyToNull(form.address?.neighborhood) || "",
+        city: convertEmptyToNull(form.address?.city) || "",
+        state: convertEmptyToNull(form.address?.state) || "",
+        zipCode: convertEmptyToNull(form.address?.zipCode) || ""
+      },
+      cpf: convertEmptyToNull(form.customerInfo?.cpf) || "",
+      phone: convertEmptyToNull(form.customerInfo?.phone) || "",
+      photo: cleanPhoto || null,
+      biography: convertEmptyToNull(form.customerInfo?.biography) || "",
+      customer: {
+        name: cleanName,
+        email: cleanEmail,
+        password: cleanPassword
+      }
+    },
+    guardianDefinitiveFeatures: {
+      id: "1",
+      ownsOtherAnimals: form.features?.ownsOtherAnimals || false,
+      hasBackyard: form.features?.hasBackyard || false,
+      houseScreened: form.features?.houseScreened || false,
+      workFromHome: form.features?.workFromHome || false,
+      timeWithPet: convertEmptyToNull(form.features?.timeWithPet) || 0,
+      streetAccess: form.features?.streetAccess || false,
+      hasPurchasingPowerToCastrate: form.features?.hasPurchasingPowerToCastrate || false,
+      hasPurchasingPowerToVaccinate: form.features?.hasPurchasingPowerToVaccinate || false,
+      hasPurchasingPowerToVeterinaryNeeds: form.features?.hasPurchasingPowerToVeterinaryNeeds || false
+    },
+    guardianDefinitiveWishes: {
+      id: "1",
+      petType: {
+        active: true,
+        createdAt: nowIso,
+        createdBy: "system",
+        updateAt: nowIso,
+        updateBy: "system",
+        id: "1",
+        species: convertSpeciesToEnum(form.wishes?.petType?.species),
+        breed: convertEmptyToNull(form.wishes?.petType?.breed) || ""
+      },
+      petAge: {
+        ageBetweenStart: convertEmptyToNull(form.wishes?.petAge?.ageBetweenStart) || 0,
+        ageBetweenEnd: convertEmptyToNull(form.wishes?.petAge?.ageBetweenEnd) || 0,
+        monthOrYear: convertMonthOrYearToEnum(form.wishes?.petAge?.monthOrYear)
+      },
+      size: convertSizeToEnum(form.wishes?.size),
+      temperament: convertTemperamentToEnum(form.wishes?.temperament),
+      activityLevel: convertActivityLevelToEnum(form.wishes?.activityLevel),
+      goodWithKidsRequired: form.wishes?.goodWithKidsRequired || false,
+      goodWithPetsRequired: form.wishes?.goodWithPetsRequired || false,
+      neuteredOnly: form.wishes?.neuteredOnly || false,
+      vaccinatedOnly: form.wishes?.vaccinatedOnly || false,
+      grooming: form.wishes?.grooming || false,
+      acceptsSpecialNeeds: ["NONE"],
+      leashTrainedPreferred: form.wishes?.leashTrainedPreferred || false,
+      apartmentFriendly: form.wishes?.apartmentFriendly || false,
+      litterBoxTrainedPreferred: form.wishes?.litterBoxTrainedPreferred || false,
+      indoorOnly: form.wishes?.indoorOnly || false
+    }
+  };
+  
+  console.log('Payload construído:', JSON.stringify(payload, null, 2));
+  return payload;
+};
+
+// Mantendo as funções antigas para compatibilidade (deprecated)
+export const registerCustomer = async (customerData: any) => {
+  console.warn('registerCustomer está deprecated. Use registerGuardianDefinitive.');
+  return registerGuardianDefinitive(customerData);
+};
+
+export const registerGuardianTemporary = async (customerData: any) => {
+  console.warn('registerGuardianTemporary está deprecated. Use registerGuardianDefinitive.');
+  return registerGuardianDefinitive(customerData);
 };
 
 // Load guardian definitive by id
@@ -197,4 +451,184 @@ export const loadGuardianDefinitiveById = async (id: string) => {
     throw new Error(`Erro ${response.status}: ${response.statusText}`);
   }
   return await response.json();
+};
+
+// Função para testar com payload mínimo
+export const testGuardianDefinitiveAPI = async () => {
+  const apiUrl = BASE_URL || 'https://petmatch-back-end.onrender.com';
+  const nowIso = new Date().toISOString();
+  
+  const testPayload = {
+    id: "1",
+    customerInfo: {
+      id: "1",
+      address: {
+        street: "Rua Teste",
+        number: 123,
+        isApartment: false,
+        apartmentNumber: "",
+        apartmentBlock: "",
+        neighborhood: "Bairro Teste",
+        city: "Cidade Teste",
+        state: "SP",
+        zipCode: "01234-567"
+      },
+      cpf: "123.456.789-00",
+      phone: "(11) 99999-9999",
+      photo: "",
+      biography: "Teste",
+      customer: {
+        name: "Usuário Teste",
+        email: "teste@teste.com",
+        password: "123456"
+      }
+    },
+    guardianDefinitiveFeatures: {
+      id: "1",
+      ownsOtherAnimals: false,
+      hasBackyard: false,
+      houseScreened: false,
+      workFromHome: false,
+      timeWithPet: 0,
+      streetAccess: false,
+      hasPurchasingPowerToCastrate: false,
+      hasPurchasingPowerToVaccinate: false,
+      hasPurchasingPowerToVeterinaryNeeds: false
+    },
+    guardianDefinitiveWishes: {
+      id: "1",
+      petType: {
+        active: true,
+        createdAt: nowIso,
+        createdBy: "system",
+        updateAt: nowIso,
+        updateBy: "system",
+        id: "1",
+        species: "DOG",
+        breed: ""
+      },
+      petAge: {
+        ageBetweenStart: 0,
+        ageBetweenEnd: 0,
+        monthOrYear: "MONTH"
+      },
+      size: "SMALL",
+      temperament: "FRIENDLY",
+      activityLevel: "SEDENTARY",
+      goodWithKidsRequired: false,
+      goodWithPetsRequired: false,
+      neuteredOnly: false,
+      vaccinatedOnly: false,
+      grooming: false,
+      acceptsSpecialNeeds: ["NONE"],
+      leashTrainedPreferred: false,
+      apartmentFriendly: false,
+      litterBoxTrainedPreferred: false,
+      indoorOnly: false
+    }
+  };
+  
+  console.log('Testando API com payload mínimo:', JSON.stringify(testPayload, null, 2));
+  
+  try {
+    const response = await fetch(`${apiUrl}/api/guardian-definitive/create`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      },
+      body: JSON.stringify(testPayload),
+    });
+    
+    console.log('Status da resposta (teste):', response.status);
+    
+    if (!response.ok) {
+      const errorData = await response.json();
+      console.error('Erro no teste:', JSON.stringify(errorData, null, 2));
+      throw new Error(`Erro ${response.status}: ${errorData.error || response.statusText}`);
+    }
+    
+    const data = await response.json();
+    console.log('Sucesso no teste:', data);
+    return data;
+  } catch (error) {
+    console.error('Erro no teste da API:', error);
+    throw error;
+  }
+};
+
+// Função para verificar se email já existe
+export const checkEmailExists = async (email: string): Promise<boolean> => {
+  try {
+    const apiUrl = BASE_URL || 'https://petmatch-back-end.onrender.com';
+    const url = `${apiUrl}/v1/customer/exists-email/${encodeURIComponent(email)}`;
+    
+    console.log('🔍 [checkEmailExists] Verificando email:', email);
+    console.log('🔍 [checkEmailExists] URL da API:', url);
+    
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: { 'Accept': 'application/json' },
+    });
+    
+    console.log('🔍 [checkEmailExists] Status da resposta:', response.status);
+    console.log('🔍 [checkEmailExists] Headers da resposta:', Object.fromEntries(response.headers.entries()));
+    
+    if (!response.ok) {
+      console.error('❌ [checkEmailExists] Erro na resposta:', response.status, response.statusText);
+      throw new Error(`Erro ${response.status}: ${response.statusText}`);
+    }
+    
+    const data = await response.json();
+    console.log('🔍 [checkEmailExists] Dados brutos da resposta:', data);
+    console.log('🔍 [checkEmailExists] Tipo de data:', typeof data);
+    console.log('🔍 [checkEmailExists] data.exists:', data.exists);
+    console.log('🔍 [checkEmailExists] data.exists === true:', data.exists === true);
+    
+    const result = data.exists || false;
+    console.log('🔍 [checkEmailExists] Resultado final:', result);
+    
+    return result;
+  } catch (error) {
+    console.error('❌ [checkEmailExists] Erro ao verificar email:', error);
+    throw error;
+  }
+};
+
+// Função para verificar se CPF já existe
+export const checkCpfExists = async (cpf: string): Promise<boolean> => {
+  try {
+    const apiUrl = BASE_URL || 'https://petmatch-back-end.onrender.com';
+    const url = `${apiUrl}/v1/customer/exists-cpf/${encodeURIComponent(cpf)}`;
+    
+    console.log('🔍 [checkCpfExists] Verificando CPF:', cpf);
+    console.log('🔍 [checkCpfExists] URL da API:', url);
+    
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: { 'Accept': 'application/json' },
+    });
+    
+    console.log('🔍 [checkCpfExists] Status da resposta:', response.status);
+    console.log('🔍 [checkCpfExists] Headers da resposta:', Object.fromEntries(response.headers.entries()));
+    
+    if (!response.ok) {
+      console.error('❌ [checkCpfExists] Erro na resposta:', response.status, response.statusText);
+      throw new Error(`Erro ${response.status}: ${response.statusText}`);
+    }
+    
+    const data = await response.json();
+    console.log('🔍 [checkCpfExists] Dados brutos da resposta:', data);
+    console.log('🔍 [checkCpfExists] Tipo de data:', typeof data);
+    console.log('🔍 [checkCpfExists] data.exists:', data.exists);
+    console.log('🔍 [checkCpfExists] data.exists === true:', data.exists === true);
+    
+    const result = data.exists || false;
+    console.log('🔍 [checkCpfExists] Resultado final:', result);
+    
+    return result;
+  } catch (error) {
+    console.error('❌ [checkCpfExists] Erro ao verificar CPF:', error);
+    throw error;
+  }
 };

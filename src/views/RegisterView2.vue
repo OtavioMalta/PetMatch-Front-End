@@ -1,4 +1,13 @@
 <template>
+  <!-- Overlay de loading -->
+  <div v-if="isLoading" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-lg p-6 flex flex-col items-center gap-4">
+      <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+      <p class="text-lg font-semibold">Processando cadastro...</p>
+      <p class="text-sm text-gray-600">Aguarde um momento</p>
+    </div>
+  </div>
+
   <div class="flex flex-row justify-center items-center pt-3 cursor-pointer" @click="async () => await goHome()">
     <span class="text-6xl font-[chewy]"> PetMatch </span>
     <img class="w-18" src="@/assets/petmatchlogo.png" alt="Logo do PetMatch" />
@@ -52,9 +61,21 @@
         type="email" 
         v-model="form.customer.email" 
         placeholder="E-mail" 
-        :class="{ 'border-red-500': hasAttemptedValidation && errors.email }"
+        :class="{ 
+          'border-red-500': hasAttemptedValidation && errors.email,
+          'border-green-500': emailValidationState === 'valid',
+          'border-blue-500': emailValidationState === 'checking'
+        }"
+        @input="checkEmailInRealTime"
       />
-      <span v-if="hasAttemptedValidation && errors.email" class="text-red-500 text-sm -mt-2">{{ errors.email }}</span>
+      <div class="flex items-center gap-2 w-2xs">
+        <span v-if="errors.email" class="text-red-500 text-sm">{{ errors.email }}</span>
+        <span v-else-if="emailValidationState === 'valid'" class="text-green-500 text-sm">✓ E-mail disponível</span>
+        <div v-if="isCheckingEmail" class="flex items-center gap-1 text-blue-500 text-sm">
+          <div class="animate-spin rounded-full h-3 w-3 border-b-2 border-blue-500"></div>
+          <span>Verificando...</span>
+        </div>
+      </div>
       
       <Input 
         class="h-11 w-2xs" 
@@ -71,12 +92,23 @@
         class="h-11 w-2xs" 
         v-model="form.customerInfo.cpf" 
         placeholder="CPF (000.000.000-00)" 
-        :class="{ 'border-red-500': hasAttemptedValidation && errors.cpf }"
-        @input="formatCPF"
+        :class="{ 
+          'border-red-500': hasAttemptedValidation && errors.cpf,
+          'border-green-500': cpfValidationState === 'valid',
+          'border-blue-500': cpfValidationState === 'checking'
+        }"
+        @input="checkCpfInRealTime"
         @keypress="allowOnlyNumbers"
         maxlength="14"
       />
-      <span v-if="hasAttemptedValidation && errors.cpf" class="text-red-500 text-sm -mt-2">{{ errors.cpf }}</span>
+      <div class="flex items-center gap-2 w-2xs">
+        <span v-if="errors.cpf" class="text-red-500 text-sm">{{ errors.cpf }}</span>
+        <span v-else-if="cpfValidationState === 'valid'" class="text-green-500 text-sm">✓ CPF disponível</span>
+        <div v-if="isCheckingCpf" class="flex items-center gap-1 text-blue-500 text-sm">
+          <div class="animate-spin rounded-full h-3 w-3 border-b-2 border-blue-500"></div>
+          <span>Verificando...</span>
+        </div>
+      </div>
       
       <Input 
         class="h-11 w-2xs" 
@@ -347,6 +379,7 @@
         :hidden="currentRegisterStep === 1" 
         @click="goToPreviousStep()" 
         variant="secondary"
+        :disabled="isLoading"
       >
         Anterior
       </Button>
@@ -354,14 +387,21 @@
         type="button"
         class="w-40 h-12" 
         @click="handlePrimaryAction()"
+        :disabled="isLoading"
       >
-        {{
-          (currentRegisterStep === 3 && selectedUserType === 'temporary')
-            ? 'Finalizar Cadastro'
-            : (currentRegisterStep === 5
-                ? 'Finalizar Cadastro'
-                : 'Próximo')
-        }}
+        <div v-if="isLoading" class="flex items-center gap-2">
+          <div class="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+          <span>Carregando...</span>
+        </div>
+        <span v-else>
+          {{
+            (currentRegisterStep === 3 && selectedUserType === 'temporary')
+              ? 'Finalizar Cadastro'
+              : (currentRegisterStep === 5
+                  ? 'Finalizar Cadastro'
+                  : 'Próximo')
+          }}
+        </span>
       </Button>
     </div>
 
@@ -370,6 +410,23 @@
     <div class="py-5">
       Já possui uma conta?
       <span class="text-primary cursor-pointer" @click="() => router.push('/login')">Entrar</span>
+    </div>
+    
+    <!-- Botão de teste temporário -->
+    <div class="py-2">
+      <Button 
+        type="button"
+        class="w-40 h-12" 
+        @click="testAPI"
+        variant="secondary"
+        :disabled="isLoading"
+      >
+        <div v-if="isLoading" class="flex items-center gap-2">
+          <div class="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+          <span>Testando...</span>
+        </div>
+        <span v-else>Testar API</span>
+      </Button>
     </div>
   </form>
 </template>
@@ -395,7 +452,7 @@ import {
 } from "@/components/ui/select";
 
 import type { CustomerDTO } from "@/http/customer";
-import { registerCustomer as registerCustomerAPI, registerGuardianTemporary as registerGuardianTemporaryAPI } from "@/http/customer";
+import { registerGuardianDefinitive, buildGuardianDefinitivePayload, testGuardianDefinitiveAPI, checkEmailExists, checkCpfExists } from "@/http/customer";
 import CheckboxField from "@/components/CheckboxField.vue";
 import { fetchAddressByCEP, validateCEP } from "@/lib/cep";
 import { brazilianStates } from "@/lib/states";
@@ -416,6 +473,17 @@ const hasAttemptedValidation = ref(false);
 const cepError = ref('');
 const photoPreview = ref<string | null>(null);
 const fileInput = ref<HTMLInputElement | null>(null);
+const isLoading = ref(false);
+const isCheckingEmail = ref(false);
+const isCheckingCpf = ref(false);
+
+// Estados de validação em tempo real
+const emailValidationState = ref<'idle' | 'checking' | 'valid' | 'invalid'>('idle');
+const cpfValidationState = ref<'idle' | 'checking' | 'valid' | 'invalid'>('idle');
+
+// Timeouts para debounce
+let emailCheckTimeout: number | null = null;
+let cpfCheckTimeout: number | null = null;
 
 const errors = reactive({
   name: '',
@@ -447,7 +515,6 @@ const form = reactive<CustomerDTO>({
     goodWithKidsRequired: false, goodWithPetsRequired: false,
     neuteredOnly: false, vaccinatedOnly: false, grooming: false,
     acceptsSpecialNeeds: "", leashTrainedPreferred: false,
-    acceptsSpecialNeedsList: [] as string[],
     apartmentFriendly: false, litterBoxTrainedPreferred: false,
     indoorOnly: false
   },
@@ -489,6 +556,54 @@ const allowOnlyNumbers = (event: KeyboardEvent) => {
   }
 };
 
+// Função para verificar email já existe
+const checkEmailAvailability = async (email: string) => {
+  if (!email || !validateEmail(email)) {
+    return;
+  }
+
+  isCheckingEmail.value = true;
+  try {
+    const exists = await checkEmailExists(email);
+    
+    if (exists) {
+      hasAttemptedValidation.value = true;
+      errors.email = 'Este e-mail já foi cadastrado';
+    } else {
+      errors.email = '';
+    }
+  } catch (error) {
+    console.error('Erro ao verificar email:', error);
+    // Em caso de erro, não bloqueia o usuário
+  } finally {
+    isCheckingEmail.value = false;
+  }
+};
+
+// Função para verificar CPF já existe
+const checkCpfAvailability = async (cpf: string) => {
+  if (!cpf || !validateCPF(cpf)) {
+    return;
+  }
+
+  isCheckingCpf.value = true;
+  try {
+    const exists = await checkCpfExists(cpf);
+    
+    if (exists) {
+      hasAttemptedValidation.value = true;
+      errors.cpf = 'Este CPF já foi cadastrado';
+    } else {
+      errors.cpf = '';
+    }
+  } catch (error) {
+    console.error('Erro ao verificar CPF:', error);
+    // Em caso de erro, não bloqueia o usuário
+  } finally {
+    isCheckingCpf.value = false;
+  }
+};
+
 const triggerFileInput = (): void => {
   fileInput.value?.click();
 };
@@ -502,8 +617,12 @@ const onPhotoChange = (event: Event): void => {
 
   const reader = new FileReader();
   reader.onload = () => {
-    photoPreview.value = reader.result as string;
-    form.customerInfo.photo = reader.result as string;
+    const result = reader.result as string;
+    photoPreview.value = result;
+    
+    // Agora salvando a foto como base64 para conversão posterior
+    form.customerInfo.photo = result;
+    console.log('Foto carregada com sucesso, será convertida para bytes no envio');
   };
   reader.readAsDataURL(file);
 };
@@ -571,73 +690,156 @@ const clearErrors = () => {
   Object.keys(errors).forEach(key => {
     errors[key as keyof typeof errors] = '';
   });
+  clearValidationStates();
 };
 
-const validateStep = (): boolean => {
-  clearErrors();
+const validateStep = async (): Promise<boolean> => {
   hasAttemptedValidation.value = true;
+  
+  console.log('🔍 Iniciando validação da etapa:', currentRegisterStep.value);
   
   switch (currentRegisterStep.value) {
     case 1:
+      console.log('📝 Validando etapa 1 - Dados básicos');
+      
       if (!form.customer.name.trim()) {
         errors.name = 'Nome é obrigatório';
+        console.log('❌ Nome inválido');
         return false;
       }
+      
       if (!validateEmail(form.customer.email)) {
         errors.email = 'E-mail inválido';
+        console.log('❌ Email inválido');
         return false;
       }
+      
+      // Verificar se email já existe (usando estado de validação)
+      if (emailValidationState.value === 'invalid') {
+        console.log('❌ Email já existe, validação falhou');
+        return false;
+      }
+      
+      // Se ainda não foi verificado, verificar agora
+      if (emailValidationState.value === 'idle') {
+        console.log('🔍 Verificando email em tempo real...');
+        try {
+          const exists = await checkEmailExists(form.customer.email);
+          if (exists) {
+            errors.email = 'Este e-mail já foi cadastrado';
+            emailValidationState.value = 'invalid';
+            console.log('❌ Email já existe');
+            return false;
+          } else {
+            emailValidationState.value = 'valid';
+            errors.email = '';
+          }
+        } catch (error) {
+          console.error('❌ Erro ao verificar email:', error);
+          // Em caso de erro, não bloqueia o usuário
+        }
+      }
+      
       if (form.customerInfo.phone.replace(/\D/g, '').length < 10) {
         errors.phone = 'Telefone inválido';
+        console.log('❌ Telefone inválido');
         return false;
       }
+      
       if (!validateCPF(form.customerInfo.cpf)) {
         errors.cpf = 'CPF inválido';
+        console.log('❌ CPF inválido');
         return false;
       }
+      
+      // Verificar se CPF já existe (usando estado de validação)
+      if (cpfValidationState.value === 'invalid') {
+        console.log('❌ CPF já existe, validação falhou');
+        return false;
+      }
+      
+      // Se ainda não foi verificado, verificar agora
+      if (cpfValidationState.value === 'idle') {
+        console.log('🔍 Verificando CPF em tempo real...');
+        try {
+          const exists = await checkCpfExists(form.customerInfo.cpf);
+          if (exists) {
+            errors.cpf = 'Este CPF já foi cadastrado';
+            cpfValidationState.value = 'invalid';
+            console.log('❌ CPF já existe');
+            return false;
+          } else {
+            cpfValidationState.value = 'valid';
+            errors.cpf = '';
+          }
+        } catch (error) {
+          console.error('❌ Erro ao verificar CPF:', error);
+          // Em caso de erro, não bloqueia o usuário
+        }
+      }
+      
       if (form.customer.password.length < 6) {
         errors.password = 'Senha deve ter pelo menos 6 caracteres';
+        console.log('❌ Senha inválida');
         return false;
       }
+      
       if (form.customer.password !== confirmPassword.value) {
         errors.confirmPassword = 'Senhas não coincidem';
+        console.log('❌ Senhas não coincidem');
         return false;
       }
+      
+      console.log('✅ Etapa 1 validada com sucesso');
       break;
     case 2:
+      console.log('📝 Validando etapa 2 - Endereço');
       if (!form.address.street.trim()) {
         errors.street = 'Rua é obrigatória';
+        console.log('❌ Rua inválida');
         return false;
       }
       if (!form.address.number || form.address.number <= 0) {
         errors.number = 'Número é obrigatório';
+        console.log('❌ Número inválido');
         return false;
       }
       if (!form.address.neighborhood.trim()) {
         errors.neighborhood = 'Bairro é obrigatório';
+        console.log('❌ Bairro inválido');
         return false;
       }
       if (!form.address.city.trim()) {
         errors.city = 'Cidade é obrigatória';
+        console.log('❌ Cidade inválida');
         return false;
       }
       if (!form.address.state.trim() || form.address.state.length !== 2) {
         errors.state = 'Estado deve ter 2 caracteres (UF)';
+        console.log('❌ Estado inválido');
         return false;
       }
       if (!validateCEP(form.address.zipCode)) {
         errors.zipCode = 'CEP inválido';
+        console.log('❌ CEP inválido');
         return false;
       }
+      console.log('✅ Etapa 2 validada com sucesso');
       break;
     case 3:
+      console.log('📝 Validando etapa 3 - Foto e Biografia');
       // Etapa 3 é opcional, sempre válida
+      console.log('✅ Etapa 3 validada com sucesso');
       break;
     case 4:
+      console.log('📝 Validando etapa 4 - Preferências de Pet');
       // Etapa 4 é opcional, sempre válida
+      console.log('✅ Etapa 4 validada com sucesso');
       break;
     case 5:
+      console.log('📝 Validando etapa 5 - Sobre Você');
       // Etapa 5 é opcional, sempre válida
+      console.log('✅ Etapa 5 validada com sucesso');
       break;
   }
   
@@ -650,202 +852,45 @@ const goToPreviousStep = () => {
   }
 };
 
-const goToNextStep = () => {
+const goToNextStep = async () => {
+  console.log('🚀 goToNextStep chamada');
+  
   if (!selectedUserType.value) {
     userTypeError.value = 'Selecione uma opção: Tutor temporário ou Adotante';
+    console.log('❌ Tipo de usuário não selecionado');
     return;
   }
+  
   userTypeError.value = '';
-  if (!validateStep()) return;
+  console.log('🔍 Chamando validateStep...');
+  
+  const validationResult = await validateStep();
+  console.log('📊 Resultado da validação:', validationResult);
+  
+  if (!validationResult) {
+    console.log('❌ Validação falhou, não avançando');
+    return;
+  }
 
   if (currentRegisterStep.value < 5) {
+    console.log('✅ Avançando para próxima etapa');
     currentRegisterStep.value++;
   }
 };
 
-const collectCustomerData = (): any => {
-  // Função para converter espécie para enum
-  const convertSpeciesToEnum = (species: string): string => {
-    const speciesLower = species.toLowerCase();
-    if (speciesLower.includes('cão') || speciesLower.includes('cachorro') || speciesLower.includes('dog')) {
-      return 'DOG';
-    } else if (speciesLower.includes('gato') || speciesLower.includes('cat')) {
-      return 'CAT';
-    } else if (speciesLower.includes('ave') || speciesLower.includes('bird')) {
-      return 'BIRD';
-    } else if (speciesLower.includes('peixe') || speciesLower.includes('fish')) {
-      return 'FISH';
-    } else if (speciesLower.includes('roedor') || speciesLower.includes('rodent')) {
-      return 'RODENT';
-    } else if (speciesLower.includes('réptil') || speciesLower.includes('reptile')) {
-      return 'REPTILE';
-    }
-    return 'DOG'; // padrão
-  };
 
-  // Função para converter tamanho para enum
-  const convertSizeToEnum = (size: string): string => {
-    const sizeLower = size.toLowerCase();
-    if (sizeLower.includes('pequeno') || sizeLower.includes('small')) {
-      return 'SMALL';
-    } else if (sizeLower.includes('médio') || sizeLower.includes('medium')) {
-      return 'MEDIUM';
-    } else if (sizeLower.includes('grande') || sizeLower.includes('large')) {
-      return 'LARGE';
-    }
-    return 'SMALL'; // padrão
-  };
 
-  // Função para converter temperamento para enum
-  const convertTemperamentToEnum = (temperament: string): string => {
-    const temperamentLower = temperament.toLowerCase();
-    if (temperamentLower.includes('amigável') || temperamentLower.includes('friendly')) {
-      return 'FRIENDLY';
-    } else if (temperamentLower.includes('calmo') || temperamentLower.includes('calm')) {
-      return 'CALM';
-    } else if (temperamentLower.includes('ativo') || temperamentLower.includes('active')) {
-      return 'ACTIVE';
-    } else if (temperamentLower.includes('tímido') || temperamentLower.includes('shy')) {
-      return 'SHY';
-    }
-    return 'FRIENDLY'; // padrão
-  };
 
-  // Função para converter nível de atividade para enum
-  const convertActivityLevelToEnum = (activity: string): string => {
-    const activityLower = activity.toLowerCase();
-    if (activityLower.includes('sedentário') || activityLower.includes('sedentary')) {
-      return 'SEDENTARY';
-    } else if (activityLower.includes('moderado') || activityLower.includes('moderate')) {
-      return 'MODERATE';
-    } else if (activityLower.includes('ativo') || activityLower.includes('active')) {
-      return 'ACTIVE';
-    }
-    return 'SEDENTARY'; // padrão
-  };
-
-  // Monta o JSON no novo formato esperado pela API /api/guardian-definitive
-  const nowIso = new Date().toISOString();
-  const acceptsSpecialNeedsArray = (form.wishes.acceptsSpecialNeeds && form.wishes.acceptsSpecialNeeds.trim().length > 0)
-    ? form.wishes.acceptsSpecialNeeds.split(',').map((v) => v.trim()).filter((v) => v.length > 0)
-    : ["NONE"];
-
-  const data: any = {
-    id: "",
-    customerInfo: {
-      id: "",
-      address: {
-        street: form.address.street || "",
-        number: form.address.number || 0,
-        isApartment: form.address.isApartment || false,
-        apartmentNumber: form.address.apartmentNumber || "",
-        apartmentBlock: form.address.apartmentBlock || "",
-        neighborhood: form.address.neighborhood || "",
-        city: form.address.city || "",
-        state: form.address.state || "",
-        zipCode: form.address.zipCode || ""
-      },
-      cpf: form.customerInfo.cpf || "",
-      phone: form.customerInfo.phone || "",
-      photo: form.customerInfo.photo || "",
-      biography: form.customerInfo.biography || "",
-      customer: {
-        name: form.customer.name || "",
-        email: form.customer.email || "",
-        password: form.customer.password || ""
-      }
-    },
-    guardianDefinitiveFeatures: {
-      id: "",
-      ownsOtherAnimals: form.features.ownsOtherAnimals || false,
-      hasBackyard: form.features.hasBackyard || false,
-      houseScreened: form.features.houseScreened || false,
-      workFromHome: form.features.workFromHome || false,
-      timeWithPet: form.features.timeWithPet || 0,
-      streetAccess: form.features.streetAccess || false,
-      hasPurchasingPowerToCastrate: form.features.hasPurchasingPowerToCastrate || false,
-      hasPurchasingPowerToVaccinate: form.features.hasPurchasingPowerToVaccinate || false,
-      hasPurchasingPowerToVeterinaryNeeds: form.features.hasPurchasingPowerToVeterinaryNeeds || false
-    },
-    guardianDefinitiveWishes: {
-      id: "",
-      petType: {
-        active: true,
-        createdAt: nowIso,
-        createdBy: "",
-        updateAt: nowIso,
-        updateBy: "",
-        id: "",
-        species: convertSpeciesToEnum(form.wishes.petType.species),
-        breed: form.wishes.petType.breed || ""
-      },
-      petAge: {
-        ageBetweenStart: form.wishes.petAge.ageBetweenStart || 0,
-        ageBetweenEnd: form.wishes.petAge.ageBetweenEnd || 0,
-        monthOrYear: "MONTH"
-      },
-      size: convertSizeToEnum(form.wishes.size),
-      temperament: convertTemperamentToEnum(form.wishes.temperament),
-      activityLevel: convertActivityLevelToEnum(form.wishes.activityLevel),
-      goodWithKidsRequired: form.wishes.goodWithKidsRequired || false,
-      goodWithPetsRequired: form.wishes.goodWithPetsRequired || false,
-      neuteredOnly: form.wishes.neuteredOnly || false,
-      vaccinatedOnly: form.wishes.vaccinatedOnly || false,
-      grooming: form.wishes.grooming || false,
-      acceptsSpecialNeeds: acceptsSpecialNeedsArray,
-      leashTrainedPreferred: form.wishes.leashTrainedPreferred || false,
-      apartmentFriendly: form.wishes.apartmentFriendly || false,
-      litterBoxTrainedPreferred: form.wishes.litterBoxTrainedPreferred || false,
-      indoorOnly: form.wishes.indoorOnly || false
-    }
-  };
-  
-  // Log detalhado para debug
-  console.log("Dados coletados para envio:", JSON.stringify(data, null, 2));
-  
-  return data;
-};
-
-const collectTemporaryData = (): any => {
-  const data: any = {
-    id: "",
-    customerInfo: {
-      id: "",
-      address: {
-        street: form.address.street || "",
-        number: form.address.number || 0,
-        isApartment: form.address.isApartment || false,
-        apartmentNumber: form.address.apartmentNumber || "",
-        apartmentBlock: form.address.apartmentBlock || "",
-        neighborhood: form.address.neighborhood || "",
-        city: form.address.city || "",
-        state: form.address.state || "",
-        zipCode: form.address.zipCode || ""
-      },
-      cpf: form.customerInfo.cpf || "",
-      phone: form.customerInfo.phone || "",
-      photo: form.customerInfo.photo || "",
-      biography: form.customerInfo.biography || "",
-      customer: {
-        name: form.customer.name || "",
-        email: form.customer.email || "",
-        password: form.customer.password || ""
-      }
-    }
-  };
-  console.log("Dados coletados (temporário):", JSON.stringify(data, null, 2));
-  return data;
-};
 
 const registerCustomer = async () => {
   if (!validateStep()) return;
   
   try {
-    const data = collectCustomerData();
+    const data = buildGuardianDefinitivePayload(form);
     console.log("Enviando dados para cadastro:", data);
     
     // Cadastra o usuário na API
-    const response = await registerCustomerAPI(data);
+    const response = await registerGuardianDefinitive(data);
     console.log("Usuário cadastrado com sucesso:", response);
     
     // Redireciona para a tela de login
@@ -857,88 +902,7 @@ const registerCustomer = async () => {
   }
 };
 
-const buildCreateCustomerPayload = (): any => {
-  const nowIso = new Date().toISOString();
-  const acceptsArray = ["NONE"]; 
 
-  const topAddress = {
-    street: form.address.street || "",
-    number: form.address.number || 0,
-    isApartment: form.address.isApartment || false,
-    apartmentNumber: form.address.apartmentNumber || "",
-    apartmentBlock: form.address.apartmentBlock || "",
-    neighborhood: form.address.neighborhood || "",
-    city: form.address.city || "",
-    state: form.address.state || "",
-    zipCode: form.address.zipCode || "",
-  };
-
-  return {
-    customer: {
-      name: form.customer.name || "",
-      email: form.customer.email || "",
-      password: form.customer.password || "",
-    },
-    customerInfo: {
-      id: "",
-      address: { ...topAddress },
-      cpf: form.customerInfo.cpf || "",
-      phone: form.customerInfo.phone || "",
-      photo: form.customerInfo.photo || "",
-      biography: form.customerInfo.biography || "",
-      customer: {
-        name: form.customer.name || "",
-        email: form.customer.email || "",
-        password: form.customer.password || "",
-      },
-    },
-    address: { ...topAddress },
-    wishes: {
-      id: "",
-      petType: {
-        active: true,
-        createdAt: nowIso,
-        createdBy: "",
-        updateAt: nowIso,
-        updateBy: "",
-        id: "",
-        species: (form.wishes.petType.species || "DOG").toString().toUpperCase(),
-        breed: form.wishes.petType.breed || "",
-      },
-      petAge: {
-        ageBetweenStart: form.wishes.petAge.ageBetweenStart || 0,
-        ageBetweenEnd: form.wishes.petAge.ageBetweenEnd || 0,
-        monthOrYear: "MONTH",
-      },
-      size: (form.wishes.size || "SMALL").toString().toUpperCase(),
-      temperament: (form.wishes.temperament || "FRIENDLY").toString().toUpperCase(),
-      activityLevel: (form.wishes.activityLevel || "SEDENTARY").toString().toUpperCase(),
-      goodWithKidsRequired: form.wishes.goodWithKidsRequired || false,
-      goodWithPetsRequired: form.wishes.goodWithPetsRequired || false,
-      neuteredOnly: form.wishes.neuteredOnly || false,
-      vaccinatedOnly: form.wishes.vaccinatedOnly || false,
-      grooming: form.wishes.grooming || false,
-      acceptsSpecialNeeds: acceptsArray,
-      leashTrainedPreferred: form.wishes.leashTrainedPreferred || false,
-      apartmentFriendly: form.wishes.apartmentFriendly || false,
-      litterBoxTrainedPreferred: form.wishes.litterBoxTrainedPreferred || false,
-      indoorOnly: form.wishes.indoorOnly || false,
-    },
-    features: {
-      id: "",
-      ownsOtherAnimals: form.features.ownsOtherAnimals || false,
-      hasBackyard: form.features.hasBackyard || false,
-      houseScreened: form.features.houseScreened || false,
-      workFromHome: form.features.workFromHome || false,
-      timeWithPet: form.features.timeWithPet || 0,
-      streetAccess: form.features.streetAccess || false,
-      hasPurchasingPowerToCastrate: form.features.hasPurchasingPowerToCastrate || false,
-      hasPurchasingPowerToVaccinate: form.features.hasPurchasingPowerToVaccinate || false,
-      hasPurchasingPowerToVeterinaryNeeds: form.features.hasPurchasingPowerToVeterinaryNeeds || false,
-    },
-    id: "",
-  };
-};
 
 const submitRegistration = async () => {
     if (!selectedUserType.value) {
@@ -947,21 +911,18 @@ const submitRegistration = async () => {
     }
     userTypeError.value = '';
 
-    const data = buildCreateCustomerPayload();
+    isLoading.value = true;
     try {
-      if (selectedUserType.value === 'temporary') {
-        const response = await registerGuardianTemporaryAPI(data);
-        console.log('Cadastro temporário concluído OK:', response);
-        alert('Cadastro temporário concluído com sucesso!');
-      } else {
-        const response = await registerCustomerAPI(data);
-        console.log('Cadastro de adotante concluído OK:', response);
-        alert('Cadastro de adotante concluído com sucesso!');
-      }
+      const data = buildGuardianDefinitivePayload(form);
+      const response = await registerGuardianDefinitive(data);
+      console.log('Cadastro concluído OK:', response);
+      alert('Cadastro concluído com sucesso!');
       router.push('/login');
     } catch (error) {
       console.error('Erro ao enviar cadastro:', error);
       alert(`Erro ao enviar cadastro: ${error instanceof Error ? error.message : 'Erro desconhecido'}`);
+    } finally {
+      isLoading.value = false;
     }
   };
 
@@ -983,6 +944,104 @@ const selectUserType = (type: 'temporary' | 'adopter') => {
   selectedUserType.value = type;
 };
 
+const testAPI = async () => {
+  isLoading.value = true;
+  try {
+    console.log('Iniciando teste da API...');
+    const result = await testGuardianDefinitiveAPI();
+    alert('Teste da API bem-sucedido!');
+    console.log('Resultado do teste:', result);
+  } catch (error) {
+    console.error('Erro no teste da API:', error);
+    alert(`Erro no teste da API: ${error instanceof Error ? error.message : 'Erro desconhecido'}`);
+  } finally {
+    isLoading.value = false;
+  }
+};
+
+// Função para verificar email em tempo real
+const checkEmailInRealTime = async (email: string) => {
+  if (!email || !validateEmail(email)) {
+    emailValidationState.value = 'idle';
+    errors.email = '';
+    return;
+  }
+
+  // Cancelar verificação anterior
+  if (emailCheckTimeout) {
+    clearTimeout(emailCheckTimeout);
+  }
+
+  // Debounce de 500ms
+  emailCheckTimeout = setTimeout(async () => {
+    try {
+      isCheckingEmail.value = true;
+      emailValidationState.value = 'checking';
+      
+      const exists = await checkEmailExists(email);
+      
+      if (exists) {
+        emailValidationState.value = 'invalid';
+        errors.email = 'Este e-mail já foi cadastrado';
+      } else {
+        emailValidationState.value = 'valid';
+        errors.email = '';
+      }
+    } catch (error) {
+      console.error('Erro ao verificar email:', error);
+      emailValidationState.value = 'idle';
+      errors.email = '';
+    } finally {
+      isCheckingEmail.value = false;
+    }
+  }, 500);
+};
+
+// Função para verificar CPF em tempo real
+const checkCpfInRealTime = async (cpf: string) => {
+  if (!cpf || !validateCPF(cpf)) {
+    cpfValidationState.value = 'idle';
+    errors.cpf = '';
+    return;
+  }
+
+  // Cancelar verificação anterior
+  if (cpfCheckTimeout) {
+    clearTimeout(cpfCheckTimeout);
+  }
+
+  // Debounce de 500ms
+  cpfCheckTimeout = setTimeout(async () => {
+    try {
+      isCheckingCpf.value = true;
+      cpfValidationState.value = 'checking';
+      
+      const exists = await checkCpfExists(cpf);
+      
+      if (exists) {
+        cpfValidationState.value = 'invalid';
+        errors.cpf = 'Este CPF já foi cadastrado';
+      } else {
+        cpfValidationState.value = 'valid';
+        errors.cpf = '';
+      }
+    } catch (error) {
+      console.error('Erro ao verificar CPF:', error);
+      cpfValidationState.value = 'idle';
+      errors.cpf = '';
+    } finally {
+      isCheckingCpf.value = false;
+    }
+  }, 500);
+};
+
+// Função para limpar estados de validação
+const clearValidationStates = () => {
+  emailValidationState.value = 'idle';
+  cpfValidationState.value = 'idle';
+  isCheckingEmail.value = false;
+  isCheckingCpf.value = false;
+};
 
 
 onBeforeMount(async () => {
