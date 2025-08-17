@@ -1,6 +1,6 @@
 <template>
   <div class="flex items-center space-x-2">
-    <Checkbox :id="id" v-model:checked="localValue" />
+  <Checkbox :id="id" v-model="localValue" />
     <label
       :for="id"
       class="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"

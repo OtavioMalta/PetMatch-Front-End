@@ -382,15 +382,15 @@ export const buildGuardianDefinitivePayload = (form: any): GuardianDefinitivePay
     },
     guardianDefinitiveFeatures: {
       id: "1",
-      ownsOtherAnimals: form.features?.ownsOtherAnimals || false,
-      hasBackyard: form.features?.hasBackyard || false,
-      houseScreened: form.features?.houseScreened || false,
-      workFromHome: form.features?.workFromHome || false,
-      timeWithPet: convertEmptyToNull(form.features?.timeWithPet) || 0,
-      streetAccess: form.features?.streetAccess || false,
-      hasPurchasingPowerToCastrate: form.features?.hasPurchasingPowerToCastrate || false,
-      hasPurchasingPowerToVaccinate: form.features?.hasPurchasingPowerToVaccinate || false,
-      hasPurchasingPowerToVeterinaryNeeds: form.features?.hasPurchasingPowerToVeterinaryNeeds || false
+      ownsOtherAnimals: !!form.features?.ownsOtherAnimals,
+      hasBackyard: !!form.features?.hasBackyard,
+      houseScreened: !!form.features?.houseScreened,
+      workFromHome: !!form.features?.workFromHome,
+      timeWithPet: form.features?.timeWithPet ?? 0,
+      streetAccess: !!form.features?.streetAccess,
+      hasPurchasingPowerToCastrate: !!form.features?.hasPurchasingPowerToCastrate,
+      hasPurchasingPowerToVaccinate: !!form.features?.hasPurchasingPowerToVaccinate,
+      hasPurchasingPowerToVeterinaryNeeds: !!form.features?.hasPurchasingPowerToVeterinaryNeeds
     },
     guardianDefinitiveWishes: {
       id: "1",
@@ -402,26 +402,26 @@ export const buildGuardianDefinitivePayload = (form: any): GuardianDefinitivePay
         updateBy: "system",
         id: "1",
         species: convertSpeciesToEnum(form.wishes?.petType?.species),
-        breed: convertEmptyToNull(form.wishes?.petType?.breed) || ""
+        breed: form.wishes?.petType?.breed ?? ""
       },
       petAge: {
-        ageBetweenStart: convertEmptyToNull(form.wishes?.petAge?.ageBetweenStart) || 0,
-        ageBetweenEnd: convertEmptyToNull(form.wishes?.petAge?.ageBetweenEnd) || 0,
+        ageBetweenStart: form.wishes?.petAge?.ageBetweenStart ?? 0,
+        ageBetweenEnd: form.wishes?.petAge?.ageBetweenEnd ?? 0,
         monthOrYear: convertMonthOrYearToEnum(form.wishes?.petAge?.monthOrYear)
       },
-      size: convertSizeToEnum(form.wishes?.size),
-      temperament: convertTemperamentToEnum(form.wishes?.temperament),
-      activityLevel: convertActivityLevelToEnum(form.wishes?.activityLevel),
-      goodWithKidsRequired: form.wishes?.goodWithKidsRequired || false,
-      goodWithPetsRequired: form.wishes?.goodWithPetsRequired || false,
-      neuteredOnly: form.wishes?.neuteredOnly || false,
-      vaccinatedOnly: form.wishes?.vaccinatedOnly || false,
-      grooming: form.wishes?.grooming || false,
-      acceptsSpecialNeeds: ["NONE"],
-      leashTrainedPreferred: form.wishes?.leashTrainedPreferred || false,
-      apartmentFriendly: form.wishes?.apartmentFriendly || false,
-      litterBoxTrainedPreferred: form.wishes?.litterBoxTrainedPreferred || false,
-      indoorOnly: form.wishes?.indoorOnly || false
+  size: form.wishes?.size ?? 'SMALL',
+  temperament: form.wishes?.temperament ?? 'FRIENDLY',
+  activityLevel: form.wishes?.activityLevel ?? 'SEDENTARY',
+      goodWithKidsRequired: !!form.wishes?.goodWithKidsRequired,
+      goodWithPetsRequired: !!form.wishes?.goodWithPetsRequired,
+      neuteredOnly: !!form.wishes?.neuteredOnly,
+      vaccinatedOnly: !!form.wishes?.vaccinatedOnly,
+      grooming: !!form.wishes?.grooming,
+      acceptsSpecialNeeds: form.wishes?.acceptsSpecialNeeds ? [form.wishes.acceptsSpecialNeeds] : ["NONE"],
+      leashTrainedPreferred: !!form.wishes?.leashTrainedPreferred,
+      apartmentFriendly: !!form.wishes?.apartmentFriendly,
+      litterBoxTrainedPreferred: !!form.wishes?.litterBoxTrainedPreferred,
+      indoorOnly: !!form.wishes?.indoorOnly
     }
   };
   
