@@ -363,21 +363,22 @@
           />
         </div>
 
-        <Select v-model="form.wishes.acceptsSpecialNeeds">
-          <SelectTrigger class="h-11 w-full max-w-sm">
-            <SelectValue placeholder="Aceita pets com necessidades especiais?" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              <SelectLabel>Necessidades Especiais</SelectLabel>
-              <SelectItem value="NONE"><SelectItemText>Não</SelectItemText></SelectItem>
-              <SelectItem value="PHYSICAL"><SelectItemText>Físicas</SelectItemText></SelectItem>
-              <SelectItem value="BEHAVIORAL"><SelectItemText>Comportamentais</SelectItemText></SelectItem>
-              <SelectItem value="MEDICAL"><SelectItemText>Médicas</SelectItemText></SelectItem>
-              <SelectItem value="ALL"><SelectItemText>Todas</SelectItemText></SelectItem>
-            </SelectGroup>
-          </SelectContent>
-        </Select>
+                 <!-- Campo de necessidades especiais oculto - sempre enviado como NONE -->
+         <!-- <Select v-model="form.wishes.acceptsSpecialNeeds">
+           <SelectTrigger class="h-11 w-full max-w-sm">
+             <SelectValue placeholder="Aceita pets com necessidades especiais?" />
+           </SelectTrigger>
+           <SelectContent>
+             <SelectGroup>
+               <SelectLabel>Necessidades Especiais</SelectLabel>
+               <SelectItem value="NONE"><SelectItemText>Não</SelectItemText></SelectItem>
+               <SelectItem value="PHYSICAL"><SelectItemText>Físicas</SelectItemText></SelectItem>
+               <SelectItem value="BEHAVIORAL"><SelectItemText>Comportamentais</SelectItemText></SelectItem>
+               <SelectItem value="MEDICAL"><SelectItemText>Médicas</SelectItemText></SelectItem>
+               <SelectItem value="ALL"><SelectItemText>Todas</SelectItemText></SelectItem>
+             </SelectGroup>
+           </SelectContent>
+         </Select> -->
       </span>
 
       <!-- Etapa 5 - Características da Casa -->
@@ -477,7 +478,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectItemText, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select';
 import CheckboxField from '@/components/CheckboxField.vue';
 import { useRouter } from 'vue-router';
-import { onBeforeMount, ref, watch } from 'vue';
+import { onBeforeMount, ref, watch, nextTick } from 'vue';
 import { loadGuardianDefinitiveById, editCustomer, buildEditCustomerPayload } from '@/http/customer';
 import { brazilianStates } from '@/lib/states';
 import { fetchAddressByCEP, validateCEP } from '@/lib/cep';
@@ -1036,8 +1037,8 @@ const loadUserData = async () => {
       return;
     }
 
-    // Primeiro limpar o formulário para garantir estado limpo
-    clearForm();
+    // Não limpar o formulário aqui para evitar problemas de reatividade
+    // Os dados serão sobrescritos pelos valores do usuário
 
     // Sempre carregar dados frescos do usuário
     const userData = await loadGuardianDefinitiveById(userId);
@@ -1128,6 +1129,8 @@ const loadUserData = async () => {
       }
 
       if (userData.guardianDefinitiveWishes) {
+        console.log('Estrutura completa de guardianDefinitiveWishes:', userData.guardianDefinitiveWishes);
+        
         // Mapear petType - pode ter estrutura diferente
         if (userData.guardianDefinitiveWishes.petType) {
           if (typeof userData.guardianDefinitiveWishes.petType === 'object') {
@@ -1144,9 +1147,21 @@ const loadUserData = async () => {
         }
         
         // Mapear outros campos de wishes
+        console.log('Dados de wishes carregados:', {
+          size: userData.guardianDefinitiveWishes.size,
+          temperament: userData.guardianDefinitiveWishes.temperament,
+          activityLevel: userData.guardianDefinitiveWishes.activityLevel
+        });
+        
         form.value.wishes.size = userData.guardianDefinitiveWishes.size || 'SMALL';
         form.value.wishes.temperament = userData.guardianDefinitiveWishes.temperament || 'FRIENDLY';
         form.value.wishes.activityLevel = userData.guardianDefinitiveWishes.activityLevel || 'SEDENTARY';
+        
+        console.log('Form wishes após carregamento:', {
+          size: form.value.wishes.size,
+          temperament: form.value.wishes.temperament,
+          activityLevel: form.value.wishes.activityLevel
+        });
         form.value.wishes.goodWithKidsRequired = userData.guardianDefinitiveWishes.goodWithKidsRequired ?? false;
         form.value.wishes.goodWithPetsRequired = userData.guardianDefinitiveWishes.goodWithPetsRequired ?? false;
         form.value.wishes.neuteredOnly = userData.guardianDefinitiveWishes.neuteredOnly ?? false;
@@ -1157,14 +1172,8 @@ const loadUserData = async () => {
         form.value.wishes.litterBoxTrainedPreferred = userData.guardianDefinitiveWishes.litterBoxTrainedPreferred ?? false;
         form.value.wishes.indoorOnly = userData.guardianDefinitiveWishes.indoorOnly ?? false;
         
-        // Mapear acceptsSpecialNeeds - pode ser um array ou string
-        if (userData.guardianDefinitiveWishes.acceptsSpecialNeeds) {
-          if (Array.isArray(userData.guardianDefinitiveWishes.acceptsSpecialNeeds)) {
-            form.value.wishes.acceptsSpecialNeeds = userData.guardianDefinitiveWishes.acceptsSpecialNeeds[0] || 'NONE';
-          } else {
-            form.value.wishes.acceptsSpecialNeeds = userData.guardianDefinitiveWishes.acceptsSpecialNeeds;
-          }
-        }
+        // Campo acceptsSpecialNeeds sempre definido como NONE
+        form.value.wishes.acceptsSpecialNeeds = 'NONE';
       }
 
       if (userData.guardianDefinitiveFeatures) {
@@ -1179,6 +1188,21 @@ const loadUserData = async () => {
         form.value.features.hasPurchasingPowerToVeterinaryNeeds = userData.guardianDefinitiveFeatures.hasPurchasingPowerToVeterinaryNeeds ?? false;
       }
     }
+    
+    // Log final dos valores carregados
+    console.log('Valores finais do formulário após carregamento:', {
+      size: form.value.wishes.size,
+      temperament: form.value.wishes.temperament,
+      activityLevel: form.value.wishes.activityLevel
+    });
+    
+    // Aguardar o próximo tick para garantir que o DOM seja atualizado
+    await nextTick();
+    console.log('Após nextTick - valores do formulário:', {
+      size: form.value.wishes.size,
+      temperament: form.value.wishes.temperament,
+      activityLevel: form.value.wishes.activityLevel
+    });
     
   } catch (error) {
     console.error('Erro ao carregar dados do usuário:', error);
@@ -1201,6 +1225,15 @@ watch(() => currentStep.value, (newStep, oldStep) => {
 onBeforeMount(async () => {
   await loadUserData();
 });
+
+// Watcher para monitorar mudanças nos valores de wishes
+watch(() => form.value.wishes, (newWishes) => {
+  console.log('Wishes mudaram:', {
+    size: newWishes.size,
+    temperament: newWishes.temperament,
+    activityLevel: newWishes.activityLevel
+  });
+}, { deep: true });
 
 // Watcher para salvar o progresso automaticamente - REMOVIDO
 // watch(form, (newForm, oldForm) => {

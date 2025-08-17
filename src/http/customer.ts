@@ -274,6 +274,13 @@ const convertMonthOrYearToEnum = (monthOrYear: string): string => {
   return 'MONTH';
 };
 
+// Função auxiliar para converter acceptsSpecialNeeds para valores aceitos pelo backend
+// Sempre retorna NONE para evitar problemas com o enum PetConditionEnum
+const convertSpecialNeedsToEnum = (specialNeeds: string | string[]): string[] => {
+  // Sempre retorna NONE independente do valor recebido
+  return ['NONE'];
+};
+
 export const registerGuardianDefinitive = async (customerData: any) => {
   try {
     const apiUrl = BASE_URL || 'https://petmatch-back-end.onrender.com';
@@ -422,7 +429,7 @@ export const buildGuardianDefinitivePayload = (form: any): GuardianDefinitivePay
       neuteredOnly: !!form.wishes?.neuteredOnly,
       vaccinatedOnly: !!form.wishes?.vaccinatedOnly,
       grooming: !!form.wishes?.grooming,
-      acceptsSpecialNeeds: form.wishes?.acceptsSpecialNeeds ? [form.wishes.acceptsSpecialNeeds] : ["NONE"],
+      acceptsSpecialNeeds: convertSpecialNeedsToEnum(form.wishes?.acceptsSpecialNeeds),
       leashTrainedPreferred: !!form.wishes?.leashTrainedPreferred,
       apartmentFriendly: !!form.wishes?.apartmentFriendly,
       litterBoxTrainedPreferred: !!form.wishes?.litterBoxTrainedPreferred,
@@ -451,6 +458,13 @@ export const buildEditCustomerPayload = (form: any, userId: string): any => {
   
   console.log('Foto original:', form.customerInfo?.photo ? 'Presente' : 'Ausente');
   console.log('Foto limpa:', cleanPhoto ? 'Válida' : 'Inválida ou ausente');
+  
+  // Log dos valores de wishes antes de construir o payload
+  console.log('Valores de wishes recebidos:', {
+    size: form.wishes?.size,
+    temperament: form.wishes?.temperament,
+    activityLevel: form.wishes?.activityLevel
+  });
   
   // Criando payload para edição
   const payload = {
@@ -506,9 +520,7 @@ export const buildEditCustomerPayload = (form: any, userId: string): any => {
       neuteredOnly: !!form.wishes?.neuteredOnly,
       vaccinatedOnly: !!form.wishes?.vaccinatedOnly,
       grooming: !!form.wishes?.grooming,
-      acceptsSpecialNeeds: form.wishes?.acceptsSpecialNeeds ? 
-        (Array.isArray(form.wishes.acceptsSpecialNeeds) ? form.wishes.acceptsSpecialNeeds : [form.wishes.acceptsSpecialNeeds]) : 
-        ["NONE"],
+      acceptsSpecialNeeds: convertSpecialNeedsToEnum(form.wishes?.acceptsSpecialNeeds),
       leashTrainedPreferred: !!form.wishes?.leashTrainedPreferred,
       apartmentFriendly: !!form.wishes?.apartmentFriendly,
       litterBoxTrainedPreferred: !!form.wishes?.litterBoxTrainedPreferred,
@@ -544,7 +556,10 @@ export const loadGuardianDefinitiveById = async (id: string) => {
   if (!response.ok) {
     throw new Error(`Erro ${response.status}: ${response.statusText}`);
   }
-  return await response.json();
+  const data = await response.json();
+  console.log('Dados retornados pelo backend:', data);
+  console.log('Estrutura guardianDefinitiveWishes:', data?.guardianDefinitiveWishes);
+  return data;
 };
 
 // Edit customer profile
