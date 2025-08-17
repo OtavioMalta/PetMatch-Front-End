@@ -413,21 +413,7 @@
     </div>
     
     <!-- Botão de teste temporário -->
-    <div class="py-2">
-      <Button 
-        type="button"
-        class="w-40 h-12" 
-        @click="testAPI"
-        variant="secondary"
-        :disabled="isLoading"
-      >
-        <div v-if="isLoading" class="flex items-center gap-2">
-          <div class="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-          <span>Testando...</span>
-        </div>
-        <span v-else>Testar API</span>
-      </Button>
-    </div>
+  <!-- Botão de teste removido -->
   </form>
 </template>
 
@@ -622,7 +608,7 @@ const onPhotoChange = (event: Event): void => {
     
     // Agora salvando a foto como base64 para conversão posterior
     form.customerInfo.photo = result;
-    console.log('Foto carregada com sucesso, será convertida para bytes no envio');
+    
   };
   reader.readAsDataURL(file);
 };
@@ -695,154 +681,109 @@ const clearErrors = () => {
 
 const validateStep = async (): Promise<boolean> => {
   hasAttemptedValidation.value = true;
-  
-  console.log('🔍 Iniciando validação da etapa:', currentRegisterStep.value);
-  
   switch (currentRegisterStep.value) {
     case 1:
-      console.log('📝 Validando etapa 1 - Dados básicos');
-      
       if (!form.customer.name.trim()) {
         errors.name = 'Nome é obrigatório';
-        console.log('❌ Nome inválido');
         return false;
       }
-      
       if (!validateEmail(form.customer.email)) {
         errors.email = 'E-mail inválido';
-        console.log('❌ Email inválido');
         return false;
       }
-      
       // Verificar se email já existe (usando estado de validação)
       if (emailValidationState.value === 'invalid') {
-        console.log('❌ Email já existe, validação falhou');
         return false;
       }
-      
       // Se ainda não foi verificado, verificar agora
       if (emailValidationState.value === 'idle') {
-        console.log('🔍 Verificando email em tempo real...');
         try {
           const exists = await checkEmailExists(form.customer.email);
           if (exists) {
             errors.email = 'Este e-mail já foi cadastrado';
             emailValidationState.value = 'invalid';
-            console.log('❌ Email já existe');
             return false;
           } else {
             emailValidationState.value = 'valid';
             errors.email = '';
           }
         } catch (error) {
-          console.error('❌ Erro ao verificar email:', error);
           // Em caso de erro, não bloqueia o usuário
         }
       }
-      
       if (form.customerInfo.phone.replace(/\D/g, '').length < 10) {
         errors.phone = 'Telefone inválido';
-        console.log('❌ Telefone inválido');
         return false;
       }
-      
       if (!validateCPF(form.customerInfo.cpf)) {
         errors.cpf = 'CPF inválido';
-        console.log('❌ CPF inválido');
         return false;
       }
-      
       // Verificar se CPF já existe (usando estado de validação)
       if (cpfValidationState.value === 'invalid') {
-        console.log('❌ CPF já existe, validação falhou');
         return false;
       }
-      
       // Se ainda não foi verificado, verificar agora
       if (cpfValidationState.value === 'idle') {
-        console.log('🔍 Verificando CPF em tempo real...');
         try {
           const exists = await checkCpfExists(form.customerInfo.cpf);
           if (exists) {
             errors.cpf = 'Este CPF já foi cadastrado';
             cpfValidationState.value = 'invalid';
-            console.log('❌ CPF já existe');
             return false;
           } else {
             cpfValidationState.value = 'valid';
             errors.cpf = '';
           }
         } catch (error) {
-          console.error('❌ Erro ao verificar CPF:', error);
           // Em caso de erro, não bloqueia o usuário
         }
       }
-      
       if (form.customer.password.length < 6) {
         errors.password = 'Senha deve ter pelo menos 6 caracteres';
-        console.log('❌ Senha inválida');
         return false;
       }
-      
       if (form.customer.password !== confirmPassword.value) {
         errors.confirmPassword = 'Senhas não coincidem';
-        console.log('❌ Senhas não coincidem');
         return false;
       }
-      
-      console.log('✅ Etapa 1 validada com sucesso');
       break;
     case 2:
-      console.log('📝 Validando etapa 2 - Endereço');
       if (!form.address.street.trim()) {
         errors.street = 'Rua é obrigatória';
-        console.log('❌ Rua inválida');
         return false;
       }
       if (!form.address.number || form.address.number <= 0) {
         errors.number = 'Número é obrigatório';
-        console.log('❌ Número inválido');
         return false;
       }
       if (!form.address.neighborhood.trim()) {
         errors.neighborhood = 'Bairro é obrigatório';
-        console.log('❌ Bairro inválido');
         return false;
       }
       if (!form.address.city.trim()) {
         errors.city = 'Cidade é obrigatória';
-        console.log('❌ Cidade inválida');
         return false;
       }
       if (!form.address.state.trim() || form.address.state.length !== 2) {
         errors.state = 'Estado deve ter 2 caracteres (UF)';
-        console.log('❌ Estado inválido');
         return false;
       }
       if (!validateCEP(form.address.zipCode)) {
         errors.zipCode = 'CEP inválido';
-        console.log('❌ CEP inválido');
         return false;
       }
-      console.log('✅ Etapa 2 validada com sucesso');
       break;
     case 3:
-      console.log('📝 Validando etapa 3 - Foto e Biografia');
       // Etapa 3 é opcional, sempre válida
-      console.log('✅ Etapa 3 validada com sucesso');
       break;
     case 4:
-      console.log('📝 Validando etapa 4 - Preferências de Pet');
       // Etapa 4 é opcional, sempre válida
-      console.log('✅ Etapa 4 validada com sucesso');
       break;
     case 5:
-      console.log('📝 Validando etapa 5 - Sobre Você');
       // Etapa 5 é opcional, sempre válida
-      console.log('✅ Etapa 5 validada com sucesso');
       break;
   }
-  
   return true;
 };
 
@@ -944,42 +885,27 @@ const selectUserType = (type: 'temporary' | 'adopter') => {
   selectedUserType.value = type;
 };
 
-const testAPI = async () => {
-  isLoading.value = true;
-  try {
-    console.log('Iniciando teste da API...');
-    const result = await testGuardianDefinitiveAPI();
-    alert('Teste da API bem-sucedido!');
-    console.log('Resultado do teste:', result);
-  } catch (error) {
-    console.error('Erro no teste da API:', error);
-    alert(`Erro no teste da API: ${error instanceof Error ? error.message : 'Erro desconhecido'}`);
-  } finally {
-    isLoading.value = false;
-  }
-};
 
-// Função para verificar email em tempo real
-const checkEmailInRealTime = async (email: string) => {
+
+
+// Função para verificar email em tempo real (recebe evento)
+const checkEmailInRealTime = async (event: Event) => {
+  const email = (event.target as HTMLInputElement).value;
   if (!email || !validateEmail(email)) {
     emailValidationState.value = 'idle';
     errors.email = '';
     return;
   }
 
-  // Cancelar verificação anterior
   if (emailCheckTimeout) {
     clearTimeout(emailCheckTimeout);
   }
 
-  // Debounce de 500ms
   emailCheckTimeout = setTimeout(async () => {
     try {
       isCheckingEmail.value = true;
       emailValidationState.value = 'checking';
-      
       const exists = await checkEmailExists(email);
-      
       if (exists) {
         emailValidationState.value = 'invalid';
         errors.email = 'Este e-mail já foi cadastrado';
@@ -994,30 +920,27 @@ const checkEmailInRealTime = async (email: string) => {
     } finally {
       isCheckingEmail.value = false;
     }
-  }, 500);
+  }, 500) as unknown as number;
 };
 
-// Função para verificar CPF em tempo real
-const checkCpfInRealTime = async (cpf: string) => {
+// Função para verificar CPF em tempo real (recebe evento)
+const checkCpfInRealTime = async (event: Event) => {
+  const cpf = (event.target as HTMLInputElement).value;
   if (!cpf || !validateCPF(cpf)) {
     cpfValidationState.value = 'idle';
     errors.cpf = '';
     return;
   }
 
-  // Cancelar verificação anterior
   if (cpfCheckTimeout) {
     clearTimeout(cpfCheckTimeout);
   }
 
-  // Debounce de 500ms
   cpfCheckTimeout = setTimeout(async () => {
     try {
       isCheckingCpf.value = true;
       cpfValidationState.value = 'checking';
-      
       const exists = await checkCpfExists(cpf);
-      
       if (exists) {
         cpfValidationState.value = 'invalid';
         errors.cpf = 'Este CPF já foi cadastrado';
@@ -1032,7 +955,7 @@ const checkCpfInRealTime = async (cpf: string) => {
     } finally {
       isCheckingCpf.value = false;
     }
-  }, 500);
+  }, 500) as unknown as number;
 };
 
 // Função para limpar estados de validação
