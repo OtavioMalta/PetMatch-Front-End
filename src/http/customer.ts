@@ -443,11 +443,12 @@ export const registerGuardianTemporary = async (customerData: any) => {
 // Load guardian definitive by id
 export const loadGuardianDefinitiveById = async (id: string) => {
   const apiUrl = BASE_URL || 'https://petmatch-back-end.onrender.com';
-  const response = await fetch(`${apiUrl}/v1/customer/${id}`, {
+  const response = await fetch(`${apiUrl}/v1/customer/find/${id}`, {
     method: 'GET',
-    headers: { 'Accept': 'application/json' },
-    // envia token de autenticacao
-    Authorization: `Bearer ${localStorage.getItem('token')}`
+    headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      },
   });
   if (!response.ok) {
     throw new Error(`Erro ${response.status}: ${response.statusText}`);
