@@ -192,14 +192,6 @@ const toggleDetailedPetInformation = () => {
 const router = useRouter();
 
 onBeforeMount(async () => {
-  // Verificar token antes de qualquer coisa
-  const token = localStorage.getItem('token');
-  if (!token) {
-    console.log('No token found, redirecting to login');
-    router.push('/login');
-    return;
-  }
-
   try {
     pets.value = await loadPets();
     console.log(pets.value);

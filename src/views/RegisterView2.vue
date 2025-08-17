@@ -438,7 +438,7 @@ import {
 } from "@/components/ui/select";
 
 import type { CustomerDTO } from "@/http/customer";
-import { registerGuardianDefinitive, buildGuardianDefinitivePayload, testGuardianDefinitiveAPI, checkEmailExists, checkCpfExists } from "@/http/customer";
+import { registerGuardianDefinitive, buildGuardianDefinitivePayload, checkEmailExists, checkCpfExists } from "@/http/customer";
 import CheckboxField from "@/components/CheckboxField.vue";
 import { fetchAddressByCEP, validateCEP } from "@/lib/cep";
 import { brazilianStates } from "@/lib/states";

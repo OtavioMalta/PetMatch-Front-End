@@ -18,8 +18,10 @@ export interface PetMatchStore {
 
 const createBaseStoreState = (): PetMatchStore => {
   try {
+    const token = localStorage.getItem('token');
+    console.log('🔑 Store initialization - Token:', token ? 'exists' : 'null');
     return {
-      credentials: localStorage.getItem('token') ?? undefined,
+      credentials: token ?? undefined,
     };
   } catch (error) {
     console.warn('localStorage not available:', error);
