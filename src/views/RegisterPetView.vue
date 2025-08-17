@@ -1,6 +1,6 @@
 <template>
 	<HeaderComponent />
-	<div class="h-full">
+		<div class="h-full pb-24">
 		<h2 class="text-2xl font-bold pl-3 my-3">Cadastrar Pet</h2>
 
 		<div class="h-125 overflow-y-scroll">

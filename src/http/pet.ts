@@ -83,46 +83,44 @@ export const loadPets = async (page = 0): Promise<Pet[]> => {
 
 // Criação de pet (JSON) e upload de fotos (multipart)
 
-export const createPet = async (pet: Pet): Promise<Pet> => {
+
+export const createPet = async (pet: Pet, files: File[]): Promise<Pet> => {
   const token = localStorage.getItem('token');
   const apiUrl = BASE_URL || 'https://petmatch-back-end.onrender.com';
 
   // Mapeia strings livres para os enums esperados pelo backend (UPPERCASE)
   const mapToEnum = (value?: string | null) => (value || '').toString().trim().toUpperCase();
 
+  // Monta o payload igual antes, mas sem fotos
   const payload: any = {
     name: pet.name,
-    size: mapToEnum(pet.size), // SizeEnum: SMALL|MEDIUM|LARGE
+    size: mapToEnum(pet.size),
     weight: pet.weight,
     age: pet.age,
     color: pet.color,
     gender: mapToEnum(pet.gender),
     type: {
-      species: mapToEnum(pet.type?.species), // PetTypeEnum
+      species: mapToEnum(pet.type?.species),
       breed: pet.type?.breed || ''
     },
     info: {
       vaccinated: !!pet.info?.vaccinated,
       neuteredSpayed: !!pet.info?.neuteredSpayed,
       medicalHistory: pet.info?.medicalHistory || '',
-      temperament: mapToEnum(pet.info?.temperament), // TemperamentTypeEnum
+      temperament: mapToEnum(pet.info?.temperament),
       goodWithKids: !!pet.info?.goodWithKids,
       goodWithPets: !!pet.info?.goodWithPets,
-      activityLevel: mapToEnum(pet.info?.activityLevel), // ActivityLevelEnum
+      activityLevel: mapToEnum(pet.info?.activityLevel),
       description: pet.info?.description || '',
-      // guardianTemporary é opcional no backend; não enviar quando vazio
       guardianTemporary: pet.info?.guardianTemporary?.id
         ? {
             id: pet.info.guardianTemporary.id,
-            // Se vier customer.email da UI, envia para evitar NPE no upload de fotos
             ...(pet.info as any).guardianTemporary?.customer?.email
               ? { customer: { email: (pet.info as any).guardianTemporary.customer.email } }
               : {},
           }
         : undefined,
       adoptionStatus: mapToEnum(pet.info?.adoptionStatus) || 'PENDING',
-      // No create, fotos não devem ser enviadas; usar endpoint específico
-      // Enviar conditions apenas se for array de enums válidos (já mapeados pela UI)
       conditions: Array.isArray((pet as any).info?.conditions)
         ? (pet as any).info.conditions
         : undefined,
@@ -135,13 +133,21 @@ export const createPet = async (pet: Pet): Promise<Pet> => {
       : []
   };
 
+  const formData = new FormData();
+  formData.append('pet', new Blob([JSON.stringify(payload)], { type: 'application/json' }));
+  // Adiciona as fotos
+  if (files && files.length > 0) {
+    files.forEach((file) => {
+      formData.append('photos', file);
+    });
+  }
+
   const response = await fetch(`${apiUrl}/v1/pet/create`, {
     method: 'POST',
     headers: {
-      'Content-Type': 'application/json',
       'Authorization': `Bearer ${token}`,
     },
-    body: JSON.stringify(payload),
+    body: formData,
   });
 
   if (!response.ok) {

@@ -20,7 +20,12 @@
         </div>
         <div class="flex flex-col gap-4 text-base text-foreground h-125 mx-5 overflow-y-auto">
             <div class="flex items-center gap-3 py-2">
-                <img v-if="user?.customerInfo?.photo && user.customerInfo.photo.length > 0" :src="user.customerInfo.photo[0]" alt="Foto do perfil" class="w-20 h-20 rounded-full object-cover" />
+                                <img
+                                    v-if="user?.customerInfo?.photo && user.customerInfo.photo.length > 0"
+                                    :src="'data:image/jpeg;base64,' + user.customerInfo.photo"
+                                    alt="Foto do perfil"
+                                    class="w-20 h-20 rounded-full object-cover"
+                                />
                 <div>
                     <p class="text-xl font-semibold">{{ user?.customerInfo?.customer?.name || '-' }}</p>
                     <p class="text-sm text-muted-foreground">{{ user?.customerInfo?.customer?.email || '-' }}</p>
@@ -54,7 +59,7 @@ import { CLEAR_AUTH } from '@/store';
 import { LogOut, User, Edit, Trash2, Plus } from 'lucide-vue-next';
 import { useRouter } from 'vue-router';
 import { useStore } from 'vuex';
-import { loadGuardianDefinitiveById } from '@/http/customer';
+import { loadGuardianDefinitiveById, deleteCustomer } from '@/http/customer';
 import { onBeforeMount, ref } from 'vue';
 
 const { commit } = useStore();
@@ -80,13 +85,45 @@ const formatAddress = (addr?: any): string => {
 }
 
 const editProfile = async () => {
-    // navegação futura para tela de edição
-    alert('Funcionalidade de edição em desenvolvimento.');
+    await router.push('/edit-profile');
 }
 
 const deleteProfile = async () => {
-    // remoção futura com confirmação
-    alert('Funcionalidade de exclusão em desenvolvimento.');
+    const userId = getUserId();
+    if (!userId) {
+        alert('ID do usuário não encontrado');
+        return;
+    }
+
+    // Confirmação antes de excluir
+    const confirmed = confirm(
+        'Tem certeza que deseja excluir sua conta? Esta ação não pode ser desfeita e todos os seus dados serão perdidos permanentemente.'
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    try {
+        await deleteCustomer(userId);
+        
+        // Limpar dados locais após exclusão bem-sucedida
+        await commit(CLEAR_AUTH);
+        
+        alert('Conta excluída com sucesso!');
+        
+        // Redirecionar para a página de login
+        await router.push('/login');
+    } catch (error) {
+        console.error('Erro ao excluir perfil:', error);
+        
+        let errorMessage = 'Erro ao excluir perfil. Tente novamente.';
+        if (error instanceof Error) {
+            errorMessage = error.message;
+        }
+        
+        alert(errorMessage);
+    }
 }
 
 const addPet = async () => {

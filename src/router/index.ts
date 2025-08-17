@@ -8,6 +8,7 @@ import ChatsView from "@/views/ChatsView.vue";
 import ProfileView from "@/views/ProfileView.vue";
 import RegisterView2 from "@/views/RegisterView2.vue";
 import RegisterPetView from "@/views/RegisterPetView.vue";
+import EditProfileView from "@/views/EditProfileView.vue";
 
 const router = createRouter({
   history: createWebHashHistory(),
@@ -58,6 +59,11 @@ const router = createRouter({
       path: "/notifications",
       name: "notifications",
       component: NotificationsView,
+    },
+    {
+      path: "/edit-profile",
+      name: "edit-profile",
+      component: EditProfileView,
     },
   ],
 });

@@ -192,6 +192,9 @@ const cleanBase64Photo = (photo: string | null): string | null => {
 // Função auxiliar para converter espécie para enum
 const convertSpeciesToEnum = (species: string): string => {
   if (!species) return 'DOG';
+  const validEnums = ['DOG', 'CAT', 'BIRD', 'RABBIT', 'HAMSTER', 'FISH', 'OTHER'];
+  const upper = species.toString().trim().toUpperCase();
+  if (validEnums.includes(upper)) return upper;
   const speciesLower = species.toLowerCase();
   if (speciesLower.includes('cão') || speciesLower.includes('cachorro') || speciesLower.includes('dog')) {
     return 'DOG';
@@ -199,12 +202,14 @@ const convertSpeciesToEnum = (species: string): string => {
     return 'CAT';
   } else if (speciesLower.includes('ave') || speciesLower.includes('bird')) {
     return 'BIRD';
+  } else if (speciesLower.includes('coelho') || speciesLower.includes('rabbit')) {
+    return 'RABBIT';
+  } else if (speciesLower.includes('hamster')) {
+    return 'HAMSTER';
   } else if (speciesLower.includes('peixe') || speciesLower.includes('fish')) {
     return 'FISH';
-  } else if (speciesLower.includes('roedor') || speciesLower.includes('rodent')) {
-    return 'RODENT';
-  } else if (speciesLower.includes('réptil') || speciesLower.includes('reptile')) {
-    return 'REPTILE';
+  } else if (speciesLower.includes('outro') || speciesLower.includes('other')) {
+    return 'OTHER';
   }
   return 'DOG';
 };
@@ -429,6 +434,92 @@ export const buildGuardianDefinitivePayload = (form: any): GuardianDefinitivePay
   return payload;
 };
 
+// Função para construir o payload de edição no formato correto
+export const buildEditCustomerPayload = (form: any, userId: string): any => {
+  const nowIso = new Date().toISOString();
+  
+  // Validações básicas
+  if (!form.customer?.name || !form.customer?.email) {
+    throw new Error('Dados básicos do usuário são obrigatórios (nome, email)');
+  }
+  
+  // Limpa e valida dados antes de construir o payload
+  const cleanName = form.customer?.name?.trim() || "";
+  const cleanEmail = form.customer?.email?.trim() || "";
+  const cleanPassword = form.customer?.password || null; // Senha é opcional na edição
+  const cleanPhoto = cleanBase64Photo(form.customerInfo?.photo);
+  
+  console.log('Foto original:', form.customerInfo?.photo ? 'Presente' : 'Ausente');
+  console.log('Foto limpa:', cleanPhoto ? 'Válida' : 'Inválida ou ausente');
+  
+  // Criando payload para edição
+  const payload = {
+    id: userId,
+    customerInfo: {
+      address: {
+        street: convertEmptyToNull(form.address?.street) || "",
+        number: convertEmptyToNull(form.address?.number) || 0,
+        isApartment: form.address?.isApartment || false,
+        apartmentNumber: convertEmptyToNull(form.address?.apartmentNumber) || "",
+        apartmentBlock: convertEmptyToNull(form.address?.apartmentBlock) || "",
+        neighborhood: convertEmptyToNull(form.address?.neighborhood) || "",
+        city: convertEmptyToNull(form.address?.city) || "",
+        state: convertEmptyToNull(form.address?.state) || "",
+        zipCode: convertEmptyToNull(form.address?.zipCode) || ""
+      },
+      cpf: convertEmptyToNull(form.customerInfo?.cpf) || "",
+      phone: convertEmptyToNull(form.customerInfo?.phone) || "",
+      photo: cleanPhoto || null,
+      biography: convertEmptyToNull(form.customerInfo?.biography) || "",
+      customer: {
+        name: cleanName,
+        email: cleanEmail,
+        ...(cleanPassword && { password: cleanPassword }) // Só inclui senha se foi fornecida
+      }
+    },
+    guardianDefinitiveFeatures: {
+      ownsOtherAnimals: !!form.features?.ownsOtherAnimals,
+      hasBackyard: !!form.features?.hasBackyard,
+      houseScreened: !!form.features?.houseScreened,
+      workFromHome: !!form.features?.workFromHome,
+      timeWithPet: form.features?.timeWithPet ?? 0,
+      streetAccess: !!form.features?.streetAccess,
+      hasPurchasingPowerToCastrate: !!form.features?.hasPurchasingPowerToCastrate,
+      hasPurchasingPowerToVaccinate: !!form.features?.hasPurchasingPowerToVaccinate,
+      hasPurchasingPowerToVeterinaryNeeds: !!form.features?.hasPurchasingPowerToVeterinaryNeeds
+    },
+    guardianDefinitiveWishes: {
+      petType: {
+        species: convertSpeciesToEnum(form.wishes?.petType?.species),
+        breed: form.wishes?.petType?.breed ?? ""
+      },
+      petAge: {
+        ageBetweenStart: form.wishes?.petAge?.ageBetweenStart ?? 0,
+        ageBetweenEnd: form.wishes?.petAge?.ageBetweenEnd ?? 0,
+        monthOrYear: convertMonthOrYearToEnum(form.wishes?.petAge?.monthOrYear)
+      },
+      size: form.wishes?.size ?? 'SMALL',
+      temperament: form.wishes?.temperament ?? 'FRIENDLY',
+      activityLevel: form.wishes?.activityLevel ?? 'SEDENTARY',
+      goodWithKidsRequired: !!form.wishes?.goodWithKidsRequired,
+      goodWithPetsRequired: !!form.wishes?.goodWithPetsRequired,
+      neuteredOnly: !!form.wishes?.neuteredOnly,
+      vaccinatedOnly: !!form.wishes?.vaccinatedOnly,
+      grooming: !!form.wishes?.grooming,
+      acceptsSpecialNeeds: form.wishes?.acceptsSpecialNeeds ? 
+        (Array.isArray(form.wishes.acceptsSpecialNeeds) ? form.wishes.acceptsSpecialNeeds : [form.wishes.acceptsSpecialNeeds]) : 
+        ["NONE"],
+      leashTrainedPreferred: !!form.wishes?.leashTrainedPreferred,
+      apartmentFriendly: !!form.wishes?.apartmentFriendly,
+      litterBoxTrainedPreferred: !!form.wishes?.litterBoxTrainedPreferred,
+      indoorOnly: !!form.wishes?.indoorOnly
+    }
+  };
+  
+  console.log('Payload de edição construído:', JSON.stringify(payload, null, 2));
+  return payload;
+};
+
 // Mantendo as funções antigas para compatibilidade (deprecated)
 export const registerCustomer = async (customerData: any) => {
   console.warn('registerCustomer está deprecated. Use registerGuardianDefinitive.');
@@ -454,6 +545,146 @@ export const loadGuardianDefinitiveById = async (id: string) => {
     throw new Error(`Erro ${response.status}: ${response.statusText}`);
   }
   return await response.json();
+};
+
+// Edit customer profile
+export const editCustomer = async (customerData: any) => {
+  try {
+    const apiUrl = BASE_URL || 'https://petmatch-back-end.onrender.com';
+    console.log('URL da API:', `${apiUrl}/v1/customer/edit`);
+    console.log('Dados sendo enviados:', JSON.stringify(customerData, null, 2));
+    
+    const token = localStorage.getItem('token');
+    const userId = localStorage.getItem('userId');
+    
+    if (!token || !userId) {
+      throw new Error('Token de autenticação ou ID do usuário não encontrado');
+    }
+
+    const response = await fetch(`${apiUrl}/v1/customer/edit`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        ...customerData,
+        id: userId
+      }),
+    });
+
+    console.log('Status da resposta:', response.status);
+
+    if (!response.ok) {
+      let errorMessage = `Erro ${response.status}: ${response.statusText}`;
+      
+      try {
+        const errorData = await response.json();
+        console.error('Dados completos do erro:', JSON.stringify(errorData, null, 2));
+        
+        if (errorData.message) {
+          errorMessage = errorData.message;
+        } else if (errorData.error) {
+          errorMessage = errorData.error;
+        } else if (errorData.details) {
+          errorMessage = errorData.details;
+        } else if (typeof errorData === 'string') {
+          errorMessage = errorData;
+        }
+        
+        if (errorData.errors) {
+          console.error('Erros de validação:', JSON.stringify(errorData.errors, null, 2));
+          errorMessage += ` - Detalhes: ${JSON.stringify(errorData.errors)}`;
+        }
+        
+      } catch (parseError) {
+        console.error('Erro ao fazer parse da resposta de erro:', parseError);
+        try {
+          const errorText = await response.text();
+          console.error('Resposta de erro como texto:', errorText);
+          errorMessage = errorText;
+        } catch (textError) {
+          console.error('Erro ao ler resposta como texto:', textError);
+        }
+      }
+      
+      throw new Error(errorMessage);
+    }
+
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error('Erro ao editar usuário:', error);
+    throw error;
+  }
+};
+
+// Delete customer profile
+export const deleteCustomer = async (userId: string) => {
+  try {
+    const apiUrl = BASE_URL || 'https://petmatch-back-end.onrender.com';
+    console.log('URL da API:', `${apiUrl}/v1/customer/delete/${userId}`);
+    
+    const token = localStorage.getItem('token');
+    
+    if (!token) {
+      throw new Error('Token de autenticação não encontrado');
+    }
+
+    const response = await fetch(`${apiUrl}/v1/customer/delete/${userId}`, {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+    });
+
+    console.log('Status da resposta:', response.status);
+
+    if (!response.ok) {
+      let errorMessage = `Erro ${response.status}: ${response.statusText}`;
+      
+      try {
+        const errorData = await response.json();
+        console.error('Dados completos do erro:', JSON.stringify(errorData, null, 2));
+        
+        if (errorData.message) {
+          errorMessage = errorData.message;
+        } else if (errorData.error) {
+          errorMessage = errorData.error;
+        } else if (errorData.details) {
+          errorMessage = errorData.details;
+        } else if (typeof errorData === 'string') {
+          errorMessage = errorData;
+        }
+        
+        if (errorData.errors) {
+          console.error('Erros de validação:', JSON.stringify(errorData.errors, null, 2));
+          errorMessage += ` - Detalhes: ${JSON.stringify(errorData.errors)}`;
+        }
+        
+      } catch (parseError) {
+        console.error('Erro ao fazer parse da resposta de erro:', parseError);
+        try {
+          const errorText = await response.text();
+          console.error('Resposta de erro como texto:', errorText);
+          errorMessage = errorText;
+        } catch (textError) {
+          console.error('Erro ao ler resposta como texto:', textError);
+        }
+      }
+      
+      throw new Error(errorMessage);
+    }
+
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error('Erro ao excluir usuário:', error);
+    throw error;
+  }
 };
 
 // Função para verificar se email já existe
