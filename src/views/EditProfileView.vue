@@ -317,9 +317,10 @@
             <SelectGroup>
               <SelectLabel>Nível de Atividade</SelectLabel>
               <SelectItem value="SEDENTARY"><SelectItemText>Sedentário</SelectItemText></SelectItem>
+              <SelectItem value="LIGHT"><SelectItemText>Leve</SelectItemText></SelectItem>
               <SelectItem value="MODERATE"><SelectItemText>Moderado</SelectItemText></SelectItem>
-              <SelectItem value="ACTIVE"><SelectItemText>Ativo</SelectItemText></SelectItem>
-              <SelectItem value="VERY_ACTIVE"><SelectItemText>Muito Ativo</SelectItemText></SelectItem>
+              <SelectItem value="HIGH"><SelectItemText>Alto</SelectItemText></SelectItem>
+              <SelectItem value="HYPERACTIVE"><SelectItemText>Hiperativo</SelectItemText></SelectItem>
             </SelectGroup>
           </SelectContent>
         </Select>

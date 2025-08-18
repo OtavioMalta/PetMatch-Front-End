@@ -66,14 +66,14 @@ import { deleteCustomer } from '@/http/customer';
 import { onBeforeMount, ref, computed } from 'vue';
 import { useUserData } from '@/composables/useUserData';
 
-const { commit } = useStore();
+const { commit, dispatch } = useStore();
 const router = useRouter();
 
 // Usa o novo sistema de cache
 const { userData, isLoading, error, refreshUserData } = useUserData();
 
 const logout = async () => {
-	await commit(CLEAR_AUTH);
+	await dispatch(CLEAR_AUTH);
 	await router.push('/login');
 }
 
@@ -111,7 +111,7 @@ const deleteProfile = async () => {
         await deleteCustomer(userId);
         
         // Limpar dados locais após exclusão bem-sucedida
-        await commit(CLEAR_AUTH);
+        await dispatch(CLEAR_AUTH);
         
         alert('Conta excluída com sucesso!');
         

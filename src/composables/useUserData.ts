@@ -57,6 +57,12 @@ export const useUserData = () => {
 
   // Carrega dados automaticamente no mount
   onMounted(async () => {
+    const userId = localStorage.getItem('userId');
+    if (!userId) {
+      console.log('🚫 Nenhum userId encontrado, não carregando dados automaticamente');
+      return;
+    }
+
     if (!hasUserData.value) {
       await loadUserData();
     } else if (!isCacheValid.value) {
@@ -71,6 +77,14 @@ export const useUserData = () => {
       console.log('📱 Dados do usuário atualizados:', newData);
     }
   });
+
+  // Watch para monitorar mudanças no userId e limpar cache quando necessário
+  watch(() => localStorage.getItem('userId'), (newUserId, oldUserId) => {
+    if (!newUserId && oldUserId) {
+      console.log('🚫 userId removido, limpando cache');
+      clearUserCache();
+    }
+  }, { immediate: true });
 
   return {
     // Dados

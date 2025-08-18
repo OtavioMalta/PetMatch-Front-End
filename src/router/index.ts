@@ -71,30 +71,45 @@ const router = createRouter({
 console.log('🗺️ Router created with routes:', router.getRoutes().map(r => r.path));
 
 // Guard para proteger rotas autenticadas
-router.beforeEach((to, from, next) => {
+router.beforeEach(async (to, from, next) => {
   const token = localStorage.getItem('token');
+  const userId = localStorage.getItem('userId');
   const publicRoutes = ['/login', '/register'];
   
-  console.log('Router guard - Path:', to.path, 'From:', from.path, 'Token:', token ? 'exists' : 'null');
+  console.log('Router guard - Path:', to.path, 'From:', from.path, 'Token:', token ? 'exists' : 'null', 'UserId:', userId ? 'exists' : 'null');
   console.log('Router guard - localStorage token:', localStorage.getItem('token'));
   
-  // Se a rota é pública, permite acesso
-  if (publicRoutes.includes(to.path)) {
-    console.log('Public route, allowing access');
-    next();
-    return;
-  }
-  
-  // Se não há token e a rota requer autenticação, redireciona para login
-  if (!token) {
-    console.log('No token, redirecting to login');
-    // Força o redirecionamento para login
+  // Se não há token ou userId, limpa qualquer cache residual e redireciona para login
+  if (!token || !userId) {
+    // Se não há token mas há dados em cache, limpa o cache
+    if (!token && from.path !== '/login' && from.path !== '/register') {
+      console.log('🔐 Limpando cache residual - sem token/userId');
+      // Limpa o cache do usuário se disponível
+      try {
+        const store = await import('@/store');
+        if (store.default && store.default.dispatch) {
+          await store.default.dispatch('user/clearUserCache');
+        }
+      } catch (error) {
+        console.log('Store não disponível para limpeza de cache');
+      }
+    }
+    
+    // Se a rota é pública, permite acesso
+    if (publicRoutes.includes(to.path)) {
+      console.log('Public route, allowing access');
+      next();
+      return;
+    }
+    
+    // Se não há token e a rota requer autenticação, redireciona para login
+    console.log('No token/userId, redirecting to login');
     next({ path: '/login', replace: true });
     return;
   }
   
-  // Se há token, permite acesso
-  console.log('Token exists, allowing access');
+  // Se há token e userId, permite acesso
+  console.log('Token and userId exist, allowing access');
   next();
 });
 

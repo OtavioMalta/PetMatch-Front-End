@@ -352,19 +352,32 @@ const convertTemperamentToEnum = (temperament: string): string => {
   return 'FRIENDLY';
 };
 
-// Função auxiliar para converter nível de atividade para enum
+// Função auxiliar para converter nível de atividade para enum aceito pelo backend
 const convertActivityLevelToEnum = (activityLevel: string): string => {
   if (!activityLevel) return 'SEDENTARY';
-  const activityLower = activityLevel.toLowerCase();
-  if (activityLower.includes('sedentário') || activityLower.includes('sedentary')) {
-    return 'SEDENTARY';
-  } else if (activityLower.includes('moderado') || activityLower.includes('moderate')) {
-    return 'MODERATE';
-  } else if (activityLower.includes('ativo') || activityLower.includes('active')) {
-    return 'ACTIVE';
-  } else if (activityLower.includes('muito ativo') || activityLower.includes('very active')) {
-    return 'VERY_ACTIVE';
+  const value = activityLevel.toString().trim().toLowerCase();
+
+  // NONE
+  if (value === 'none' || value === 'nenhum') return 'NONE';
+
+  // SEDENTARY
+  if (value.includes('sedent')) return 'SEDENTARY';
+
+  // LIGHT
+  if (value.includes('leve') || value.includes('light')) return 'LIGHT';
+
+  // MODERATE
+  if (value.includes('moderad') || value.includes('moderate')) return 'MODERATE';
+
+  // HIGH (antigo ACTIVE)
+  if (value === 'active' || value.includes('ativo')) return 'HIGH';
+
+  // HYPERACTIVE (antigo VERY_ACTIVE)
+  if (value.includes('muito ativo') || value.includes('very active') || value.includes('hyper') || value.includes('hiper')) {
+    return 'HYPERACTIVE';
   }
+
+  // Fallback seguro
   return 'SEDENTARY';
 };
 
@@ -529,7 +542,9 @@ export const buildGuardianDefinitivePayload = (form: any): GuardianDefinitivePay
       },
       size: form.wishes?.size && form.wishes.size.trim() !== "" ? form.wishes.size : 'NONE',
       temperament: form.wishes?.temperament && form.wishes.temperament.trim() !== "" ? form.wishes.temperament : 'NONE',
-      activityLevel: form.wishes?.activityLevel && form.wishes.activityLevel.trim() !== "" ? form.wishes.activityLevel : 'NONE',
+      activityLevel: form.wishes?.activityLevel && form.wishes.activityLevel.trim() !== "" 
+        ? convertActivityLevelToEnum(form.wishes.activityLevel) 
+        : 'NONE',
       goodWithKidsRequired: !!form.wishes?.goodWithKidsRequired,
       goodWithPetsRequired: !!form.wishes?.goodWithPetsRequired,
       neuteredOnly: !!form.wishes?.neuteredOnly,
@@ -620,7 +635,9 @@ export const buildEditCustomerPayload = (form: any, userId: string): any => {
       },
       size: form.wishes?.size && form.wishes.size.trim() !== "" ? form.wishes.size : 'NONE',
       temperament: form.wishes?.temperament && form.wishes.temperament.trim() !== "" ? form.wishes.temperament : 'NONE',
-      activityLevel: form.wishes?.activityLevel && form.wishes.activityLevel.trim() !== "" ? form.wishes.activityLevel : 'NONE',
+      activityLevel: form.wishes?.activityLevel && form.wishes.activityLevel.trim() !== "" 
+        ? convertActivityLevelToEnum(form.wishes.activityLevel) 
+        : 'NONE',
       goodWithKidsRequired: !!form.wishes?.goodWithKidsRequired,
       goodWithPetsRequired: !!form.wishes?.goodWithPetsRequired,
       neuteredOnly: !!form.wishes?.neuteredOnly,

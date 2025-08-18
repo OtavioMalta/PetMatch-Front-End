@@ -35,9 +35,11 @@
 <script setup lang="ts">
 import { ref, onBeforeMount } from 'vue';
 import { useRouter } from 'vue-router';
+import { useStore } from 'vuex';
 import { loginWithCredentials } from '@/http/login';
 
 const router = useRouter();
+const { dispatch } = useStore();
 const isLoging = ref(false);
 const errorMessage = ref('');
 const email = ref('');
@@ -53,6 +55,15 @@ const onSubmit = async (event: Event) => {
 
   try {
     isLoging.value = true;
+    
+    // Limpa qualquer cache residual antes do login
+    try {
+      await dispatch('user/clearUserCache');
+      console.log('🗑️ Cache limpo antes do login');
+    } catch (error) {
+      console.log('Erro ao limpar cache:', error);
+    }
+    
     const token = await loginWithCredentials(credentials);
     localStorage.setItem('token', token);
     isLoging.value = false;

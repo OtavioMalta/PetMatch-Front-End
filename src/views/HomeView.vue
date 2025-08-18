@@ -329,7 +329,8 @@ const formatActivityLevel = (activityLevel: string | undefined): string => {
     'SEDENTARY': 'Sedentário',
     'LIGHT': 'Leve',
     'MODERATE': 'Moderado',
-    'HIGH': 'Alto'
+    'HIGH': 'Alto',
+    'HYPERACTIVE': 'Hiperativo'
   };
   return activityMap[activityLevel] || activityLevel;
 };

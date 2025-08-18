@@ -49,13 +49,6 @@ const appStore = createStore({
         localStorage.setItem('token', payload);
       }
     },
-    [CLEAR_AUTH]: (state: PetMatchStore): void => {  // tipar state
-      localStorage.removeItem('token');
-      delete state.credentials;
-      
-      // Limpa também o cache do usuário
-      // O módulo user será limpo automaticamente pelo Vuex
-    },
   },
   actions: {
     [AUTHENTICATE]: async (
@@ -68,6 +61,16 @@ const appStore = createStore({
       } catch (e) {
         throw e;
       }
+    },
+
+    [CLEAR_AUTH]: async ({ commit, dispatch }: { commit: Function; dispatch: Function }): Promise<void> => {
+      localStorage.removeItem('token');
+      localStorage.removeItem('userId'); // Remove também o userId
+      commit(SET_CREDENTIALS, undefined); // Limpa o state
+      
+      // Limpa também o cache do usuário
+      await dispatch('user/clearUserCache');
+      console.log('🔐 Autenticação e cache do usuário limpos');
     },
   },
 });

@@ -90,6 +90,13 @@ export const createPet = async (pet: Pet, files: File[]): Promise<Pet> => {
 
   // Mapeia strings livres para os enums esperados pelo backend (UPPERCASE)
   const mapToEnum = (value?: string | null) => (value || '').toString().trim().toUpperCase();
+  const mapActivity = (value?: string | null) => {
+    const v = (value || '').toString().trim().toUpperCase();
+    if (!v) return 'SEDENTARY';
+    if (v === 'ACTIVE') return 'HIGH';
+    if (v === 'VERY_ACTIVE') return 'HYPERACTIVE';
+    return v; // SEDENTARY, LIGHT, MODERATE, HIGH, HYPERACTIVE, NONE
+  };
 
   // Monta o payload conforme esperado pelo backend
   const payload: any = {
@@ -112,7 +119,7 @@ export const createPet = async (pet: Pet, files: File[]): Promise<Pet> => {
       temperament: mapToEnum(pet.info?.temperament) || 'FRIENDLY',
       goodWithKids: !!pet.info?.goodWithKids,
       goodWithPets: !!pet.info?.goodWithPets,
-      activityLevel: mapToEnum(pet.info?.activityLevel) || 'SEDENTARY',
+      activityLevel: mapActivity(pet.info?.activityLevel) || 'SEDENTARY',
       description: pet.info?.description || 'string',
       photos: [], // Campo obrigatório
       adoptionStatus: 'PENDING',
