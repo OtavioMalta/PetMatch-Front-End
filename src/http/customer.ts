@@ -1014,8 +1014,26 @@ export const deleteCustomer = async (userId: string) => {
       throw new Error(errorMessage);
     }
 
-    const data = await response.json();
-    return data;
+    // Para DELETE com sucesso (204 No Content), não há corpo na resposta
+    if (response.status === 204) {
+      console.log('Usuário excluído com sucesso (204 No Content)');
+      return { success: true, message: 'Usuário excluído com sucesso' };
+    }
+
+    // Para outras respostas de sucesso, tenta fazer parse do JSON se houver
+    const contentType = response.headers.get('content-type');
+    if (contentType && contentType.includes('application/json')) {
+      try {
+        const data = await response.json();
+        return data;
+      } catch (parseError) {
+        console.warn('Resposta não é JSON válido, retornando sucesso genérico');
+        return { success: true, message: 'Operação realizada com sucesso' };
+      }
+    }
+
+    // Se não há conteúdo ou não é JSON, retorna sucesso genérico
+    return { success: true, message: 'Operação realizada com sucesso' };
   } catch (error) {
     console.error('Erro ao excluir usuário:', error);
     throw error;

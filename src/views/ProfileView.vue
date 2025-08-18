@@ -121,7 +121,9 @@ const deleteProfile = async () => {
     }
 
     try {
-        await deleteCustomer(userId);
+        console.log('Iniciando exclusão do usuário:', userId);
+        const result = await deleteCustomer(userId);
+        console.log('Resultado da exclusão:', result);
         
         // Limpar dados locais após exclusão bem-sucedida
         await dispatch(CLEAR_AUTH);
@@ -134,11 +136,24 @@ const deleteProfile = async () => {
         console.error('Erro ao excluir perfil:', error);
         
         let errorMessage = 'Erro ao excluir perfil. Tente novamente.';
+        
         if (error instanceof Error) {
             errorMessage = error.message;
+        } else if (typeof error === 'string') {
+            errorMessage = error;
+        } else if (error && typeof error === 'object' && 'message' in error) {
+            errorMessage = (error as any).message;
         }
         
-        alert(errorMessage);
+        // Log detalhado do erro para debugging
+        console.error('Detalhes do erro:', {
+            error,
+            type: typeof error,
+            message: errorMessage,
+            stack: error instanceof Error ? error.stack : 'N/A'
+        });
+        
+        alert(`Erro ao excluir perfil: ${errorMessage}`);
     }
 }
 
