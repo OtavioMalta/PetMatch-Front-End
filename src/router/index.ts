@@ -75,26 +75,26 @@ router.beforeEach((to, from, next) => {
   const token = localStorage.getItem('token');
   const publicRoutes = ['/login', '/register'];
   
-  console.log('🔒 Router guard - Path:', to.path, 'From:', from.path, 'Token:', token ? 'exists' : 'null');
-  console.log('🔒 Router guard - localStorage token:', localStorage.getItem('token'));
+  console.log('Router guard - Path:', to.path, 'From:', from.path, 'Token:', token ? 'exists' : 'null');
+  console.log('Router guard - localStorage token:', localStorage.getItem('token'));
   
   // Se a rota é pública, permite acesso
   if (publicRoutes.includes(to.path)) {
-    console.log('✅ Public route, allowing access');
+    console.log('Public route, allowing access');
     next();
     return;
   }
   
   // Se não há token e a rota requer autenticação, redireciona para login
   if (!token) {
-    console.log('❌ No token, redirecting to login');
+    console.log('No token, redirecting to login');
     // Força o redirecionamento para login
     next({ path: '/login', replace: true });
     return;
   }
   
   // Se há token, permite acesso
-  console.log('✅ Token exists, allowing access');
+  console.log('Token exists, allowing access');
   next();
 });
 

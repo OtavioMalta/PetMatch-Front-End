@@ -570,9 +570,6 @@ const onPhotoChange = (event: Event) => {
 };
 
 const handleConditions = () => {
-  // As condições agora são selecionadas via checkboxes de enums em pet.specialNeeds
-  // Se o backend também aceitar conditions em info, espelhamos os mesmos enums
-  // para manter compatibilidade e evitar strings inválidas
   const selected = Array.isArray(pet.value.specialNeeds) ? pet.value.specialNeeds : [];
   pet.value.info.conditions = selected as unknown as string[];
 };
@@ -644,7 +641,6 @@ const handleSubmit = async () => {
 };
 
 const getUserId = (): string | null => {
-	// Agora o userId é salvo diretamente no localStorage após o login
 	return localStorage.getItem('userId');
 }
 
@@ -658,7 +654,6 @@ const nextStep = () => {
   } else if (currentStep.value === 2) {
     validateStep2();
   } else if (currentStep.value === 3) {
-    // Etapa 3 não tem validação obrigatória, pode avançar diretamente
     currentStep.value = 4;
   }
 };

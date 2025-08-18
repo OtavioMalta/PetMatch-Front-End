@@ -1111,10 +1111,10 @@ const loadUserData = async () => {
       
       // Verificar se a foto foi realmente definida
       if (photoPreview.value) {
-        console.log('✅ Foto carregada com sucesso no photoPreview');
-        console.log('✅ Foto carregada com sucesso no form.customerInfo.photo');
+        console.log('Foto carregada com sucesso no photoPreview');
+        console.log('Foto carregada com sucesso no form.customerInfo.photo');
       } else {
-        console.log('❌ Nenhuma foto foi carregada');
+        console.log('Nenhuma foto foi carregada');
       }
 
       if (userData.customerInfo.address) {

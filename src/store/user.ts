@@ -144,17 +144,17 @@ export const userModule = {
           throw new Error('ID do usuário não encontrado');
         }
 
-        console.log('🔄 Carregando dados do usuário do backend...');
+        console.log('Carregando dados do usuário do backend...');
         const userData = await loadGuardianDefinitiveById(userId);
         
         commit('SET_USER_DATA', userData);
-        console.log('✅ Dados do usuário carregados e cache atualizado');
+        console.log('Dados do usuário carregados e cache atualizado');
 
         return userData;
       } catch (error) {
         const errorMessage = error instanceof Error ? error.message : 'Erro ao carregar dados do usuário';
         commit('SET_ERROR', errorMessage);
-        console.error('❌ Erro ao carregar dados do usuário:', error);
+        console.error('Erro ao carregar dados do usuário:', error);
         throw error;
       } finally {
         commit('SET_LOADING', false);
@@ -163,7 +163,7 @@ export const userModule = {
 
     // Força atualização dos dados
     async refreshUserData({ dispatch }: { dispatch: any }) {
-      console.log('🔄 Forçando atualização dos dados do usuário...');
+      console.log('Forçando atualização dos dados do usuário...');
       return await dispatch('loadUserData', true);
     },
 
@@ -176,10 +176,10 @@ export const userModule = {
         // Opcional: sincroniza com o backend
         // await updateUserInBackend(updates);
         
-        console.log('✅ Dados do usuário atualizados localmente');
+        console.log('Dados do usuário atualizados localmente');
         return true;
       } catch (error) {
-        console.error('❌ Erro ao atualizar dados do usuário:', error);
+        console.error('Erro ao atualizar dados do usuário:', error);
         throw error;
       }
     },

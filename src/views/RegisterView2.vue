@@ -438,7 +438,7 @@ import {
 } from "@/components/ui/select";
 
 import type { CustomerDTO } from "@/http/customer";
-import { registerGuardianDefinitive, buildGuardianDefinitivePayload, checkEmailExists, checkCpfExists } from "@/http/customer";
+import { registerGuardianDefinitive, registerGuardianTemporary, buildGuardianDefinitivePayload, buildGuardianTemporaryPayload, checkEmailExists, checkCpfExists } from "@/http/customer";
 import CheckboxField from "@/components/CheckboxField.vue";
 import { fetchAddressByCEP, validateCEP } from "@/lib/cep";
 import { brazilianStates } from "@/lib/states";
@@ -606,7 +606,6 @@ const onPhotoChange = (event: Event): void => {
     const result = reader.result as string;
     photoPreview.value = result;
     
-    // Agora salvando a foto como base64 para conversão posterior
     form.customerInfo.photo = result;
     
   };
@@ -691,11 +690,9 @@ const validateStep = async (): Promise<boolean> => {
         errors.email = 'E-mail inválido';
         return false;
       }
-      // Verificar se email já existe (usando estado de validação)
       if (emailValidationState.value === 'invalid') {
         return false;
       }
-      // Se ainda não foi verificado, verificar agora
       if (emailValidationState.value === 'idle') {
         try {
           const exists = await checkEmailExists(form.customer.email);
@@ -719,11 +716,9 @@ const validateStep = async (): Promise<boolean> => {
         errors.cpf = 'CPF inválido';
         return false;
       }
-      // Verificar se CPF já existe (usando estado de validação)
       if (cpfValidationState.value === 'invalid') {
         return false;
       }
-      // Se ainda não foi verificado, verificar agora
       if (cpfValidationState.value === 'idle') {
         try {
           const exists = await checkCpfExists(form.customerInfo.cpf);
@@ -794,7 +789,7 @@ const goToPreviousStep = () => {
 };
 
 const goToNextStep = async () => {
-  console.log('🚀 goToNextStep chamada');
+  console.log('goToNextStep chamada');
   
   if (!selectedUserType.value) {
     userTypeError.value = 'Selecione uma opção: Tutor temporário ou Adotante';
@@ -806,7 +801,7 @@ const goToNextStep = async () => {
   console.log(' Chamando validateStep...');
   
   const validationResult = await validateStep();
-  console.log('📊 Resultado da validação:', validationResult);
+  console.log('Resultado da validação:', validationResult);
   
   if (!validationResult) {
     console.log(' Validação falhou, não avançando');
@@ -814,7 +809,7 @@ const goToNextStep = async () => {
   }
 
   if (currentRegisterStep.value < 5) {
-    console.log('✅ Avançando para próxima etapa');
+    console.log('Avançando para próxima etapa');
     currentRegisterStep.value++;
   }
 };
@@ -827,12 +822,21 @@ const registerCustomer = async () => {
   if (!validateStep()) return;
   
   try {
-    const data = buildGuardianDefinitivePayload(form);
-    console.log("Enviando dados para cadastro:", data);
+    let data, response;
     
-    // Cadastra o usuário na API
-    const response = await registerGuardianDefinitive(data);
-    console.log("Usuário cadastrado com sucesso:", response);
+    if (selectedUserType.value === 'temporary') {
+      // Usuário temporário - usa endpoint guardian-temporary
+      data = buildGuardianTemporaryPayload(form);
+      console.log("Enviando dados para cadastro guardian-temporary:", data);
+      response = await registerGuardianTemporary(data);
+      console.log("Guardian-temporary cadastrado com sucesso:", response);
+    } else {
+      // Usuário adotante - usa endpoint guardian-definitive
+      data = buildGuardianDefinitivePayload(form);
+      console.log("Enviando dados para cadastro guardian-definitive:", data);
+      response = await registerGuardianDefinitive(data);
+      console.log("Guardian-definitive cadastrado com sucesso:", response);
+    }
     
     // Redireciona para a tela de login
     alert("Usuário cadastrado com sucesso! Faça login para continuar.");
@@ -854,9 +858,20 @@ const submitRegistration = async () => {
 
     isLoading.value = true;
     try {
-      const data = buildGuardianDefinitivePayload(form);
-      const response = await registerGuardianDefinitive(data);
-      console.log('Cadastro concluído OK:', response);
+      let data, response;
+      
+      if (selectedUserType.value === 'temporary') {
+        // Usuário temporário - usa endpoint guardian-temporary
+        data = buildGuardianTemporaryPayload(form);
+        response = await registerGuardianTemporary(data);
+        console.log('Guardian-temporary cadastrado OK:', response);
+      } else {
+        // Usuário adotante - usa endpoint guardian-definitive
+        data = buildGuardianDefinitivePayload(form);
+        response = await registerGuardianDefinitive(data);
+        console.log('Guardian-definitive cadastrado OK:', response);
+      }
+      
       alert('Cadastro concluído com sucesso!');
       router.push('/login');
     } catch (error) {

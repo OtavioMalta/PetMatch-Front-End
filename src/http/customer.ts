@@ -144,6 +144,112 @@ interface GuardianDefinitivePayload {
   };
 }
 
+// Nova interface para o payload do endpoint guardian-temporary
+interface GuardianTemporaryPayload {
+  id: string;
+  customerInfo: {
+    id: string;
+    address: {
+      street: string;
+      number: number;
+      isApartment: boolean;
+      apartmentNumber: string;
+      apartmentBlock: string;
+      neighborhood: string;
+      city: string;
+      state: string;
+      zipCode: string;
+    };
+    cpf: string;
+    phone: string;
+    photo: string | null;
+    biography: string;
+    customer: {
+      name: string;
+      email: string;
+      password: string;
+    };
+  };
+  pets: Array<{
+    id: string;
+    name: string;
+    size: string;
+    weight: number;
+    age: {
+      ageBetweenStart: number;
+      ageBetweenEnd: number;
+      monthOrYear: string;
+    };
+    color: string;
+    gender: string;
+    info: {
+      id: string;
+      vaccinated: boolean;
+      neuteredSpayed: boolean;
+      medicalHistory: string;
+      temperament: string;
+      goodWithKids: boolean;
+      goodWithPets: boolean;
+      activityLevel: string;
+      guardianTemporary: {
+        id: string;
+        address: {
+          street: string;
+          number: number;
+          isApartment: boolean;
+          apartmentNumber: string;
+          apartmentBlock: string;
+          neighborhood: string;
+          city: string;
+          state: string;
+          zipCode: string;
+        };
+        cpf: string;
+        phone: string;
+        photo: string | null;
+        biography: string;
+        customer: {
+          name: string;
+          email: string;
+          password: string;
+        };
+      };
+      description: string;
+      photos: string[][];
+      adoptionStatus: string;
+      conditions: string[];
+      city: string;
+      neighborhood: string;
+    };
+    needs: {
+      id: string;
+      specialFood: boolean;
+      specialFeedingTime: boolean;
+      needsBackyard: boolean;
+      constantPresence: boolean;
+      houseScreened: boolean;
+      needsBeWithOtherAnimals: boolean;
+      needsBeTheOnlyAnimal: boolean;
+      hasSpecialCare: boolean;
+      haveIllnesses: boolean;
+      needsToBeCastrated: boolean;
+      needsSpecialVeterinaryCare: boolean;
+      needsWalks: boolean;
+      needsToys: boolean;
+      grooming: boolean;
+      specialCareInstructions: string;
+    };
+    type: {
+      id: string;
+      species: string;
+      breed: string;
+    };
+    specialNeeds: string[];
+    photos: string[];
+    score: number;
+  }>;
+}
+
 // Função auxiliar para converter valores vazios para null
 const convertEmptyToNull = (value: any): any => {
   if (value === '' || value === undefined || value === null) {
@@ -421,9 +527,9 @@ export const buildGuardianDefinitivePayload = (form: any): GuardianDefinitivePay
         ageBetweenEnd: form.wishes?.petAge?.ageBetweenEnd ?? 0,
         monthOrYear: convertMonthOrYearToEnum(form.wishes?.petAge?.monthOrYear)
       },
-  size: form.wishes?.size ?? 'SMALL',
-  temperament: form.wishes?.temperament ?? 'FRIENDLY',
-  activityLevel: form.wishes?.activityLevel ?? 'SEDENTARY',
+      size: form.wishes?.size && form.wishes.size.trim() !== "" ? form.wishes.size : 'NONE',
+      temperament: form.wishes?.temperament && form.wishes.temperament.trim() !== "" ? form.wishes.temperament : 'NONE',
+      activityLevel: form.wishes?.activityLevel && form.wishes.activityLevel.trim() !== "" ? form.wishes.activityLevel : 'NONE',
       goodWithKidsRequired: !!form.wishes?.goodWithKidsRequired,
       goodWithPetsRequired: !!form.wishes?.goodWithPetsRequired,
       neuteredOnly: !!form.wishes?.neuteredOnly,
@@ -512,9 +618,9 @@ export const buildEditCustomerPayload = (form: any, userId: string): any => {
         ageBetweenEnd: form.wishes?.petAge?.ageBetweenEnd ?? 0,
         monthOrYear: convertMonthOrYearToEnum(form.wishes?.petAge?.monthOrYear)
       },
-      size: form.wishes?.size ?? 'SMALL',
-      temperament: form.wishes?.temperament ?? 'FRIENDLY',
-      activityLevel: form.wishes?.activityLevel ?? 'SEDENTARY',
+      size: form.wishes?.size && form.wishes.size.trim() !== "" ? form.wishes.size : 'NONE',
+      temperament: form.wishes?.temperament && form.wishes.temperament.trim() !== "" ? form.wishes.temperament : 'NONE',
+      activityLevel: form.wishes?.activityLevel && form.wishes.activityLevel.trim() !== "" ? form.wishes.activityLevel : 'NONE',
       goodWithKidsRequired: !!form.wishes?.goodWithKidsRequired,
       goodWithPetsRequired: !!form.wishes?.goodWithPetsRequired,
       neuteredOnly: !!form.wishes?.neuteredOnly,
@@ -532,15 +638,212 @@ export const buildEditCustomerPayload = (form: any, userId: string): any => {
   return payload;
 };
 
+// Função para construir o payload do guardian-temporary
+export const buildGuardianTemporaryPayload = (form: any): GuardianTemporaryPayload => {
+  const nowIso = new Date().toISOString();
+  
+  // Validações básicas
+  if (!form.customer?.name || !form.customer?.email || !form.customer?.password) {
+    throw new Error('Dados básicos do usuário são obrigatórios (nome, email, senha)');
+  }
+  
+  // Limpa e valida dados antes de construir o payload
+  const cleanName = form.customer?.name?.trim() || "";
+  const cleanEmail = form.customer?.email?.trim() || "";
+  const cleanPassword = form.customer?.password || "";
+  const cleanPhoto = cleanBase64Photo(form.customerInfo?.photo);
+  
+  console.log('Foto original:', form.customerInfo?.photo ? 'Presente' : 'Ausente');
+  console.log('Foto limpa:', cleanPhoto ? 'Válida' : 'Inválida ou ausente');
+  
+  // Criando payload para guardian-temporary
+  const payload = {
+    id: "1",
+    customerInfo: {
+      id: "1",
+      address: {
+        street: convertEmptyToNull(form.address?.street) || "",
+        number: convertEmptyToNull(form.address?.number) || 0,
+        isApartment: form.address?.isApartment || false,
+        apartmentNumber: convertEmptyToNull(form.address?.apartmentNumber) || "",
+        apartmentBlock: convertEmptyToNull(form.address?.apartmentBlock) || "",
+        neighborhood: convertEmptyToNull(form.address?.neighborhood) || "",
+        city: convertEmptyToNull(form.address?.city) || "",
+        state: convertEmptyToNull(form.address?.state) || "",
+        zipCode: convertEmptyToNull(form.address?.zipCode) || ""
+      },
+      cpf: convertEmptyToNull(form.customerInfo?.cpf) || "",
+      phone: convertEmptyToNull(form.customerInfo?.phone) || "",
+      photo: cleanPhoto || null,
+      biography: convertEmptyToNull(form.customerInfo?.biography) || "",
+      customer: {
+        name: cleanName,
+        email: cleanEmail,
+        password: cleanPassword
+      }
+    },
+    pets: [
+      {
+        id: "1",
+        name: "",
+        size: "SMALL",
+        weight: 0,
+        age: {
+          ageBetweenStart: 0,
+          ageBetweenEnd: 0,
+          monthOrYear: "MONTH"
+        },
+        color: "",
+        gender: "",
+        info: {
+          id: "1",
+          vaccinated: false,
+          neuteredSpayed: false,
+          medicalHistory: "",
+          temperament: "FRIENDLY",
+          goodWithKids: false,
+          goodWithPets: false,
+          activityLevel: "SEDENTARY",
+          guardianTemporary: {
+            id: "1",
+            address: {
+              street: convertEmptyToNull(form.address?.street) || "",
+              number: convertEmptyToNull(form.address?.number) || 0,
+              isApartment: form.address?.isApartment || false,
+              apartmentNumber: convertEmptyToNull(form.address?.apartmentNumber) || "",
+              apartmentBlock: convertEmptyToNull(form.address?.apartmentBlock) || "",
+              neighborhood: convertEmptyToNull(form.address?.neighborhood) || "",
+              city: convertEmptyToNull(form.address?.city) || "",
+              state: convertEmptyToNull(form.address?.state) || "",
+              zipCode: convertEmptyToNull(form.address?.zipCode) || ""
+            },
+            cpf: convertEmptyToNull(form.customerInfo?.cpf) || "",
+            phone: convertEmptyToNull(form.customerInfo?.phone) || "",
+            photo: cleanPhoto || null,
+            biography: convertEmptyToNull(form.customerInfo?.biography) || "",
+            customer: {
+              name: cleanName,
+              email: cleanEmail,
+              password: cleanPassword
+            }
+          },
+          description: "",
+          photos: [],
+          adoptionStatus: "PENDING",
+          conditions: ["NONE"],
+          city: "",
+          neighborhood: ""
+        },
+        needs: {
+          id: "1",
+          specialFood: false,
+          specialFeedingTime: false,
+          needsBackyard: false,
+          constantPresence: false,
+          houseScreened: false,
+          needsBeWithOtherAnimals: false,
+          needsBeTheOnlyAnimal: false,
+          hasSpecialCare: false,
+          haveIllnesses: false,
+          needsToBeCastrated: false,
+          needsSpecialVeterinaryCare: false,
+          needsWalks: false,
+          needsToys: false,
+          grooming: false,
+          specialCareInstructions: ""
+        },
+        type: {
+          id: "1",
+          species: "DOG",
+          breed: ""
+        },
+        specialNeeds: ["NONE"],
+        photos: [],
+        score: 0
+      }
+    ]
+  };
+  
+  console.log('Payload guardian-temporary construído:', JSON.stringify(payload, null, 2));
+  return payload;
+};
+
 // Mantendo as funções antigas para compatibilidade (deprecated)
-export const registerCustomer = async (customerData: any) => {
-  console.warn('registerCustomer está deprecated. Use registerGuardianDefinitive.');
-  return registerGuardianDefinitive(customerData);
+export const registerCustomer = async (customerData: any, userType: 'temporary' | 'adopter' = 'adopter') => {
+  console.warn('registerCustomer está deprecated. Use registerGuardianDefinitive ou registerGuardianTemporary.');
+  
+  if (userType === 'temporary') {
+    return registerGuardianTemporary(customerData);
+  } else {
+    return registerGuardianDefinitive(customerData);
+  }
 };
 
 export const registerGuardianTemporary = async (customerData: any) => {
-  console.warn('registerGuardianTemporary está deprecated. Use registerGuardianDefinitive.');
-  return registerGuardianDefinitive(customerData);
+  try {
+    const apiUrl = BASE_URL || 'https://petmatch-back-end.onrender.com';
+    console.log('URL da API:', `${apiUrl}/v1/guardian-temporary/create`);
+    console.log('Dados sendo enviados:', JSON.stringify(customerData, null, 2));
+    console.log('Tipo de dados:', typeof customerData);
+    console.log('Estrutura do payload:', Object.keys(customerData));
+    
+    const token = localStorage.getItem('token');
+    const response = await fetch(`${apiUrl}/v1/guardian-temporary/create`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify(customerData),
+    });
+
+    console.log('Status da resposta:', response.status);
+
+    if (!response.ok) {
+      let errorMessage = `Erro ${response.status}: ${response.statusText}`;
+      
+      try {
+        const errorData = await response.json();
+        console.error('Dados completos do erro:', JSON.stringify(errorData, null, 2));
+        
+        if (errorData.message) {
+          errorMessage = errorData.message;
+        } else if (errorData.error) {
+          errorMessage = errorData.error;
+        } else if (errorData.details) {
+          errorMessage = errorData.details;
+        } else if (typeof errorData === 'string') {
+          errorMessage = errorData;
+        }
+        
+        if (errorData.errors) {
+          console.error('Erros de validação:', JSON.stringify(errorData.errors, null, 2));
+          errorMessage += ` - Detalhes: ${JSON.stringify(errorData.errors)}`;
+        }
+        
+        console.error('Todos os campos do erro:', Object.keys(errorData));
+        
+      } catch (parseError) {
+        console.error('Erro ao fazer parse da resposta de erro:', parseError);
+        try {
+          const errorText = await response.text();
+          console.error('Resposta de erro como texto:', errorText);
+          errorMessage = errorText;
+        } catch (textError) {
+          console.error('Erro ao ler resposta como texto:', textError);
+        }
+      }
+      
+      throw new Error(errorMessage);
+    }
+
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error('Erro ao cadastrar guardian-temporary:', error);
+    throw error;
+  }
 };
 
 // Load guardian definitive by id
