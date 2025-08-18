@@ -1,4 +1,4 @@
-import { computed, onMounted, watch } from 'vue';
+import { computed, onMounted, watch, nextTick } from 'vue';
 import { useStore } from 'vuex';
 
 export const useUserData = () => {
@@ -43,6 +43,7 @@ export const useUserData = () => {
 
   // Função para limpar cache
   const clearUserCache = () => {
+    console.log('🧹 Limpando cache do composable useUserData');
     store.dispatch('user/clearUserCache');
   };
 
@@ -53,6 +54,16 @@ export const useUserData = () => {
     } catch (error) {
       console.error('Erro ao verificar atualizações:', error);
     }
+  };
+
+  // Função para forçar limpeza completa
+  const forceClearCache = () => {
+    console.log('💥 Forçando limpeza completa do cache');
+    clearUserCache();
+    // Força uma atualização dos computed properties
+    nextTick(() => {
+      console.log('✅ Cache limpo e computed properties atualizadas');
+    });
   };
 
   // Carrega dados automaticamente no mount
@@ -72,16 +83,21 @@ export const useUserData = () => {
   });
 
   // Watch para monitorar mudanças nos dados
-  watch(userData, (newData) => {
-    if (newData) {
+  watch(userData, (newData, oldData) => {
+    if (newData !== oldData) {
       console.log('📱 Dados do usuário atualizados:', newData);
     }
   });
 
   // Watch para monitorar mudanças no userId e limpar cache quando necessário
   watch(() => localStorage.getItem('userId'), (newUserId, oldUserId) => {
+    console.log('Mudança no userId detectada:', { oldUserId, newUserId });
+    
     if (!newUserId && oldUserId) {
       console.log('🚫 userId removido, limpando cache');
+      clearUserCache();
+    } else if (newUserId && oldUserId && newUserId !== oldUserId) {
+      console.log('🔄 userId alterado, limpando cache anterior');
       clearUserCache();
     }
   }, { immediate: true });
@@ -99,6 +115,7 @@ export const useUserData = () => {
     refreshUserData,
     updateUserData,
     clearUserCache,
+    forceClearCache,
     checkAndUpdateIfNeeded
   };
 };

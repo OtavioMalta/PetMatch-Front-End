@@ -62,11 +62,20 @@ interface Age {
   ageBetweenEnd: number;
 }
 
-export const loadPets = async (page = 0): Promise<Pet[]> => {
+export const loadPets = async (page = 0, userId?: string): Promise<Pet[]> => {
   console.log("Token no loadPets:", localStorage.getItem('token'));
   const token = localStorage.getItem('token');
   console.log("Token no loadPets:", token);
-  const url = `${BASE_URL}/v1/pet/random?page=${page}`;
+  
+  // Constrói a URL com userId se fornecido
+  let url = `${BASE_URL}/v1/pet/random?page=${page}`;
+  if (userId) {
+    url += `&userId=${userId}`;
+  }
+  
+  console.log("URL da requisição:", url);
+  console.log("userId sendo enviado:", userId);
+  
   const response = await fetch(url, {
     method: 'GET',
     headers: {
@@ -74,10 +83,30 @@ export const loadPets = async (page = 0): Promise<Pet[]> => {
       "Authorization": `Bearer ${token}`,
     },
   });
+  
+  console.log("Status da resposta:", response.status);
+  console.log("Headers da resposta:", Object.fromEntries(response.headers.entries()));
+  
   if (!response.ok) {
-    throw new Error("Erro ao buscar pets do backend");
+    const errorText = await response.text();
+    console.error("❌ Erro na resposta:", errorText);
+    throw new Error(`Erro ao buscar pets do backend: ${response.status} - ${errorText}`);
   }
+  
   const data = await response.json();
+  console.log("Dados brutos da resposta:", data);
+  console.log("Estrutura da resposta:", {
+    hasContent: 'content' in data,
+    contentType: typeof data.content,
+    contentLength: Array.isArray(data.content) ? data.content.length : 'N/A',
+    keys: Object.keys(data)
+  });
+  
+  if (!data.content || !Array.isArray(data.content)) {
+    console.warn("⚠️ Resposta não contém array 'content', retornando array vazio");
+    return [];
+  }
+  
   return data.content;
 };
 

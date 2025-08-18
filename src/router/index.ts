@@ -68,7 +68,7 @@ const router = createRouter({
   ],
 });
 
-console.log('🗺️ Router created with routes:', router.getRoutes().map(r => r.path));
+console.log('Router created with routes:', router.getRoutes().map(r => r.path));
 
 // Guard para proteger rotas autenticadas
 router.beforeEach(async (to, from, next) => {
@@ -83,15 +83,17 @@ router.beforeEach(async (to, from, next) => {
   if (!token || !userId) {
     // Se não há token mas há dados em cache, limpa o cache
     if (!token && from.path !== '/login' && from.path !== '/register') {
-      console.log('🔐 Limpando cache residual - sem token/userId');
+      console.log('Limpando cache residual - sem token/userId');
       // Limpa o cache do usuário se disponível
       try {
         const store = await import('@/store');
         if (store.default && store.default.dispatch) {
+          console.log('Despachando limpeza de cache via router guard');
           await store.default.dispatch('user/clearUserCache');
+          console.log('Cache limpo via router guard');
         }
       } catch (error) {
-        console.log('Store não disponível para limpeza de cache');
+        console.log('Store não disponível para limpeza de cache:', error);
       }
     }
     

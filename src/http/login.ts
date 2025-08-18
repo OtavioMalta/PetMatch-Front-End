@@ -1,5 +1,4 @@
 import { BASE_URL } from "./api";
-import { loadPets } from '@/http/pet';
 
 export interface BasicCredentials {
   email: string;

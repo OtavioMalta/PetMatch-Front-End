@@ -194,6 +194,11 @@ function dislike() {
 }
 
 function nextPet() {
+  if (pets.value.length === 0) {
+    console.log('⚠️ Não há pets para navegar');
+    return;
+  }
+  
   if (currentPetIndex.value < pets.value.length - 1) {
     currentPetIndex.value++;
   } else {
@@ -204,7 +209,7 @@ function nextPet() {
 }
 
 function nextImage() {
-  if (!currentPet.value) return;
+  if (!currentPet.value || !currentPet.value.info?.photos) return;
   if (currentImageIndex.value < currentPet.value.info.photos.length - 1) {
     currentImageIndex.value++;
   } else {
@@ -230,11 +235,13 @@ const getImageUrl = (imageData: any): string => {
     try {
       // Verifica se o array é muito grande para evitar problemas de memória
       if (imageData.length > 1000000) { // 1MB
+        console.warn('⚠️ Imagem muito grande, ignorando:', imageData.length);
         return '';
       }
       
       // Verifica se o array contém dados válidos
       if (imageData.length === 0) {
+        console.warn('⚠️ Array de imagem vazio');
         return '';
       }
       
@@ -253,6 +260,7 @@ const getImageUrl = (imageData: any): string => {
       
       return `data:image/jpeg;base64,${base64}`;
     } catch (error) {
+      console.error('❌ Erro ao converter imagem:', error);
       return '';
     }
   }
@@ -263,6 +271,7 @@ const getImageUrl = (imageData: any): string => {
       const base64 = btoa(String.fromCharCode(...imageData.data));
       return `data:image/jpeg;base64,${base64}`;
     } catch (error) {
+      console.error('❌ Erro ao converter imagem de objeto:', error);
       return '';
     }
   }
@@ -274,6 +283,7 @@ const getImageUrl = (imageData: any): string => {
         return `data:image/jpeg;base64,${imageData}`;
       }
     } catch (error) {
+      console.error('❌ Erro ao converter string base64:', error);
       return '';
     }
   }
@@ -361,8 +371,13 @@ const router = useRouter();
 onBeforeMount(async () => {
   try {
     isLoading.value = true;
-    pets.value = await loadPets();
-    console.log('Pets carregados:', pets.value);
+    
+    // Obtém o userId do usuário logado para filtrar seus pets
+    const userId = localStorage.getItem('userId') || undefined;
+    console.log('UserId do usuário logado:', userId);
+    
+    pets.value = await loadPets(0, userId);
+    console.log('Pets carregados (filtrados por userId):', pets.value);
     
     // Debug das imagens
     if (pets.value && pets.value.length > 0) {

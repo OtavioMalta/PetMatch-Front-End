@@ -64,13 +64,43 @@ const appStore = createStore({
     },
 
     [CLEAR_AUTH]: async ({ commit, dispatch }: { commit: Function; dispatch: Function }): Promise<void> => {
-      localStorage.removeItem('token');
-      localStorage.removeItem('userId'); // Remove também o userId
-      commit(SET_CREDENTIALS, undefined); // Limpa o state
-      
-      // Limpa também o cache do usuário
-      await dispatch('user/clearUserCache');
-      console.log('🔐 Autenticação e cache do usuário limpos');
+      try {
+        console.log('Iniciando limpeza de autenticação...');
+        
+        // Remove dados do localStorage
+        localStorage.removeItem('token');
+        localStorage.removeItem('userId');
+        console.log('Dados do localStorage removidos');
+        
+        // Limpa o state principal
+        commit(SET_CREDENTIALS, undefined);
+        console.log('State principal limpo');
+        
+        // Limpa o cache do usuário
+        try {
+          await dispatch('user/clearUserCache');
+          console.log('Cache do usuário limpo');
+        } catch (error) {
+          console.warn('Erro ao limpar cache do usuário:', error);
+        }
+        
+        // Força uma limpeza adicional do cache
+        try {
+          // Limpeza adicional do cache se necessário
+          console.log('Limpeza adicional do cache');
+        } catch (error) {
+          console.warn('Erro na limpeza adicional:', error);
+        }
+        
+        console.log('Autenticação e cache do usuário limpos com sucesso');
+      } catch (error) {
+        console.error('Erro durante limpeza de autenticação:', error);
+        // Mesmo com erro, tenta limpar o básico
+        localStorage.removeItem('token');
+        localStorage.removeItem('userId');
+        commit(SET_CREDENTIALS, undefined);
+        throw error;
+      }
     },
   },
 });

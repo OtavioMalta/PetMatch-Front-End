@@ -58,10 +58,16 @@ const onSubmit = async (event: Event) => {
     
     // Limpa qualquer cache residual antes do login
     try {
+      console.log('Limpando cache antes do login...');
       await dispatch('user/clearUserCache');
-      console.log('🗑️ Cache limpo antes do login');
+      console.log('Cache limpo antes do login');
+      
+      // Aguarda um momento para garantir que a limpeza seja processada
+      await new Promise(resolve => setTimeout(resolve, 100));
+      console.log('Aguardando processamento da limpeza...');
+      
     } catch (error) {
-      console.log('Erro ao limpar cache:', error);
+      console.warn('Erro ao limpar cache antes do login:', error);
     }
     
     const token = await loginWithCredentials(credentials);

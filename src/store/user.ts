@@ -112,9 +112,26 @@ export const userModule = {
     },
 
     CLEAR_USER_DATA(state: any) {
+      console.log('CLEAR_USER_DATA: Limpando state do usuário');
+      console.log('State antes da limpeza:', {
+        userData: state.userData ? 'existe' : 'null',
+        lastUpdate: state.lastUpdate,
+        error: state.error,
+        isLoading: state.isLoading
+      });
+      
+      // Limpa todos os campos do state
       state.userData = null;
       state.lastUpdate = null;
       state.error = null;
+      state.isLoading = false;
+      
+      console.log('State após limpeza:', {
+        userData: state.userData,
+        lastUpdate: state.lastUpdate,
+        error: state.error,
+        isLoading: state.isLoading
+      });
     },
 
     UPDATE_USER_DATA(state: any, updates: Partial<UserData>) {
@@ -185,9 +202,36 @@ export const userModule = {
     },
 
     // Limpa cache (útil no logout)
-    clearUserCache({ commit }: { commit: any }) {
+    clearUserCache({ commit, state }: { commit: any; state: any }) {
+      console.log('clearUserCache: Iniciando limpeza do cache');
+      console.log('State antes da limpeza:', {
+        userData: state.userData ? 'existe' : 'null',
+        lastUpdate: state.lastUpdate,
+        error: state.error,
+        isLoading: state.isLoading
+      });
+      
+      // Executa a mutation para limpar o state
       commit('CLEAR_USER_DATA');
-      console.log('🗑️ Cache do usuário limpo');
+      
+      // Verifica se a limpeza foi bem-sucedida
+      console.log('State após limpeza:', {
+        userData: state.userData,
+        lastUpdate: state.lastUpdate,
+        error: state.error,
+        isLoading: state.isLoading
+      });
+      
+      // Força uma limpeza adicional se necessário
+      if (state.userData !== null || state.lastUpdate !== null || state.error !== null) {
+        console.warn('⚠️ Limpeza pode não ter sido completa, forçando...');
+        state.userData = null;
+        state.lastUpdate = null;
+        state.error = null;
+        state.isLoading = false;
+      }
+      
+      console.log('Cache do usuário limpo com sucesso');
     },
 
     // Verifica se precisa atualizar dados

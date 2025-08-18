@@ -70,7 +70,20 @@ const { commit, dispatch } = useStore();
 const router = useRouter();
 
 // Usa o novo sistema de cache
-const { userData, isLoading, error, refreshUserData } = useUserData();
+const { userData, isLoading, error, refreshUserData, forceClearCache } = useUserData();
+
+// Limpa cache ao montar o componente para garantir dados frescos
+onBeforeMount(async () => {
+  console.log('ProfileView montando, verificando cache...');
+  const currentUserId = localStorage.getItem('userId');
+  console.log('userId atual:', currentUserId);
+  
+  // Se não há userId, limpa o cache
+  if (!currentUserId) {
+    console.log('Sem userId, limpando cache');
+    forceClearCache();
+  }
+});
 
 const logout = async () => {
 	await dispatch(CLEAR_AUTH);
