@@ -13,6 +13,9 @@
                 <div class="p-2 bg-green-500 rounded-lg cursor-pointer hover:bg-green-600 transition-colors" @click="async () => await addPet()" title="Adicionar pet">
                     <Plus class="h-5 w-5 text-white" />
                 </div>
+                <div class="p-2 bg-blue-400 rounded-lg cursor-pointer hover:bg-blue-500 transition-colors" @click="handleRefresh" title="Atualizar dados" :class="{ 'animate-spin': isLoading }">
+                    <RefreshCw class="h-5 w-5 text-white" />
+                </div>
                 <div class="p-2 bg-gray-500 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors" @click="async () => logout()" title="Sair">
                     <LogOut class="h-5 w-5 text-white" />
                 </div>
@@ -21,28 +24,28 @@
         <div class="flex flex-col gap-4 text-base text-foreground h-125 mx-5 overflow-y-auto">
             <div class="flex items-center gap-3 py-2">
                                 <img
-                                    v-if="user?.customerInfo?.photo && user.customerInfo.photo.length > 0"
-                                    :src="'data:image/jpeg;base64,' + user.customerInfo.photo"
+                    v-if="userData?.customerInfo?.photo && userData.customerInfo.photo.length > 0"
+                    :src="'data:image/jpeg;base64,' + userData.customerInfo.photo"
                                     alt="Foto do perfil"
                                     class="w-20 h-20 rounded-full object-cover"
                                 />
                 <div>
-                    <p class="text-xl font-semibold">{{ user?.customerInfo?.customer?.name || '-' }}</p>
-                    <p class="text-sm text-muted-foreground">{{ user?.customerInfo?.customer?.email || '-' }}</p>
+                    <p class="text-xl font-semibold">{{ userData?.customerInfo?.customer?.name || '-' }}</p>
+                    <p class="text-sm text-muted-foreground">{{ userData?.customerInfo?.customer?.email || '-' }}</p>
                 </div>
             </div>
             <div class="grid grid-cols-1 gap-3">
                 <div>
                     <p class="font-medium">Biografia</p>
-                    <p class="text-sm">{{ user?.customerInfo?.biography || '-' }}</p>
+                    <p class="text-sm">{{ userData?.customerInfo?.biography || '-' }}</p>
                 </div>
                 <div>
                     <p class="font-medium">Telefone</p>
-                    <p class="text-sm">{{ user?.customerInfo?.phone || '-' }}</p>
+                    <p class="text-sm">{{ userData?.customerInfo?.phone || '-' }}</p>
                 </div>
                 <div>
                     <p class="font-medium">Endereço</p>
-                    <p class="text-sm">{{ formatAddress(user?.customerInfo?.address) }}</p>
+                    <p class="text-sm">{{ formatAddress(userData?.customerInfo?.address) }}</p>
                 </div>
             </div>
         </div>
@@ -56,25 +59,25 @@ import NavBarComponent from '@/components/NavBarComponent.vue';
 
 import Skeleton from '@/components/ui/skeleton/Skeleton.vue';
 import { CLEAR_AUTH } from '@/store';
-import { LogOut, User, Edit, Trash2, Plus } from 'lucide-vue-next';
+import { LogOut, User, Edit, Trash2, Plus, RefreshCw } from 'lucide-vue-next';
 import { useRouter } from 'vue-router';
 import { useStore } from 'vuex';
-import { loadGuardianDefinitiveById, deleteCustomer } from '@/http/customer';
-import { onBeforeMount, ref } from 'vue';
+import { deleteCustomer } from '@/http/customer';
+import { onBeforeMount, ref, computed } from 'vue';
+import { useUserData } from '@/composables/useUserData';
 
 const { commit } = useStore();
 const router = useRouter();
+
+// Usa o novo sistema de cache
+const { userData, isLoading, error, refreshUserData } = useUserData();
 
 const logout = async () => {
 	await commit(CLEAR_AUTH);
 	await router.push('/login');
 }
 
-const user = ref<any>(null);
-const isLoading = ref<boolean>(true);
-
 const getUserId = (): string | null => {
-    // Agora o userId é salvo diretamente no localStorage após o login
     return localStorage.getItem('userId');
 }
 
@@ -130,19 +133,13 @@ const addPet = async () => {
     await router.push('/register-pet');
 }
 
-onBeforeMount(async () => {
+// Adiciona botão de atualização no header
+const handleRefresh = async () => {
     try {
-        const storedId = getUserId();
-        if (!storedId) {
-            isLoading.value = false;
-            return;
-        }
-        user.value = await loadGuardianDefinitiveById(storedId);
-    } catch (e) {
-        console.error('Erro ao carregar dados do usuário', e);
-    } finally {
-        isLoading.value = false;
+        await refreshUserData();
+    } catch (error) {
+        console.error('Erro ao atualizar dados:', error);
     }
-});
+};
 
 </script>

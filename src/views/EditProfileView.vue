@@ -365,19 +365,19 @@
 
                  <!-- Campo de necessidades especiais oculto - sempre enviado como NONE -->
          <!-- <Select v-model="form.wishes.acceptsSpecialNeeds">
-           <SelectTrigger class="h-11 w-full max-w-sm">
-             <SelectValue placeholder="Aceita pets com necessidades especiais?" />
-           </SelectTrigger>
-           <SelectContent>
-             <SelectGroup>
-               <SelectLabel>Necessidades Especiais</SelectLabel>
-               <SelectItem value="NONE"><SelectItemText>Não</SelectItemText></SelectItem>
-               <SelectItem value="PHYSICAL"><SelectItemText>Físicas</SelectItemText></SelectItem>
-               <SelectItem value="BEHAVIORAL"><SelectItemText>Comportamentais</SelectItemText></SelectItem>
-               <SelectItem value="MEDICAL"><SelectItemText>Médicas</SelectItemText></SelectItem>
-               <SelectItem value="ALL"><SelectItemText>Todas</SelectItemText></SelectItem>
-             </SelectGroup>
-           </SelectContent>
+          <SelectTrigger class="h-11 w-full max-w-sm">
+            <SelectValue placeholder="Aceita pets com necessidades especiais?" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              <SelectLabel>Necessidades Especiais</SelectLabel>
+              <SelectItem value="NONE"><SelectItemText>Não</SelectItemText></SelectItem>
+              <SelectItem value="PHYSICAL"><SelectItemText>Físicas</SelectItemText></SelectItem>
+              <SelectItem value="BEHAVIORAL"><SelectItemText>Comportamentais</SelectItemText></SelectItem>
+              <SelectItem value="MEDICAL"><SelectItemText>Médicas</SelectItemText></SelectItem>
+              <SelectItem value="ALL"><SelectItemText>Todas</SelectItemText></SelectItem>
+            </SelectGroup>
+          </SelectContent>
          </Select> -->
       </span>
 
@@ -479,11 +479,15 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectItemText, SelectL
 import CheckboxField from '@/components/CheckboxField.vue';
 import { useRouter } from 'vue-router';
 import { onBeforeMount, ref, watch, nextTick } from 'vue';
-import { loadGuardianDefinitiveById, editCustomer, buildEditCustomerPayload } from '@/http/customer';
+import { editCustomer, buildEditCustomerPayload } from '@/http/customer';
+import { useUserData } from '@/composables/useUserData';
 import { brazilianStates } from '@/lib/states';
 import { fetchAddressByCEP, validateCEP } from '@/lib/cep';
 
 const router = useRouter();
+
+// Usa o novo sistema de cache
+const { userData, isLoading: userLoading, refreshUserData } = useUserData();
 
 const currentStep = ref<1 | 2 | 3 | 4 | 5>(1);
 const isLoading = ref<boolean>(true);
@@ -1037,11 +1041,8 @@ const loadUserData = async () => {
       return;
     }
 
-    // Não limpar o formulário aqui para evitar problemas de reatividade
-    // Os dados serão sobrescritos pelos valores do usuário
-
-    // Sempre carregar dados frescos do usuário
-    const userData = await loadGuardianDefinitiveById(userId);
+    // Usa o novo sistema de cache
+    const userData = await refreshUserData(); // Força atualização
     originalUserData.value = userData;
     
     console.log('Dados do usuário carregados:', userData);

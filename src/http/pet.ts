@@ -91,56 +91,73 @@ export const createPet = async (pet: Pet, files: File[]): Promise<Pet> => {
   // Mapeia strings livres para os enums esperados pelo backend (UPPERCASE)
   const mapToEnum = (value?: string | null) => (value || '').toString().trim().toUpperCase();
 
-  // Monta o payload igual antes, mas sem fotos
+  // Monta o payload conforme esperado pelo backend
   const payload: any = {
-    name: pet.name,
-    size: mapToEnum(pet.size),
-    weight: pet.weight,
-    age: pet.age,
-    color: pet.color,
-    gender: mapToEnum(pet.gender),
-    type: {
-      species: mapToEnum(pet.type?.species),
-      breed: pet.type?.breed || ''
+    id: '', // Será preenchido pelo backend
+    name: pet.name || 'string',
+    size: mapToEnum(pet.size) || 'SMALL',
+    weight: pet.weight || 0,
+    age: {
+      ageBetweenStart: pet.age?.ageBetweenStart || 0,
+      ageBetweenEnd: pet.age?.ageBetweenEnd || 0,
+      monthOrYear: 'MONTH' // Campo obrigatório
     },
+    color: pet.color || 'string',
+    gender: mapToEnum(pet.gender) || 'MALE',
     info: {
+      id: '', // Será preenchido pelo backend
       vaccinated: !!pet.info?.vaccinated,
       neuteredSpayed: !!pet.info?.neuteredSpayed,
-      medicalHistory: pet.info?.medicalHistory || '',
-      temperament: mapToEnum(pet.info?.temperament),
+      medicalHistory: pet.info?.medicalHistory || 'string',
+      temperament: mapToEnum(pet.info?.temperament) || 'FRIENDLY',
       goodWithKids: !!pet.info?.goodWithKids,
       goodWithPets: !!pet.info?.goodWithPets,
-      activityLevel: mapToEnum(pet.info?.activityLevel),
-      description: pet.info?.description || '',
-      guardianTemporary: pet.info?.guardianTemporary?.id
-        ? {
-            id: pet.info.guardianTemporary.id,
-            ...(pet.info as any).guardianTemporary?.customer?.email
-              ? { customer: { email: (pet.info as any).guardianTemporary.customer.email } }
-              : {},
-          }
-        : undefined,
-      adoptionStatus: mapToEnum(pet.info?.adoptionStatus) || 'PENDING',
-      conditions: Array.isArray((pet as any).info?.conditions)
-        ? (pet as any).info.conditions
-        : undefined,
-      city: pet.info?.city || '',
-      neighborhood: pet.info?.neighborhood || ''
+      activityLevel: mapToEnum(pet.info?.activityLevel) || 'SEDENTARY',
+      description: pet.info?.description || 'string',
+      photos: [], // Campo obrigatório
+      adoptionStatus: 'PENDING',
+      conditions: ['NONE'] // Campo obrigatório
     },
-    needs: pet.needs,
-    specialNeeds: Array.isArray(pet.specialNeeds)
-      ? pet.specialNeeds.map(mapToEnum)
-      : []
+    needs: {
+      id: '', // Será preenchido pelo backend
+      specialFood: !!pet.needs?.specialFood,
+      specialFeedingTime: !!pet.needs?.specialFeedingTime,
+      needsBackyard: !!pet.needs?.needsBackyard,
+      constantPresence: !!pet.needs?.constantPresence,
+      houseScreened: !!pet.needs?.houseScreened,
+      needsBeWithOtherAnimals: !!pet.needs?.needsBeWithOtherAnimals,
+      needsBeTheOnlyAnimal: !!pet.needs?.needsBeTheOnlyAnimal,
+      hasSpecialCare: !!pet.needs?.hasSpecialCare,
+      haveIllnesses: !!pet.needs?.haveIllnesses,
+      needsToBeCastrated: !!pet.needs?.needsToBeCastrated,
+      needsSpecialVeterinaryCare: !!pet.needs?.needsSpecialVeterinaryCare,
+      needsWalks: !!pet.needs?.needsWalks,
+      needsToys: !!pet.needs?.needsToys,
+      grooming: !!pet.needs?.grooming,
+      specialCareInstructions: pet.needs?.specialCareInstructions || 'string'
+    },
+    type: {
+      id: '', // Será preenchido pelo backend
+      species: mapToEnum(pet.type?.species) || 'DOG',
+      breed: pet.type?.breed || 'string'
+    },
+    specialNeeds: ['NONE'] // Campo obrigatório
   };
 
+  console.log('📤 Payload sendo enviado:', payload);
+
   const formData = new FormData();
-  formData.append('pet', new Blob([JSON.stringify(payload)], { type: 'application/json' }));
+  formData.append('petData', JSON.stringify(payload));
   // Adiciona as fotos
   if (files && files.length > 0) {
     files.forEach((file) => {
       formData.append('photos', file);
     });
   }
+
+  console.log('📤 FormData sendo enviado:');
+  console.log('- petData:', JSON.stringify(payload));
+  console.log('- photos count:', files?.length || 0);
 
   const response = await fetch(`${apiUrl}/v1/pet/create`, {
     method: 'POST',

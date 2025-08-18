@@ -1,5 +1,5 @@
 <template>
-    <div class="flex justify-between items-center py-2 px-3 bg-white shadow-sm">
+    <div class="flex justify-center items-center py-2 px-3 bg-white shadow-sm">
         <div class="flex flex-row items-center cursor-pointer hover:opacity-80 transition-opacity" @click="async () => await goHome()">
             <p class="text-2xl sm:text-3xl font-[chewy]">PetMatch</p>
             <img src="@/assets/petmatchlogo.png" alt="PetMatch" class="h-6 sm:h-8 ml-2" />

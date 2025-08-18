@@ -4,9 +4,17 @@
     <HeaderComponent :show-notifications="false" />
 
     <!-- Pet Card -->
-    <div class="flex-1 flex items-center justify-center relative">
-      <div v-if="currentPet"
-        class="relative w-full max-w-full h-120 px-1 bg-white rounded-lg shadow-lg overflow-hidden flex flex-col items-center touch-none"
+    <div class="flex-1 flex items-center justify-center relative px-4 pt-8">
+      <!-- Loading Indicator -->
+      <div v-if="isLoading" class="flex flex-col items-center justify-center space-y-4">
+        <div class="animate-spin rounded-full h-16 w-16 border-b-2 border-primary"></div>
+        <p class="text-lg font-semibold text-gray-600">Carregando pets...</p>
+        <p class="text-sm text-gray-500">Aguarde um momento</p>
+      </div>
+      
+      <!-- Pet Card Content -->
+      <div v-else-if="currentPet"
+        class="relative w-full max-w-xs md:max-w-sm lg:max-w-md xl:max-w-lg h-auto aspect-[4/5] px-1 bg-white rounded-lg shadow-lg overflow-hidden flex flex-col items-center touch-none select-none"
         :style="cardStyle" @mousedown="startDrag" @mousemove="onDrag" @mouseup="endDrag" @mouseleave="endDrag"
         @touchstart="startDrag" @touchmove="onDrag" @touchend="endDrag" @click="nextImage">
         <!-- Progress Bars -->
@@ -19,65 +27,81 @@
         </div>
 
         <!-- Pet Image -->
-        <img v-if="currentPet?.info?.photos?.length" :src="currentPet.info.photos[currentImageIndex]" alt="Pet" class="w-full h-full object-cover" />
+        <img v-if="currentPet?.info?.photos?.length" :src="getImageUrl(currentPet.info.photos[currentImageIndex])" alt="Pet" class="w-full h-full object-cover pointer-events-none" />
 
-        <!-- Pet Name and show more pet information button-->
-        <div class="absolute bottom-5 left-0 right-0 text-white text-2xl font-bold text-center">
-          <div class="flex flex-row items-center justify-between px-5">
-            <span class="text-gray-300">
-              {{ currentPet?.name || '' }}
-            </span>
-            <button class="border-2 rounded-2xl border-white" @click="() => toggleDetailedPetInformation()">
-              <ArrowUp class="bg-gray-600 rounded-full p-1" v-if="!showDetailedPetInformations"/>
-              <ArrowDown class="bg-gray-600 rounded-full p-1" v-else/>
+        <!-- Pet Name and Description with white background -->
+        <div class="absolute bottom-0 left-0 right-0 bg-white/95 backdrop-blur-sm p-3 rounded-t-lg">
+          <div class="flex flex-row items-start justify-between">
+            <div class="flex-1 pr-3">
+              <h3 class="text-xl font-bold text-gray-800 mb-1">
+                {{ currentPet?.name || '' }}
+              </h3>
+              <p v-if="currentPet?.info?.description" class="text-xs text-gray-600 line-clamp-2">
+                {{ currentPet.info.description }}
+              </p>
+            </div>
+            <button class="border-2 rounded-2xl border-gray-400 hover:border-gray-600 transition-colors" @click="() => toggleDetailedPetInformation()">
+              <ArrowUp class="bg-gray-600 rounded-full p-1 text-white" v-if="!showDetailedPetInformations"/>
+              <ArrowDown class="bg-gray-600 rounded-full p-1 text-white" v-else/>
             </button>
           </div>
         </div>
 
         <!-- Swipe Label -->
         <div v-if="swipeLabel"
-          class="absolute top-10 left-1/2 transform -translate-x-1/2 text-5xl font-bold text-white bg-black/50 px-4 py-2 rounded">
+          class="absolute top-8 left-1/2 transform -translate-x-1/2 text-4xl font-bold text-white bg-black/50 px-4 py-2 rounded">
           {{ swipeLabel }}
         </div>
       </div>
+      
+      <!-- No Pets Message -->
+      <div v-else class="flex flex-col items-center justify-center space-y-4 text-center">
+        <div class="w-24 h-24 bg-gray-200 rounded-full flex items-center justify-center">
+          <span class="text-4xl">🐾</span>
+        </div>
+        <h3 class="text-xl font-semibold text-gray-700">Nenhum pet encontrado</h3>
+        <p class="text-gray-500">Não há pets disponíveis para adoção no momento.</p>
+      </div>
     </div>
 
-    <div :hidden="!showDetailedPetInformations" class="m-2">
-      <div v-if="currentPet" class="bg-primary/20 p-2 rounded-sm my-3">
+    <!-- Informações detalhadas do pet -->
+    <div v-if="!isLoading && currentPet && showDetailedPetInformations" class="mx-4 mb-4">
+      <div class="bg-primary/20 p-2 rounded-sm my-3">
         <h4 class="font-bold text-lg">Informações básicas</h4>
-        <p><span class="font-bold">Tamanho: </span>{{ currentPet?.size }}</p>
+        <p><span class="font-bold">Tamanho: </span>{{ formatSize(currentPet?.size) }}</p>
         <p><span class="font-bold">Peso: </span>{{ currentPet?.weight }} Kg</p>
-        <p><span class="font-bold">Gênero: </span>{{ currentPet?.gender }}</p>
+        <p><span class="font-bold">Gênero: </span>{{ formatGender(currentPet?.gender) }}</p>
         <p><span class="font-bold">Cor: </span>{{ currentPet?.color }}</p>
       </div>
 
-      <div v-if="currentPet" class="bg-primary/20 p-2 rounded-sm my-3">
+      <div class="bg-primary/20 p-2 rounded-sm my-3">
         <h4 class="font-bold text-lg">Descrição</h4>
         <p>{{ currentPet?.info?.description }}</p>
       </div>
 
-      <div v-if="currentPet" class="bg-primary/20 p-2 rounded-sm my-3">
+      <div class="bg-primary/20 p-2 rounded-sm my-3">
         <h4 class="font-bold text-lg">Informações Médicas e comportamentais</h4>
-        <p><span class="font-bold">Histórico médico: </span>{{ currentPet?.info?.medicalHistory }}</p>
-        <p><span class="font-bold">Vacinado: </span>{{ currentPet?.info?.vaccinated }}</p>
-        <p><span class="font-bold">Castrado: </span>{{ currentPet?.info?.neuteredSpayed }}</p>
-        <p><span class="font-bold">Temperamento: </span>{{ currentPet?.info?.temperament }}</p>
-        <p><span class="font-bold">Bom com crianças: </span>{{ currentPet?.info?.goodWithKids }}</p>
-        <p><span class="font-bold">Bom com pets: </span>{{ currentPet?.info?.goodWithPets }}</p>
-        <p><span class="font-bold">Nível de atividade: </span>{{ currentPet?.info?.activityLevel }}</p>
+        <p><span class="font-bold">Histórico médico: </span>{{ currentPet?.info?.medicalHistory || 'Não informado' }}</p>
+        <p><span class="font-bold">Vacinado: </span>{{ formatBoolean(currentPet?.info?.vaccinated) }}</p>
+        <p><span class="font-bold">Castrado: </span>{{ formatBoolean(currentPet?.info?.neuteredSpayed) }}</p>
+        <p><span class="font-bold">Temperamento: </span>{{ formatTemperament(currentPet?.info?.temperament) }}</p>
+        <p><span class="font-bold">Bom com crianças: </span>{{ formatBoolean(currentPet?.info?.goodWithKids) }}</p>
+        <p><span class="font-bold">Bom com pets: </span>{{ formatBoolean(currentPet?.info?.goodWithPets) }}</p>
+        <p><span class="font-bold">Nível de atividade: </span>{{ formatActivityLevel(currentPet?.info?.activityLevel) }}</p>
       </div>
 
-      <div v-if="currentPet" class="bg-primary/20 p-2 rounded-sm my-3">
+      <div class="bg-primary/20 p-2 rounded-sm my-3">
         <h4 class="font-bold text-lg pb-2">Necessidades do pet</h4>
         <div class="flex flex-wrap gap-2">
-          <span v-for="(value, key) in (currentPet?.needs || {})">
-            <span class="bg-cyan-700 text-white px-5 py-1 rounded-xl" v-if="value"> {{ key }}</span>
+          <span v-for="(value, key) in (currentPet?.needs || {})" :key="key">
+            <span class="bg-cyan-700 text-white px-5 py-1 rounded-xl" v-if="value"> {{ formatNeedKey(key) }}</span>
           </span>
         </div>
       </div>
     </div>
-    <!-- Buttons -->
-    <div class="flex sticky justify-center gap-10 pt-1 pb-2">
+    
+    <!-- Botões de like/dislike -->
+    <div v-if="!isLoading && currentPet" class="buttons-container flex justify-center gap-10 pb-24 mb-4">
       <button @click="dislike" class="bg-red-500 shadow-md/40 rounded-full p-4">
         <X class="text-white w-8 h-8" />
       </button>
@@ -99,6 +123,7 @@ import type Pet from '@/http/pet';
 import { useRouter } from 'vue-router';
 
 const pets = ref<Pet[]>([]);
+const isLoading = ref(true);
 
 const showDetailedPetInformations = ref(false);
 const currentPetIndex = ref(0);
@@ -117,12 +142,14 @@ const cardStyle = computed(() => ({
 }));
 
 function startDrag(event: MouseEvent | TouchEvent) {
+  event.preventDefault();
   isDragging.value = true;
   dragStartX.value = 'touches' in event ? event.touches[0].clientX : event.clientX;
 }
 
 function onDrag(event: MouseEvent | TouchEvent) {
   if (!isDragging.value || dragStartX.value === null) return;
+  event.preventDefault();
   const clientX = 'touches' in event ? event.touches[0].clientX : event.clientX;
   dragX.value = clientX - dragStartX.value;
 }
@@ -189,17 +216,194 @@ const toggleDetailedPetInformation = () => {
   showDetailedPetInformations.value = !showDetailedPetInformations.value;
 };
 
+// Função otimizada para converter dados da imagem em URL válida
+const getImageUrl = (imageData: any): string => {
+  if (!imageData) return '';
+  
+  // Se já é uma URL válida, retorna como está
+  if (typeof imageData === 'string' && (imageData.startsWith('http') || imageData.startsWith('data:'))) {
+    return imageData;
+  }
+  
+  // Se é um array de bytes, converte para base64
+  if (Array.isArray(imageData)) {
+    try {
+      // Verifica se o array é muito grande para evitar problemas de memória
+      if (imageData.length > 1000000) { // 1MB
+        return '';
+      }
+      
+      // Verifica se o array contém dados válidos
+      if (imageData.length === 0) {
+        return '';
+      }
+      
+      // Converte array de bytes para Uint8Array
+      const uint8Array = new Uint8Array(imageData);
+      
+      // Converte para base64 usando chunking para arrays grandes
+      const chunks = [];
+      const chunkSize = 10000;
+      for (let i = 0; i < uint8Array.length; i += chunkSize) {
+        const chunk = uint8Array.slice(i, i + chunkSize);
+        chunks.push(String.fromCharCode(...chunk));
+      }
+      const combined = chunks.join('');
+      const base64 = btoa(combined);
+      
+      return `data:image/jpeg;base64,${base64}`;
+    } catch (error) {
+      return '';
+    }
+  }
+  
+  // Se é um objeto com dados da imagem
+  if (typeof imageData === 'object' && imageData.data) {
+    try {
+      const base64 = btoa(String.fromCharCode(...imageData.data));
+      return `data:image/jpeg;base64,${base64}`;
+    } catch (error) {
+      return '';
+    }
+  }
+  
+  // Se é uma string que parece ser dados base64 (sem prefixo)
+  if (typeof imageData === 'string' && imageData.length > 100) {
+    try {
+      if (/^[A-Za-z0-9+/]*={0,2}$/.test(imageData)) {
+        return `data:image/jpeg;base64,${imageData}`;
+      }
+    } catch (error) {
+      return '';
+    }
+  }
+  
+  return '';
+};
+
+// Funções de formatação para traduzir valores para português
+const formatBoolean = (value: boolean | undefined): string => {
+  if (value === undefined || value === null) return 'Não informado';
+  return value ? 'Sim' : 'Não';
+};
+
+const formatSize = (size: string | undefined): string => {
+  if (!size) return 'Não informado';
+  const sizeMap: Record<string, string> = {
+    'SMALL': 'Pequeno',
+    'MEDIUM': 'Médio',
+    'LARGE': 'Grande'
+  };
+  return sizeMap[size] || size;
+};
+
+const formatGender = (gender: string | undefined): string => {
+  if (!gender) return 'Não informado';
+  const genderMap: Record<string, string> = {
+    'MALE': 'Macho',
+    'FEMALE': 'Fêmea'
+  };
+  return genderMap[gender] || gender;
+};
+
+const formatTemperament = (temperament: string | undefined): string => {
+  if (!temperament) return 'Não informado';
+  const temperamentMap: Record<string, string> = {
+    'FRIENDLY': 'Amigável',
+    'PLAYFUL': 'Brincalhão',
+    'CALM': 'Calmo',
+    'ENERGETIC': 'Energético',
+    'SHY': 'Tímido',
+    'AGGRESSIVE': 'Agressivo',
+    'INDEPENDENT': 'Independente',
+    'LOYAL': 'Leal',
+    'CURIOUS': 'Curioso',
+    'PROTECTIVE': 'Protetor'
+  };
+  return temperamentMap[temperament] || temperament;
+};
+
+const formatActivityLevel = (activityLevel: string | undefined): string => {
+  if (!activityLevel) return 'Não informado';
+  const activityMap: Record<string, string> = {
+    'SEDENTARY': 'Sedentário',
+    'LIGHT': 'Leve',
+    'MODERATE': 'Moderado',
+    'HIGH': 'Alto'
+  };
+  return activityMap[activityLevel] || activityLevel;
+};
+
+const formatNeedKey = (key: string): string => {
+  const needMap: Record<string, string> = {
+    'specialFood': 'Alimentação especial',
+    'specialFeedingTime': 'Horário de alimentação especial',
+    'needsBackyard': 'Precisa de quintal',
+    'constantPresence': 'Precisa de presença constante',
+    'houseScreened': 'Casa telada',
+    'needsBeWithOtherAnimals': 'Precisa estar com outros animais',
+    'needsBeTheOnlyAnimal': 'Precisa ser o único animal',
+    'hasSpecialCare': 'Precisa de cuidados especiais',
+    'haveIllnesses': 'Possui doenças',
+    'needsToBeCastrated': 'Precisa ser castrado',
+    'needsSpecialVeterinaryCare': 'Precisa de cuidados veterinários especiais',
+    'needsWalks': 'Precisa de passeios',
+    'needsToys': 'Precisa de brinquedos',
+    'grooming': 'Precisa de tosa',
+    'specialCareInstructions': 'Instruções de cuidados especiais'
+  };
+  return needMap[key] || key;
+};
+
 const router = useRouter();
 
 onBeforeMount(async () => {
   try {
+    isLoading.value = true;
     pets.value = await loadPets();
-    console.log(pets.value);
+    console.log('Pets carregados:', pets.value);
+    
+    // Debug das imagens
+    if (pets.value && pets.value.length > 0) {
+      const firstPet = pets.value[0];
+      console.log('Primeiro pet:', firstPet);
+      console.log('Fotos do primeiro pet:', firstPet.info?.photos);
+      if (firstPet.info?.photos && firstPet.info.photos.length > 0) {
+        console.log('Primeira foto:', firstPet.info.photos[0]);
+        console.log('Tipo da primeira foto:', typeof firstPet.info.photos[0]);
+        console.log('É array?', Array.isArray(firstPet.info.photos[0]));
+      }
+    }
   } catch (error) {
     console.error('Erro ao carregar pets:', error);
     // Se der erro 401, o router guard já deve ter redirecionado
     // Mas vamos garantir que não há pets para evitar erros de render
     pets.value = [];
+  } finally {
+    isLoading.value = false;
   }
 });
 </script>
+
+<style scoped>
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-box-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Garantir que o footer tenha a mesma largura do header */
+:deep(#footer) {
+  width: 100% !important;
+  max-width: 100% !important;
+  left: 0 !important;
+  right: 0 !important;
+}
+
+/* Garantir que os botões mantenham posicionamento estável */
+.buttons-container {
+  position: relative;
+  z-index: 10;
+}
+</style>

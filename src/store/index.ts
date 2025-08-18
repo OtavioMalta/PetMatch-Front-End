@@ -5,6 +5,7 @@ import {
 } from "@/http/login";
 import { createStore } from "vuex";
 import type { Store } from "vuex/types/index.js";
+import { userModule } from "./user";
 
 export const AUTHENTICATE = "AUTHENTICATE";
 export const STORED_CREDENTIALS = "CREDENTIALS";
@@ -19,7 +20,7 @@ export interface PetMatchStore {
 const createBaseStoreState = (): PetMatchStore => {
   try {
     const token = localStorage.getItem('token');
-    console.log('🔑 Store initialization - Token:', token ? 'exists' : 'null');
+    console.log('Store initialization - Token:', token ? 'exists' : 'null');
     return {
       credentials: token ?? undefined,
     };
@@ -33,6 +34,9 @@ const createBaseStoreState = (): PetMatchStore => {
 
 const appStore = createStore({
   state: createBaseStoreState(),
+  modules: {
+    user: userModule
+  },
   getters: {
     [IS_USER_AUTH]: (state: PetMatchStore): boolean => {  // tipo explícito do state
       return state.credentials != undefined && state.credentials != "";
@@ -48,6 +52,9 @@ const appStore = createStore({
     [CLEAR_AUTH]: (state: PetMatchStore): void => {  // tipar state
       localStorage.removeItem('token');
       delete state.credentials;
+      
+      // Limpa também o cache do usuário
+      // O módulo user será limpo automaticamente pelo Vuex
     },
   },
   actions: {
