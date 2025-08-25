@@ -40,7 +40,7 @@
                 {{ currentPet.info.description }}
               </p>
             </div>
-            <button class="border-2 rounded-2xl border-gray-400 hover:border-gray-600 transition-colors" @click="() => toggleDetailedPetInformation()">
+            <button class="border-2 rounded-2xl border-gray-400 hover:border-gray-600 transition-colors" @click.stop="toggleDetailedPetInformation">
               <ArrowUp class="bg-gray-600 rounded-full p-1 text-white" v-if="!showDetailedPetInformations"/>
               <ArrowDown class="bg-gray-600 rounded-full p-1 text-white" v-else/>
             </button>
@@ -57,7 +57,7 @@
       <!-- No Pets Message -->
       <div v-else class="flex flex-col items-center justify-center space-y-4 text-center">
         <div class="w-24 h-24 bg-gray-200 rounded-full flex items-center justify-center">
-          <span class="text-4xl">🐾</span>
+
         </div>
         <h3 class="text-xl font-semibold text-gray-700">Nenhum pet encontrado</h3>
         <p class="text-gray-500">Não há pets disponíveis para adoção no momento.</p>
@@ -94,7 +94,7 @@
         <h4 class="font-bold text-lg pb-2">Necessidades do pet</h4>
         <div class="flex flex-wrap gap-2">
           <span v-for="(value, key) in (currentPet?.needs || {})" :key="key">
-            <span class="bg-cyan-700 text-white px-5 py-1 rounded-xl" v-if="value"> {{ formatNeedKey(key) }}</span>
+            <span class="need-tag" v-if="value && String(key) !== 'id'"> {{ formatNeedKey(key) }}</span>
           </span>
         </div>
       </div>
@@ -195,7 +195,7 @@ function dislike() {
 
 function nextPet() {
   if (pets.value.length === 0) {
-    console.log('⚠️ Não há pets para navegar');
+    console.log('Não há pets para navegar');
     return;
   }
   
@@ -235,13 +235,13 @@ const getImageUrl = (imageData: any): string => {
     try {
       // Verifica se o array é muito grande para evitar problemas de memória
       if (imageData.length > 1000000) { // 1MB
-        console.warn('⚠️ Imagem muito grande, ignorando:', imageData.length);
+        console.warn('Imagem muito grande, ignorando:', imageData.length);
         return '';
       }
       
       // Verifica se o array contém dados válidos
       if (imageData.length === 0) {
-        console.warn('⚠️ Array de imagem vazio');
+        console.warn('Array de imagem vazio');
         return '';
       }
       
@@ -260,7 +260,7 @@ const getImageUrl = (imageData: any): string => {
       
       return `data:image/jpeg;base64,${base64}`;
     } catch (error) {
-      console.error('❌ Erro ao converter imagem:', error);
+      console.error('Erro ao converter imagem:', error);
       return '';
     }
   }
@@ -271,7 +271,7 @@ const getImageUrl = (imageData: any): string => {
       const base64 = btoa(String.fromCharCode(...imageData.data));
       return `data:image/jpeg;base64,${base64}`;
     } catch (error) {
-      console.error('❌ Erro ao converter imagem de objeto:', error);
+      console.error('Erro ao converter imagem de objeto:', error);
       return '';
     }
   }
@@ -283,7 +283,7 @@ const getImageUrl = (imageData: any): string => {
         return `data:image/jpeg;base64,${imageData}`;
       }
     } catch (error) {
-      console.error('❌ Erro ao converter string base64:', error);
+      console.error('Erro ao converter string base64:', error);
       return '';
     }
   }
@@ -328,7 +328,9 @@ const formatTemperament = (temperament: string | undefined): string => {
     'INDEPENDENT': 'Independente',
     'LOYAL': 'Leal',
     'CURIOUS': 'Curioso',
-    'PROTECTIVE': 'Protetor'
+  'PROTECTIVE': 'Protetor',
+  'AFFECTIONATE': 'Afetuoso',
+  'GENTLE': 'Gentil'
   };
   return temperamentMap[temperament] || temperament;
 };
@@ -349,18 +351,18 @@ const formatNeedKey = (key: string): string => {
   const needMap: Record<string, string> = {
     'specialFood': 'Alimentação especial',
     'specialFeedingTime': 'Horário de alimentação especial',
-    'needsBackyard': 'Precisa de quintal',
-    'constantPresence': 'Precisa de presença constante',
+    'needsBackyard': 'Quintal',
+    'constantPresence': 'Presença constante',
     'houseScreened': 'Casa telada',
-    'needsBeWithOtherAnimals': 'Precisa estar com outros animais',
-    'needsBeTheOnlyAnimal': 'Precisa ser o único animal',
-    'hasSpecialCare': 'Precisa de cuidados especiais',
+    'needsBeWithOtherAnimals': 'Estar com outros animais',
+    'needsBeTheOnlyAnimal': 'Ser o único animal',
+    'hasSpecialCare': 'Cuidados especiais',
     'haveIllnesses': 'Possui doenças',
-    'needsToBeCastrated': 'Precisa ser castrado',
-    'needsSpecialVeterinaryCare': 'Precisa de cuidados veterinários especiais',
-    'needsWalks': 'Precisa de passeios',
-    'needsToys': 'Precisa de brinquedos',
-    'grooming': 'Precisa de tosa',
+    'needsToBeCastrated': 'Ser castrado',
+    'needsSpecialVeterinaryCare': 'Cuidados veterinários especiais',
+    'needsWalks': 'Passeios',
+    'needsToys': 'Brinquedos',
+    'grooming': 'Tosa',
     'specialCareInstructions': 'Instruções de cuidados especiais'
   };
   return needMap[key] || key;
@@ -421,5 +423,21 @@ onBeforeMount(async () => {
 .buttons-container {
   position: relative;
   z-index: 10;
+}
+</style>
+<style scoped>
+.need-tag {
+  background-color: #1d527e;
+  color: #fff;
+  border-radius: 0.75rem;
+  padding: 0.25rem 0;
+  width: 180px;
+  text-align: center;
+  display: inline-block;
+  font-size: 0.6rem;
+  margin: 0.25rem 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 </style>
