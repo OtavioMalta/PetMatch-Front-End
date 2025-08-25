@@ -40,7 +40,12 @@
                 {{ currentPet.info.description }}
               </p>
             </div>
-            <button class="border-2 rounded-2xl border-gray-400 hover:border-gray-600 transition-colors" @click.stop="toggleDetailedPetInformation">
+            <button
+              class="border-2 rounded-2xl border-gray-400 hover:border-gray-600 transition-colors"
+              @touchstart="onDetailToggle"
+              @click="onDetailToggle"
+              @mousedown.stop
+            >
               <ArrowUp class="bg-gray-600 rounded-full p-1 text-white" v-if="!showDetailedPetInformations"/>
               <ArrowDown class="bg-gray-600 rounded-full p-1 text-white" v-else/>
             </button>
@@ -219,6 +224,21 @@ function nextImage() {
 
 const toggleDetailedPetInformation = () => {
   showDetailedPetInformations.value = !showDetailedPetInformations.value;
+};
+
+// Controle para evitar clique duplo (touch dispara click depois)
+const ignoreNextClick = ref(false);
+const onDetailToggle = (e: Event) => {
+  if (ignoreNextClick.value && e.type === 'click') {
+    ignoreNextClick.value = false;
+    return;
+  }
+  e.stopPropagation();
+  e.preventDefault();
+  toggleDetailedPetInformation();
+  if (e.type === 'touchstart') {
+    ignoreNextClick.value = true;
+  }
 };
 
 // Função otimizada para converter dados da imagem em URL válida
