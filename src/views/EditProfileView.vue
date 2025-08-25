@@ -95,7 +95,7 @@
             'border-green-500': cpfValidationState === 'valid',
             'border-blue-500': cpfValidationState === 'checking'
           }"
-          @input="checkCpfInRealTime"
+          @input="formatCPF"
           @keypress="allowOnlyNumbers"
           maxlength="14"
         />
@@ -658,6 +658,17 @@ const formatPhone = (event: Event) => {
   form.value.customerInfo.phone = value;
 };
 
+const formatCPF = (event: Event) => {
+  let value = (event.target as HTMLInputElement).value.replace(/\D/g, '');
+  value = value.replace(/(\d{3})(\d)/, '$1.$2');
+  value = value.replace(/(\d{3})(\d)/, '$1.$2');
+  value = value.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+  form.value.customerInfo.cpf = value;
+  
+  // Chama a validação em tempo real após formatar
+  checkCpfInRealTime();
+};
+
 const allowOnlyNumbers = (event: KeyboardEvent) => {
   const key = event.key;
   if (!/\d/.test(key) && key !== 'Backspace' && key !== 'Delete' && key !== 'Tab' && key !== 'ArrowLeft' && key !== 'ArrowRight') {
@@ -751,57 +762,140 @@ const onPhotoChange = (event: Event) => {
 };
 
 const checkEmailInRealTime = async () => {
-  if (!form.value.customer.email || form.value.customer.email === '') {
+  const email = form.value.customer.email;
+  console.log('[EditProfileView] checkEmailInRealTime - Email:', email);
+  
+  if (!email || form.value.customer.email === '') {
+    console.log('[EditProfileView] Email vazio, limpando estado');
     emailValidationState.value = null;
     return;
   }
 
   // Se o email não mudou, não precisa verificar novamente
   if (form.value.customer.email === originalUserData.value?.customerInfo?.customer?.email) {
+    console.log('[EditProfileView] Email não mudou, mantendo como válido');
     emailValidationState.value = 'valid';
     return;
   }
 
+  // Valida formato do email primeiro
+  if (!validateEmail(form.value.customer.email)) {
+    console.log('[EditProfileView] Email com formato inválido');
+    emailValidationState.value = 'invalid';
+    return;
+  }
+
+  console.log('[EditProfileView] Iniciando verificação do email:', email);
   emailValidationState.value = 'checking';
   isCheckingEmail.value = true;
 
   try {
-    // Aqui você pode implementar a verificação de email em tempo real
-    // Por enquanto, vamos simular uma verificação
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    emailValidationState.value = 'valid';
+    // Verifica se o email já existe no backend
+    const { checkEmailExists } = await import('@/http/customer');
+    const exists = await checkEmailExists(form.value.customer.email);
+    console.log('[EditProfileView] Resultado da verificação:', exists);
+    
+    if (exists) {
+      console.log('[EditProfileView] Email já existe!');
+      emailValidationState.value = 'invalid';
+      errors.value.email = 'Este e-mail já foi cadastrado';
+    } else {
+      console.log('[EditProfileView] Email disponível!');
+      emailValidationState.value = 'valid';
+      errors.value.email = '';
+    }
   } catch (error) {
+    console.error('[EditProfileView] Erro ao verificar email:', error);
     emailValidationState.value = 'invalid';
+    errors.value.email = 'Erro ao verificar disponibilidade do e-mail';
   } finally {
     isCheckingEmail.value = false;
   }
 };
 
 const checkCpfInRealTime = async () => {
-  if (!form.value.customerInfo.cpf || form.value.customerInfo.cpf === '') {
+  const cpf = form.value.customerInfo.cpf;
+  console.log('[EditProfileView] checkCpfInRealTime - CPF:', cpf);
+  
+  if (!cpf || form.value.customerInfo.cpf === '') {
+    console.log('[EditProfileView] CPF vazio, limpando estado');
     cpfValidationState.value = null;
     return;
   }
 
   // Se o CPF não mudou, não precisa verificar novamente
   if (form.value.customerInfo.cpf === originalUserData.value?.customerInfo?.cpf) {
+    console.log('[EditProfileView] CPF não mudou, mantendo como válido');
     cpfValidationState.value = 'valid';
     return;
   }
 
+  // Valida formato do CPF primeiro
+  if (!validateCPF(form.value.customerInfo.cpf)) {
+    console.log('[EditProfileView] CPF com formato inválido');
+    cpfValidationState.value = 'invalid';
+    return;
+  }
+
+  console.log('[EditProfileView] Iniciando verificação do CPF:', cpf);
   cpfValidationState.value = 'checking';
   isCheckingCpf.value = true;
 
   try {
-    // Aqui você pode implementar a verificação de CPF em tempo real
-    // Por enquanto, vamos simular uma verificação
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    cpfValidationState.value = 'valid';
+    // Verifica se o CPF já existe no backend (envia sem formatação)
+    const { checkCpfExists } = await import('@/http/customer');
+    const exists = await checkCpfExists(form.value.customerInfo.cpf);
+    console.log('[EditProfileView] Resultado da verificação:', exists);
+    
+    if (exists) {
+      console.log('[EditProfileView] CPF já existe!');
+      cpfValidationState.value = 'invalid';
+      errors.value.cpf = 'Este CPF já foi cadastrado';
+    } else {
+      console.log('[EditProfileView] CPF disponível!');
+      cpfValidationState.value = 'valid';
+      errors.value.cpf = '';
+    }
   } catch (error) {
+    console.error('[EditProfileView] Erro ao verificar CPF:', error);
     cpfValidationState.value = 'invalid';
+    errors.value.cpf = 'Erro ao verificar disponibilidade do CPF';
   } finally {
     isCheckingCpf.value = false;
   }
+};
+
+// Funções de validação
+const validateEmail = (email: string): boolean => {
+  const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+  return emailRegex.test(email);
+};
+
+const validateCPF = (cpf: string): boolean => {
+  const cleanCPF = cpf.replace(/\D/g, '');
+  if (cleanCPF.length !== 11) return false;
+  
+  // Verifica se todos os dígitos são iguais
+  if (/^(\d)\1{10}$/.test(cleanCPF)) return false;
+  
+  // Validação do CPF
+  let sum = 0;
+  for (let i = 0; i < 9; i++) {
+    sum += parseInt(cleanCPF.charAt(i)) * (10 - i);
+  }
+  let remainder = (sum * 10) % 11;
+  if (remainder === 10 || remainder === 11) remainder = 0;
+  if (remainder !== parseInt(cleanCPF.charAt(9))) return false;
+  
+  sum = 0;
+  for (let i = 0; i < 10; i++) {
+    sum += parseInt(cleanCPF.charAt(i)) * (11 - i);
+  }
+  remainder = (sum * 10) % 11;
+  if (remainder === 10 || remainder === 11) remainder = 0;
+  if (remainder !== parseInt(cleanCPF.charAt(10))) return false;
+  
+  return true;
 };
 
 const validateForm = (): boolean => {
@@ -825,7 +919,7 @@ const validateForm = (): boolean => {
   if (!form.value.customer.email?.trim()) {
     errors.value.email = 'E-mail é obrigatório';
     isValid = false;
-  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.value.customer.email.trim())) {
+  } else if (!validateEmail(form.value.customer.email.trim())) {
     errors.value.email = 'E-mail deve ter um formato válido';
     isValid = false;
   }
@@ -841,8 +935,8 @@ const validateForm = (): boolean => {
   if (!form.value.customerInfo.cpf?.trim()) {
     errors.value.cpf = 'CPF é obrigatório';
     isValid = false;
-  } else if (form.value.customerInfo.cpf.replace(/\D/g, '').length !== 11) {
-    errors.value.cpf = 'CPF deve ter 11 dígitos';
+  } else if (!validateCPF(form.value.customerInfo.cpf.trim())) {
+    errors.value.cpf = 'CPF deve ter 11 dígitos e ser válido';
     isValid = false;
   }
 

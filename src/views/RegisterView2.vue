@@ -97,7 +97,7 @@
           'border-green-500': cpfValidationState === 'valid',
           'border-blue-500': cpfValidationState === 'checking'
         }"
-        @input="checkCpfInRealTime"
+        @input="formatCPF"
         @keypress="allowOnlyNumbers"
         maxlength="14"
       />
@@ -520,6 +520,9 @@ const formatCPF = (event: Event) => {
   value = value.replace(/(\d{3})(\d)/, '$1.$2');
   value = value.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
   form.customerInfo.cpf = value;
+  
+  // Chama a validação em tempo real após formatar
+  checkCpfInRealTime(event);
 };
 
 const formatCEP = (event: Event) => {
@@ -906,7 +909,10 @@ const selectUserType = (type: 'temporary' | 'adopter') => {
 // Função para verificar email em tempo real (recebe evento)
 const checkEmailInRealTime = async (event: Event) => {
   const email = (event.target as HTMLInputElement).value;
+  console.log('[checkEmailInRealTime] Email digitado:', email);
+  
   if (!email || !validateEmail(email)) {
+    console.log('[checkEmailInRealTime] Email vazio ou inválido, limpando estado');
     emailValidationState.value = 'idle';
     errors.email = '';
     return;
@@ -918,18 +924,24 @@ const checkEmailInRealTime = async (event: Event) => {
 
   emailCheckTimeout = setTimeout(async () => {
     try {
+      console.log('[checkEmailInRealTime] Iniciando verificação do email:', email);
       isCheckingEmail.value = true;
       emailValidationState.value = 'checking';
+      
       const exists = await checkEmailExists(email);
+      console.log('[checkEmailInRealTime] Resultado da verificação:', exists);
+      
       if (exists) {
+        console.log('[checkEmailInRealTime] Email já existe!');
         emailValidationState.value = 'invalid';
         errors.email = 'Este e-mail já foi cadastrado';
       } else {
+        console.log('[checkEmailInRealTime] Email disponível!');
         emailValidationState.value = 'valid';
         errors.email = '';
       }
     } catch (error) {
-      console.error('Erro ao verificar email:', error);
+      console.error('[checkEmailInRealTime] Erro ao verificar email:', error);
       emailValidationState.value = 'idle';
       errors.email = '';
     } finally {
@@ -941,7 +953,10 @@ const checkEmailInRealTime = async (event: Event) => {
 // Função para verificar CPF em tempo real (recebe evento)
 const checkCpfInRealTime = async (event: Event) => {
   const cpf = (event.target as HTMLInputElement).value;
+  console.log('[checkCpfInRealTime] CPF digitado:', cpf);
+  
   if (!cpf || !validateCPF(cpf)) {
+    console.log('[checkCpfInRealTime] CPF vazio ou inválido, limpando estado');
     cpfValidationState.value = 'idle';
     errors.cpf = '';
     return;
@@ -953,18 +968,25 @@ const checkCpfInRealTime = async (event: Event) => {
 
   cpfCheckTimeout = setTimeout(async () => {
     try {
+      console.log('[checkCpfInRealTime] Iniciando verificação do CPF:', cpf);
       isCheckingCpf.value = true;
       cpfValidationState.value = 'checking';
+      
+      // Envia o CPF sem formatação para o backend
       const exists = await checkCpfExists(cpf);
+      console.log('[checkCpfInRealTime] Resultado da verificação:', exists);
+      
       if (exists) {
+        console.log('[checkCpfInRealTime] CPF já existe!');
         cpfValidationState.value = 'invalid';
         errors.cpf = 'Este CPF já foi cadastrado';
       } else {
+        console.log('[checkCpfInRealTime] CPF disponível!');
         cpfValidationState.value = 'valid';
         errors.cpf = '';
       }
     } catch (error) {
-      console.error('Erro ao verificar CPF:', error);
+      console.error('[checkCpfInRealTime] Erro ao verificar CPF:', error);
       cpfValidationState.value = 'idle';
       errors.cpf = '';
     } finally {

@@ -501,7 +501,7 @@ export const buildGuardianDefinitivePayload = (form: any): GuardianDefinitivePay
         state: convertEmptyToNull(form.address?.state) || "",
         zipCode: convertEmptyToNull(form.address?.zipCode) || ""
       },
-      cpf: convertEmptyToNull(form.customerInfo?.cpf) || "",
+      cpf: convertEmptyToNull(form.customerInfo?.cpf) ? form.customerInfo.cpf.replace(/\D/g, '') : "",
       phone: convertEmptyToNull(form.customerInfo?.phone) || "",
       photo: cleanPhoto || null,
       biography: convertEmptyToNull(form.customerInfo?.biography) || "",
@@ -602,7 +602,7 @@ export const buildEditCustomerPayload = (form: any, userId: string): any => {
         state: convertEmptyToNull(form.address?.state) || "",
         zipCode: convertEmptyToNull(form.address?.zipCode) || ""
       },
-      cpf: convertEmptyToNull(form.customerInfo?.cpf) || "",
+      cpf: convertEmptyToNull(form.customerInfo?.cpf) ? form.customerInfo.cpf.replace(/\D/g, '') : "",
       phone: convertEmptyToNull(form.customerInfo?.phone) || "",
       photo: cleanPhoto || null,
       biography: convertEmptyToNull(form.customerInfo?.biography) || "",
@@ -689,7 +689,7 @@ export const buildGuardianTemporaryPayload = (form: any): GuardianTemporaryPaylo
         state: convertEmptyToNull(form.address?.state) || "",
         zipCode: convertEmptyToNull(form.address?.zipCode) || ""
       },
-      cpf: convertEmptyToNull(form.customerInfo?.cpf) || "",
+      cpf: convertEmptyToNull(form.customerInfo?.cpf) ? form.customerInfo.cpf.replace(/\D/g, '') : "",
       phone: convertEmptyToNull(form.customerInfo?.phone) || "",
       photo: cleanPhoto || null,
       biography: convertEmptyToNull(form.customerInfo?.biography) || "",
@@ -734,7 +734,7 @@ export const buildGuardianTemporaryPayload = (form: any): GuardianTemporaryPaylo
               state: convertEmptyToNull(form.address?.state) || "",
               zipCode: convertEmptyToNull(form.address?.zipCode) || ""
             },
-            cpf: convertEmptyToNull(form.customerInfo?.cpf) || "",
+            cpf: convertEmptyToNull(form.customerInfo?.cpf) ? form.customerInfo.cpf.replace(/\D/g, '') : "",
             phone: convertEmptyToNull(form.customerInfo?.phone) || "",
             photo: cleanPhoto || null,
             biography: convertEmptyToNull(form.customerInfo?.biography) || "",
@@ -1046,30 +1046,44 @@ export const checkEmailExists = async (email: string): Promise<boolean> => {
     const apiUrl = BASE_URL || 'https://petmatch-back-end.onrender.com';
     const url = `${apiUrl}/v1/customer/exists-email/${encodeURIComponent(email)}`;
     
-    console.log(' [checkEmailExists] Verificando email:', email);
-    console.log(' [checkEmailExists] URL da API:', url);
+    console.log('[checkEmailExists] Verificando email:', email);
+    console.log('[checkEmailExists] URL da API:', url);
     
     const response = await fetch(url, {
       method: 'GET',
       headers: { 'Accept': 'application/json' },
     });
     
-    console.log(' [checkEmailExists] Status da resposta:', response.status);
-    console.log(' [checkEmailExists] Headers da resposta:', Object.fromEntries(response.headers.entries()));
+    console.log('[checkEmailExists] Status da resposta:', response.status);
+    console.log('[checkEmailExists] Headers da resposta:', Object.fromEntries(response.headers.entries()));
     
     if (!response.ok) {
-      console.error(' [checkEmailExists] Erro na resposta:', response.status, response.statusText);
+      console.error('[checkEmailExists] Erro na resposta:', response.status, response.statusText);
       throw new Error(`Erro ${response.status}: ${response.statusText}`);
     }
     
     const data = await response.json();
-    console.log(' [checkEmailExists] Dados brutos da resposta:', data);
-    console.log(' [checkEmailExists] Tipo de data:', typeof data);
-    console.log(' [checkEmailExists] data.exists:', data.exists);
-    console.log(' [checkEmailExists] data.exists === true:', data.exists === true);
+    console.log('[checkEmailExists] Dados brutos da resposta:', data);
+    console.log('[checkEmailExists] Tipo de data:', typeof data);
+    console.log('[checkEmailExists] data.exists:', data.exists);
+    console.log('[checkEmailExists] data.exists === true:', data.exists === true);
+    console.log('[checkEmailExists] data.exists === false:', data.exists === false);
+    console.log('[checkEmailExists] Boolean(data.exists):', Boolean(data.exists));
     
-    const result = data.exists || false;
-    console.log(' [checkEmailExists] Resultado final:', result);
+    // Verificar diferentes possibilidades de resposta
+    let result = false;
+    if (typeof data.exists === 'boolean') {
+      result = data.exists;
+    } else if (typeof data === 'boolean') {
+      result = data;
+    } else if (typeof data === 'string') {
+      result = data.toLowerCase() === 'true';
+    } else if (typeof data === 'number') {
+      result = data === 1;
+    }
+    
+    console.log('[checkEmailExists] Resultado final:', result);
+    console.log('[checkEmailExists] Email existe?', result ? 'SIM' : 'NÃO');
     
     return result;
   } catch (error) {
@@ -1081,37 +1095,55 @@ export const checkEmailExists = async (email: string): Promise<boolean> => {
 // Função para verificar se CPF já existe
 export const checkCpfExists = async (cpf: string): Promise<boolean> => {
   try {
-    const apiUrl = BASE_URL || 'https://petmatch-back-end.onrender.com';
-    const url = `${apiUrl}/v1/customer/exists-cpf/${encodeURIComponent(cpf)}`;
+    // Remove formatação do CPF (pontos e traços)
+    const cleanCpf = cpf.replace(/\D/g, '');
     
-    console.log(' [checkCpfExists] Verificando CPF:', cpf);
-    console.log(' [checkCpfExists] URL da API:', url);
+    const apiUrl = BASE_URL || 'https://petmatch-back-end.onrender.com';
+    const url = `${apiUrl}/v1/customer/exists-cpf/${encodeURIComponent(cleanCpf)}`;
+    
+    console.log('[checkCpfExists] Verificando CPF:', cpf);
+    console.log('[checkCpfExists] CPF limpo (apenas números):', cleanCpf);
+    console.log('[checkCpfExists] URL da API:', url);
     
     const response = await fetch(url, {
       method: 'GET',
       headers: { 'Accept': 'application/json' },
     });
     
-    console.log(' [checkCpfExists] Status da resposta:', response.status);
-    console.log(' [checkCpfExists] Headers da resposta:', Object.fromEntries(response.headers.entries()));
+    console.log('[checkCpfExists] Status da resposta:', response.status);
+    console.log('[checkCpfExists] Headers da resposta:', Object.fromEntries(response.headers.entries()));
     
     if (!response.ok) {
-      console.error(' [checkCpfExists] Erro na resposta:', response.status, response.statusText);
+      console.error('[checkCpfExists] Erro na resposta:', response.status, response.statusText);
       throw new Error(`Erro ${response.status}: ${response.statusText}`);
     }
     
     const data = await response.json();
-    console.log(' [checkCpfExists] Dados brutos da resposta:', data);
-    console.log(' [checkCpfExists] Tipo de data:', typeof data);
-    console.log(' [checkCpfExists] data.exists:', data.exists);
-    console.log(' [checkCpfExists] data.exists === true:', data.exists === true);
+    console.log('[checkCpfExists] Dados brutos da resposta:', data);
+    console.log('[checkCpfExists] Tipo de data:', typeof data);
+    console.log('[checkCpfExists] data.exists:', data.exists);
+    console.log('[checkCpfExists] data.exists === true:', data.exists === true);
+    console.log('[checkCpfExists] data.exists === false:', data.exists === false);
+    console.log('[checkCpfExists] Boolean(data.exists):', Boolean(data.exists));
     
-    const result = data.exists || false;
-    console.log(' [checkCpfExists] Resultado final:', result);
+    // Verificar diferentes possibilidades de resposta
+    let result = false;
+    if (typeof data.exists === 'boolean') {
+      result = data.exists;
+    } else if (typeof data === 'boolean') {
+      result = data;
+    } else if (typeof data === 'string') {
+      result = data.toLowerCase() === 'true';
+    } else if (typeof data === 'number') {
+      result = data === 1;
+    }
+    
+    console.log('[checkCpfExists] Resultado final:', result);
+    console.log('[checkCpfExists] CPF existe?', result ? 'SIM' : 'NÃO');
     
     return result;
   } catch (error) {
-    console.error(' [checkCpfExists] Erro ao verificar CPF:', error);
+    console.error('[checkCpfExists] Erro ao verificar CPF:', error);
     throw error;
   }
 };
