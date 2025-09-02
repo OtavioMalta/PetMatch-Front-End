@@ -1,6 +1,7 @@
 import { BASE_URL } from "./api";
 
 export default interface Pet {
+  id: string;
   name: string;
   size: string;
   weight: number;

@@ -188,13 +188,39 @@ function animateSwipe(direction: 'left' | 'right') {
   }, 300);
 }
 
-function like() {
+async function sendDecision(decision: 'INTERESTED' | 'NOT_INTERESTED') {
+  const userId = localStorage.getItem('userId');
+  const token = localStorage.getItem('token');
+  const petId = currentPet.value?.id;
+  if (!userId || !petId) {
+    console.warn('userId ou petId ausente, não foi possível enviar decisão');
+    return;
+  }
+  try {
+    const apiUrl = import.meta.env.VITE_API_URL || 'https://petmatch-back-end.onrender.com';
+    const url = `${apiUrl}/v1/pet/decision?petId=${encodeURIComponent(petId)}&userId=${encodeURIComponent(userId)}&decision=${encodeURIComponent(decision)}`;
+    await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+      },
+      body: undefined
+    });
+    console.log('Decisão enviada:', { petId, userId, decision });
+  } catch (e) {
+    console.error('Erro ao enviar decisão:', e);
+  }
+}
+
+async function like() {
   swipeLabel.value = 'Interessado';
+  await sendDecision('INTERESTED');
   animateSwipe('right');
 }
 
-function dislike() {
+async function dislike() {
   swipeLabel.value = 'Passo';
+  await sendDecision('NOT_INTERESTED');
   animateSwipe('left');
 }
 
