@@ -12,6 +12,13 @@
         <p class="text-sm text-gray-500">Aguarde um momento</p>
       </div>
       
+      <!-- Reloading Indicator -->
+      <div v-else-if="isReloading" class="flex flex-col items-center justify-center space-y-4">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
+        <p class="text-lg font-semibold text-gray-600">Recarregando lista...</p>
+        <p class="text-sm text-gray-500">Buscando novos pets</p>
+      </div>
+      
       <!-- Pet Card Content -->
       <div v-else-if="currentPet"
         class="relative w-full max-w-xs md:max-w-sm lg:max-w-md xl:max-w-lg h-auto aspect-[4/5] px-1 bg-white rounded-lg shadow-lg overflow-hidden flex flex-col items-center touch-none select-none"
@@ -62,10 +69,18 @@
       <!-- No Pets Message -->
       <div v-else class="flex flex-col items-center justify-center space-y-4 text-center">
         <div class="w-24 h-24 bg-gray-200 rounded-full flex items-center justify-center">
-
+          <Heart class="w-12 h-12 text-gray-400" />
         </div>
         <h3 class="text-xl font-semibold text-gray-700">Nenhum pet encontrado</h3>
         <p class="text-gray-500">Não há pets disponíveis para adoção no momento.</p>
+        <button 
+          @click="reloadPets" 
+          :disabled="isReloading"
+          class="bg-blue-500 hover:bg-blue-600 disabled:bg-gray-400 text-white px-6 py-2 rounded-lg transition-colors"
+        >
+          <span v-if="isReloading">Recarregando...</span>
+          <span v-else>Recarregar Lista</span>
+        </button>
       </div>
     </div>
 
@@ -106,7 +121,7 @@
     </div>
     
     <!-- Botões de like/dislike -->
-    <div v-if="!isLoading && currentPet" class="buttons-container flex justify-center gap-10 pb-24 mb-4">
+    <div v-if="!isLoading && !isReloading && currentPet" class="buttons-container flex justify-center gap-10 pb-24 mb-4">
       <button @click="dislike" class="bg-red-500 shadow-md/40 rounded-full p-4">
         <X class="text-white w-8 h-8" />
       </button>
@@ -129,6 +144,8 @@ import { useRouter } from 'vue-router';
 
 const pets = ref<Pet[]>([]);
 const isLoading = ref(true);
+const isReloading = ref(false);
+const hasReachedEnd = ref(false);
 
 const showDetailedPetInformations = ref(false);
 const currentPetIndex = ref(0);
@@ -224,6 +241,33 @@ async function dislike() {
   animateSwipe('left');
 }
 
+async function reloadPets() {
+  if (isReloading.value) return;
+  
+  try {
+    isReloading.value = true;
+    console.log('🔄 Recarregando lista de pets...');
+    
+    const userId = localStorage.getItem('userId') || undefined;
+    const newPets = await loadPets(0, userId);
+    
+    if (newPets && newPets.length > 0) {
+      pets.value = newPets;
+      currentPetIndex.value = 0;
+      hasReachedEnd.value = false;
+      console.log('✅ Lista de pets recarregada com sucesso:', newPets.length, 'pets');
+    } else {
+      console.log('⚠️ Nenhum pet encontrado após recarregamento');
+      hasReachedEnd.value = true;
+    }
+  } catch (error) {
+    console.error('❌ Erro ao recarregar pets:', error);
+    hasReachedEnd.value = true;
+  } finally {
+    isReloading.value = false;
+  }
+}
+
 function nextPet() {
   if (pets.value.length === 0) {
     console.log('Não há pets para navegar');
@@ -233,7 +277,10 @@ function nextPet() {
   if (currentPetIndex.value < pets.value.length - 1) {
     currentPetIndex.value++;
   } else {
-    currentPetIndex.value = 0;
+    // Chegou ao final da lista, recarrega
+    console.log('📋 Fim da lista atingido, recarregando pets...');
+    hasReachedEnd.value = true;
+    reloadPets();
   }
   currentImageIndex.value = 0;
   showDetailedPetInformations.value = false;

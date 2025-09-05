@@ -370,6 +370,7 @@
 </template>
 
 <script setup lang="ts">
+import store from '@/store';
 import { ref, onMounted, watch } from 'vue';
 import HeaderComponent from '@/components/HeaderComponent.vue';
 import type Pet from '@/http/pet';
@@ -630,9 +631,15 @@ const handleSubmit = async () => {
     const created = await createPet(payload, selectedFiles.value);
     isSavingPet.value = false;
     showSuccessMessage.value = true;
+    // Atualiza cache da lista de pets
+    try {
+      await store.dispatch('pets/refreshPets');
+    } catch (e) {
+      console.warn('Erro ao atualizar cache de pets:', e);
+    }
     setTimeout(async () => {
       showSuccessMessage.value = false;
-      await router.push('/profile');
+      await router.push('/chats'); // Redireciona para listagem de pets
     }, 1200);
   } catch (e: any) {
     isSavingPet.value = false;

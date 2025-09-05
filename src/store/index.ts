@@ -35,7 +35,8 @@ const createBaseStoreState = (): PetMatchStore => {
 const appStore = createStore({
   state: createBaseStoreState(),
   modules: {
-    user: userModule
+    user: userModule,
+    pets: (await import('./pets')).petsModule
   },
   getters: {
     [IS_USER_AUTH]: (state: PetMatchStore): boolean => {  // tipo explícito do state

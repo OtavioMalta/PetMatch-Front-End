@@ -35,18 +35,43 @@
                 </div>
             </div>
             <div class="grid grid-cols-1 gap-3">
-                <div>
-                    <p class="font-medium">Biografia</p>
-                    <p class="text-sm">{{ userData?.customerInfo?.biography || '-' }}</p>
-                </div>
-                <div>
-                    <p class="font-medium">Telefone</p>
-                    <p class="text-sm">{{ userData?.customerInfo?.phone || '-' }}</p>
-                </div>
-                <div>
-                    <p class="font-medium">Endereço</p>
-                    <p class="text-sm">{{ formatAddress(userData?.customerInfo?.address) }}</p>
-                </div>
+                                <div v-if="userData?.customerInfo?.size">
+                                    <p class="font-medium">Tamanho</p>
+                                    <p class="text-sm">{{ sizeMap[userData.customerInfo.size] || userData.customerInfo.size }}</p>
+                                </div>
+                                <div>
+                                        <p class="font-medium">Biografia</p>
+                                        <p class="text-sm">{{ userData?.customerInfo?.biography || '-' }}</p>
+                                </div>
+                                <div>
+                                        <p class="font-medium">Telefone</p>
+                                        <p class="text-sm">{{ userData?.customerInfo?.phone || '-' }}</p>
+                                </div>
+                                <div>
+                                        <p class="font-medium">Endereço</p>
+                                        <p class="text-sm">{{ formatAddress(userData?.customerInfo?.address) }}</p>
+                                </div>
+                                <div v-if="userData?.customerInfo?.temperament">
+                                    <p class="font-medium">Temperamento</p>
+                                    <p class="text-sm">{{ temperamentMap[userData.customerInfo.temperament] || userData.customerInfo.temperament }}</p>
+                                </div>
+                                <div v-if="userData?.customerInfo?.specialCareInstructions">
+                                    <p class="font-medium">Cuidados especiais</p>
+                                    <p class="text-sm">{{ userData.customerInfo.specialCareInstructions }}</p>
+                                </div>
+                                <div v-if="userData?.customerInfo?.needs">
+                                    <p class="font-medium">Necessidades</p>
+                                    <p class="text-sm">
+                                                            <span v-if="Array.isArray(userData.customerInfo.needs)">
+                                                                {{ userData.customerInfo.needs.map((n: string) => needsMap[n] || n).join(', ') }}
+                                                            </span>
+                                        <span v-else>
+                                            <span v-for="(val, key) in userData.customerInfo.needs" :key="key">
+                                                <span v-if="typeof val === 'boolean' && val">{{ needsMap[key] || key }}, </span>
+                                            </span>
+                                        </span>
+                                    </p>
+                                </div>
             </div>
         </div>
 	</div>
@@ -54,6 +79,36 @@
 </template>
 
 <script setup lang="ts">
+const sizeMap: Record<string, string> = {
+    SMALL: 'Pequeno',
+    MEDIUM: 'Médio',
+    LARGE: 'Grande',
+};
+// Traduções para enums e necessidades
+const temperamentMap: Record<string, string> = {
+    DOCILE: 'Dócil',
+    AGGRESSIVE: 'Agressivo',
+    PLAYFUL: 'Brincalhão',
+    SHY: 'Tímido',
+    PROTECTIVE: 'Protetor',
+    INDEPENDENT: 'Independente',
+    CURIOUS: 'Curioso',
+    AFFECTIONATE: 'Afetuoso',
+};
+const needsMap: Record<string, string> = {
+    needsMedication: 'Precisa de medicação',
+    needsSpecialDiet: 'Dieta especial',
+    needsPhysicalTherapy: 'Fisioterapia',
+    needsWheelchair: 'Cadeira de rodas',
+    needsFrequentVet: 'Visitas frequentes ao veterinário',
+    needsSpecialCare: 'Cuidados especiais',
+    needsVaccination: 'Vacinação',
+    needsGrooming: 'Necessita de tosa',
+    needsTraining: 'Necessita de treinamento',
+    specialFood: 'Comida especial',
+    specialFeedingTime: 'Horário especial para alimentação',
+    needsToys: 'Precisa de brinquedos',
+};
 import HeaderComponent from '@/components/HeaderComponent.vue';
 import NavBarComponent from '@/components/NavBarComponent.vue';
 
@@ -65,6 +120,51 @@ import { useStore } from 'vuex';
 import { deleteCustomer } from '@/http/customer';
 import { onBeforeMount, ref, computed } from 'vue';
 import { useUserData } from '@/composables/useUserData';
+
+import type Pet from '@/http/pet';
+
+const pets = ref<Pet[]>([]);
+
+const getImageUrl = (img: any) => {
+    if (!img) return '';
+    // Se vier em base64, monta o src corretamente
+    if (typeof img === 'string' && !img.startsWith('http') && !img.startsWith('data:')) {
+        return 'data:image/jpeg;base64,' + img;
+    }
+    if (typeof img === 'string' && (img.startsWith('http') || img.startsWith('data:'))) return img;
+    return '';
+};
+
+const getPetsByUserId = async (userId: string): Promise<Pet[]> => {
+    const token = localStorage.getItem('token');
+    const url = `${import.meta.env.VITE_API_URL || 'https://petmatch-back-end.onrender.com'}/v1/pet/user/${userId}`;
+    const response = await fetch(url, {
+        method: 'GET',
+        headers: {
+            'Authorization': `Bearer ${token}`,
+        },
+    });
+    if (!response.ok) return [];
+    const data = await response.json();
+    // O endpoint retorna diretamente um array
+    return Array.isArray(data) ? data : [];
+};
+
+const fetchPets = async () => {
+    const userId = getUserId();
+    if (!userId) return;
+    pets.value = await getPetsByUserId(userId);
+    // Log para depuração
+    console.log('Pets carregados:', pets.value);
+};
+
+onBeforeMount(() => {
+    fetchPets();
+});
+
+const openPetDetail = (petId: string) => {
+    router.push({ name: 'pet-detail', params: { petId } });
+};
 
 const { commit, dispatch } = useStore();
 const router = useRouter();

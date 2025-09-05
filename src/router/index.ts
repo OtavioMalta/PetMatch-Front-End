@@ -65,6 +65,18 @@ const router = createRouter({
       name: "edit-profile",
       component: EditProfileView,
     },
+    {
+      path: "/pet/:petId",
+      name: "pet-detail",
+      component: (await import('@/views/PetDetailView.vue')).default,
+      props: true
+    },
+    {
+      path: "/edit-pet/:petId",
+      name: "edit-pet",
+      component: (await import('@/views/EditPetView.vue')).default,
+      props: true
+    },
   ],
 });
 
