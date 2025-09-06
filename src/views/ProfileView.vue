@@ -1,6 +1,14 @@
 <template>
     <HeaderComponent />
-	<div class="flex flex-col h-full">
+
+    <!-- Loading enquanto carrega dados do perfil -->
+    <div v-if="isProfileLoading" class="flex flex-col items-center justify-center space-y-4 py-10">
+        <div class="animate-spin rounded-full h-16 w-16 border-b-2 border-primary"></div>
+        <p class="text-lg font-semibold text-gray-600">Carregando dados do perfil...</p>
+        <p class="text-sm text-gray-500">Aguarde um momento</p>
+    </div>
+
+	<div v-else class="flex flex-col h-full">
         <div class="flex flex-row items-center justify-between px-3">
             <h2 class="text-2xl font-bold my-3">Perfil</h2>
             <div class="flex items-center gap-3">
@@ -9,9 +17,6 @@
                 </div>
                 <div class="p-2 bg-red-500 rounded-lg cursor-pointer hover:bg-red-600 transition-colors" @click="async () => await deleteProfile()" title="Excluir perfil">
                     <Trash2 class="h-5 w-5 text-white" />
-                </div>
-                <div class="p-2 bg-green-500 rounded-lg cursor-pointer hover:bg-green-600 transition-colors" @click="async () => await addPet()" title="Adicionar pet">
-                    <Plus class="h-5 w-5 text-white" />
                 </div>
                 <div class="p-2 bg-blue-400 rounded-lg cursor-pointer hover:bg-blue-500 transition-colors" @click="handleRefresh" title="Atualizar dados" :class="{ 'animate-spin': isLoading }">
                     <RefreshCw class="h-5 w-5 text-white" />
@@ -171,6 +176,10 @@ const router = useRouter();
 
 // Usa o novo sistema de cache
 const { userData, isLoading, error, refreshUserData, forceClearCache } = useUserData();
+// Loading do perfil: mostrar enquanto está carregando ou enquanto ainda não há userData após primeira montagem
+const isProfileLoading = computed(() => {
+    return isLoading.value || !userData.value;
+});
 
 // Limpa cache ao montar o componente para garantir dados frescos
 onBeforeMount(async () => {

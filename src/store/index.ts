@@ -45,7 +45,7 @@ const appStore = createStore({
     },
   },
   mutations: {
-    [SET_CREDENTIALS]: (state: PetMatchStore, payload: APICredentials | string): void => {  // tipar state e payload
+  [SET_CREDENTIALS]: (state: PetMatchStore, payload: APICredentials | string | undefined): void => {  // tipar state e payload
       state.credentials = payload;
       if (typeof payload === "string") {
         localStorage.setItem('token', payload);
@@ -84,6 +84,14 @@ const appStore = createStore({
           console.log('Cache do usuário limpo');
         } catch (error) {
           console.warn('Erro ao limpar cache do usuário:', error);
+        }
+
+        // Limpa o cache dos pets cadastrados
+        try {
+          await dispatch('pets/clearPetsCache');
+          console.log('Cache de pets limpo');
+        } catch (error) {
+          console.warn('Erro ao limpar cache de pets:', error);
         }
         
         // Força uma limpeza adicional do cache

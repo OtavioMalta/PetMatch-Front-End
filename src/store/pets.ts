@@ -1,4 +1,3 @@
-import type { Module } from 'vuex';
 import type Pet from '@/http/pet';
 
 export interface PetsState {
@@ -6,17 +5,19 @@ export interface PetsState {
   isLoading: boolean;
   error: string | null;
   lastFetched: number | null;
+  lastUserId: string | null;
 }
 
 const CACHE_DURATION = 1000 * 60 * 5; // 5 minutos
 
-export const petsModule: Module<PetsState, any> = {
+export const petsModule = {
   namespaced: true,
   state: {
     pets: [],
     isLoading: false,
     error: null,
     lastFetched: null,
+    lastUserId: null,
   },
   getters: {
   getPets(state: PetsState) {
@@ -30,7 +31,9 @@ export const petsModule: Module<PetsState, any> = {
     },
   isCacheValid(state: PetsState) {
       if (!state.lastFetched) return false;
-      return Date.now() - state.lastFetched < CACHE_DURATION;
+      const currentUserId = localStorage.getItem('userId');
+      // Cache só é válido se ainda for do mesmo usuário e não expirou
+      return state.lastUserId === currentUserId && (Date.now() - state.lastFetched < CACHE_DURATION);
     },
   },
   mutations: {
@@ -38,6 +41,7 @@ export const petsModule: Module<PetsState, any> = {
       state.pets = pets;
       state.lastFetched = Date.now();
       state.error = null;
+      state.lastUserId = localStorage.getItem('userId');
     },
   setLoading(state: PetsState, loading: boolean) {
       state.isLoading = loading;
@@ -49,15 +53,21 @@ export const petsModule: Module<PetsState, any> = {
       state.pets = [];
       state.lastFetched = null;
       state.error = null;
+      state.lastUserId = null;
     },
   },
   actions: {
   async loadPets({ commit, state, getters }: { commit: Function; state: PetsState; getters: any }, forceRefresh = false) {
       if (getters.isCacheValid && !forceRefresh) return state.pets;
+      const userId = localStorage.getItem('userId');
+      const token = localStorage.getItem('token');
+      if (!userId || !token) {
+        // Sem autenticação, limpa cache e não busca
+        commit('clearCache');
+        return [] as Pet[];
+      }
       commit('setLoading', true);
       try {
-        const userId = localStorage.getItem('userId');
-        const token = localStorage.getItem('token');
         const url = `${import.meta.env.VITE_API_URL || 'https://petmatch-back-end.onrender.com'}/v1/pet/user/${userId}`;
         const response = await fetch(url, {
           method: 'GET',

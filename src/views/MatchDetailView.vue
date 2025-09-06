@@ -77,7 +77,25 @@
             <div class="flex-1 flex flex-col justify-center">
               <p class="text-lg font-semibold">{{ matchDetail.guardianTemporary?.name || '-' }}</p>
               <p class="text-sm text-muted-foreground">{{ matchDetail.guardianTemporary?.bio || '-' }}</p>
-              <p class="text-sm text-muted-foreground">{{ matchDetail.guardianTemporary?.phone || '-' }}</p>
+              <div class="mt-1 flex items-center gap-2">
+                <button
+                  class="p-2 rounded-lg bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 disabled:pointer-events-none"
+                  :disabled="!hasPhone"
+                  @click="callGuardian"
+                  title="Ligar"
+                  aria-label="Ligar para o tutor"
+                >
+                  <Phone class="h-4 w-4" />
+                </button>
+                <a
+                  v-if="hasPhone"
+                  class="text-sm text-primary hover:underline select-text break-all"
+                  :href="`tel:${sanitizedPhone}`"
+                >
+                  {{ matchDetail.guardianTemporary?.phone }}
+                </a>
+                <span v-else class="text-sm text-muted-foreground">-</span>
+              </div>
             </div>
           </div>
         </div>
@@ -90,9 +108,9 @@
 <script setup lang="ts">
 import HeaderComponent from '@/components/HeaderComponent.vue';
 import NavBarComponent from '@/components/NavBarComponent.vue';
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { ArrowLeft } from 'lucide-vue-next';
+import { ArrowLeft, Phone } from 'lucide-vue-next';
 import { fetchMatchDetail, type MatchDetail } from '@/http/matchDetail';
 
 const speciesMap: Record<string, string> = {
@@ -153,4 +171,17 @@ const goBack = () => {
 };
 
 onMounted(loadMatchDetail);
+
+// Phone helpers
+const hasPhone = computed(() => !!matchDetail.value?.guardianTemporary?.phone);
+const sanitizedPhone = computed(() => {
+  const raw = matchDetail.value?.guardianTemporary?.phone || '';
+  return raw.replace(/[^\d+]/g, '');
+});
+
+function callGuardian() {
+  if (!hasPhone.value) return;
+  const tel = `tel:${sanitizedPhone.value}`;
+  window.location.href = tel;
+}
 </script>

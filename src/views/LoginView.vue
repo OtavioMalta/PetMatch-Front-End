@@ -60,6 +60,7 @@ const onSubmit = async (event: Event) => {
     try {
       console.log('Limpando cache antes do login...');
       await dispatch('user/clearUserCache');
+      await dispatch('pets/clearPetsCache');
       console.log('Cache limpo antes do login');
       
       // Aguarda um momento para garantir que a limpeza seja processada

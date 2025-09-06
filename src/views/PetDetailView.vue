@@ -18,7 +18,7 @@
   <div class="flex flex-col gap-4 text-base text-foreground mx-5 flex-1 overflow-y-auto">
       <div class="flex flex-col gap-2 py-2">
         <div class="flex gap-2 flex-wrap">
-          <img v-for="(photo, idx) in pet?.photos ?? []" :key="idx" :src="getImageUrl(photo)" alt="Foto do pet" class="w-20 h-20 rounded-full object-cover" />
+          <img v-for="(photo, idx) in pet?.info?.photos ?? []" :key="idx" :src="getImageUrl(photo)" alt="Foto do pet" class="w-20 h-20 rounded-full object-cover" />
         </div>
         <div>
           <p class="text-xl font-semibold">{{ pet?.name || '-' }}</p>
@@ -70,11 +70,16 @@
         </div>
         <div>
           <p class="font-medium">Necessidades</p>
-          <p class="text-sm">
-            <span v-for="(val, key) in pet?.needs ?? {}" :key="key">
-              <span v-if="typeof val === 'boolean' && val">{{ needsMap[key] || key }}, </span>
-            </span>
-          </p>
+          <div class="text-sm">
+            <template v-if="needsList.length > 0">
+              <ul class="list-disc ml-5 space-y-1">
+                <li v-for="(need, idx) in needsList" :key="idx">{{ need }}</li>
+              </ul>
+            </template>
+            <template v-else>
+              <span>-</span>
+            </template>
+          </div>
         </div>
         <div>
           <p class="font-medium">Histórico médico</p>
@@ -82,7 +87,16 @@
         </div>
         <div>
           <p class="font-medium">Condições</p>
-          <p class="text-sm">{{ pet?.info?.conditions?.length ? pet.info.conditions.map(c => conditionMap[c] || c).join(', ') : '-' }}</p>
+          <div class="text-sm">
+            <template v-if="conditionsList.length > 0">
+              <ul class="list-disc ml-5 space-y-1">
+                <li v-for="(cond, idx) in conditionsList" :key="idx">{{ cond }}</li>
+              </ul>
+            </template>
+            <template v-else>
+              <span>-</span>
+            </template>
+          </div>
         </div>
       </div>
     </div>
@@ -108,13 +122,34 @@
         Nenhum usuário encontrou este pet ainda.
       </div>
       <div v-else class="grid grid-cols-1 gap-4">
-        <div v-for="match in petMatches" :key="match.id" class="bg-card rounded-lg p-4 flex flex-col gap-2">
+  <div v-for="match in sortedPetMatches" :key="match.id" class="bg-card rounded-lg p-4 flex flex-col gap-2">
           <div class="flex gap-3">
-            <img :src="getImageUrl(match.user.photo)" alt="Foto do usuário" class="w-16 h-16 rounded-full object-cover" />
+            <div class="flex flex-col items-center">
+              <img :src="getImageUrl(match.user.photo)" alt="Foto do usuário" class="w-16 h-16 rounded-full object-cover ring-2 ring-primary" />
+              <div class="mt-1 text-[11px] sm:text-xs font-semibold px-2 py-0.5 rounded-full select-none" :style="compatibilityStyle(match.compatibility)">
+                {{ formatCompatibility(match.compatibility) }}
+              </div>
+            </div>
             <div class="flex-1 flex flex-col justify-center">
               <p class="text-lg font-semibold">{{ match.user.name }}</p>
               <p class="text-sm text-muted-foreground">{{ match.user.bio }}</p>
-              <p class="text-sm text-muted-foreground">{{ match.user.phone }}</p>
+              <div class="mt-1 flex items-center gap-2">
+                <button
+                  class="p-2 rounded-lg bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 disabled:pointer-events-none"
+                  :disabled="!match.user?.phone"
+                  @click="callUser(match.user?.phone)"
+                  title="Ligar"
+                  aria-label="Ligar para o usuário"
+                >
+                  <Phone class="h-4 w-4" />
+                </button>
+                <template v-if="match.user?.phone">
+                  <a :href="`tel:${sanitizePhone(match.user.phone)}`" class="text-sm text-primary hover:underline select-text break-all">
+                    {{ match.user.phone }}
+                  </a>
+                </template>
+                <span v-else class="text-sm text-muted-foreground">-</span>
+              </div>
             </div>
           </div>
         </div>
@@ -133,7 +168,8 @@ const sizeMap: Record<string, string> = {
 import HeaderComponent from '@/components/HeaderComponent.vue';
 import NavBarComponent from '@/components/NavBarComponent.vue';
 import { useRouter, useRoute } from 'vue-router';
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, computed } from 'vue';
+import { Phone } from 'lucide-vue-next';
 import { Edit, Trash2, ArrowLeft } from 'lucide-vue-next';
 import type Pet from '@/http/pet';
 import { fetchPetMatches, type PetMatch } from '@/http/match';
@@ -147,6 +183,8 @@ const temperamentMap: Record<string, string> = {
   PROTECTIVE: 'Protetor',
   INDEPENDENT: 'Independente',
   CURIOUS: 'Curioso',
+  AFFECTIONATE: 'Afetuoso',
+  GENTLE: 'Gentil',
 };
 const genderMap: Record<string, string> = {
   MALE: 'Macho',
@@ -154,19 +192,19 @@ const genderMap: Record<string, string> = {
 };
 const needsMap: Record<string, string> = {
   specialFood: 'Alimentação especial',
-  specialFeedingTime: 'Horários fixos de alimentação',
-  needsBackyard: 'Precisa de quintal',
-  constantPresence: 'Requer presença constante',
+  specialFeedingTime: 'Horários de alimentação',
+  needsBackyard: 'Quintal',
+  constantPresence: 'Presença constante',
   houseScreened: 'Casa telada',
-  needsBeWithOtherAnimals: 'Precisa conviver com outros animais',
-  needsBeTheOnlyAnimal: 'Deve ser o único animal',
+  needsBeWithOtherAnimals: 'Com outros animais',
+  needsBeTheOnlyAnimal: 'Único animal',
   hasSpecialCare: 'Cuidados especiais',
-  haveIllnesses: 'Possui doenças',
-  needsToBeCastrated: 'Precisa ser castrado(a)',
-  needsSpecialVeterinaryCare: 'Cuidados veterinários especiais',
-  needsWalks: 'Precisa de passeios',
-  needsToys: 'Precisa de brinquedos',
-  grooming: 'Necessita de tosa',
+  haveIllnesses: 'Doenças',
+  needsToBeCastrated: 'Castrar',
+  needsSpecialVeterinaryCare: 'Veterinário especial',
+  needsWalks: 'Passeios',
+  needsToys: 'Brinquedos',
+  grooming: 'Tosa',
 };
 const speciesMap: Record<string, string> = {
   DOG: 'Cachorro',
@@ -211,6 +249,23 @@ const route = useRoute();
 const pet = ref<Pet | null>(null);
 const petMatches = ref<PetMatch[]>([]);
 const isLoadingMatches = ref(true);
+const sortedPetMatches = computed(() => {
+  return [...petMatches.value].sort((a, b) => (b.compatibility ?? 0) - (a.compatibility ?? 0));
+});
+
+const needsList = computed(() => {
+  const n = pet.value?.needs as Record<string, any> | undefined;
+  if (!n) return [] as string[];
+  return Object.entries(n)
+    .filter(([key, val]) => typeof val === 'boolean' && val)
+    .map(([key]) => needsMap[key] || key);
+});
+
+const conditionsList = computed(() => {
+  const arr = pet.value?.info?.conditions as string[] | undefined;
+  if (!Array.isArray(arr) || arr.length === 0) return [] as string[];
+  return arr.map(c => conditionMap[c] || c);
+});
 
 const getImageUrl = (img: any) => {
   if (!img) return '';
@@ -285,4 +340,48 @@ const deletePet = async () => {
 const goBack = () => {
   router.push('/profile');
 };
+
+function sanitizePhone(phone: string) {
+  return (phone || '').replace(/[^\d+]/g, '');
+}
+
+function callUser(phone?: string) {
+  if (!phone) return;
+  window.location.href = `tel:${sanitizePhone(phone)}`;
+}
+
+function normalizeCompatibility(value?: number) {
+  if (value == null || Number.isNaN(value)) return 0;
+  let v = value;
+  // aceita 0-1 ou 0-100
+  if (v > 1) v = v / 100;
+  if (v < 0) v = 0;
+  if (v > 1) v = 1;
+  return v;
+}
+
+function formatCompatibility(value?: number) {
+  if (value == null || Number.isNaN(value)) return '--';
+  let v = value;
+  if (v <= 1) v = v * 100; // aceita escala 0-1
+  v = Math.max(0, Math.min(100, v));
+  return String(Math.round(v));
+}
+
+function compatibilityStyle(value?: number) {
+  const t = normalizeCompatibility(value);
+  // Cor base da marca #1d527e (29, 82, 126)
+  const br = 29, bg = 82, bb = 126;
+  // Mix do branco com a cor da marca conforme t (0 -> branco; 1 -> marca)
+  const r = Math.round(255 * (1 - t) + br * t);
+  const g = Math.round(255 * (1 - t) + bg * t);
+  const b = Math.round(255 * (1 - t) + bb * t);
+  const text = `rgb(${r}, ${g}, ${b})`;
+  const alpha = Math.max(0.08, 0.15 * t);
+  const bgCol = `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  return {
+    color: text,
+    backgroundColor: bgCol,
+  } as Record<string, string>;
+}
 </script>

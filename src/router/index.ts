@@ -108,6 +108,7 @@ router.beforeEach(async (to, from, next) => {
         if (store.default && store.default.dispatch) {
           console.log('Despachando limpeza de cache via router guard');
           await store.default.dispatch('user/clearUserCache');
+          await store.default.dispatch('pets/clearPetsCache');
           console.log('Cache limpo via router guard');
         }
       } catch (error) {
