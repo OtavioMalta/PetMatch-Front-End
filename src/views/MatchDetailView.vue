@@ -14,13 +14,13 @@
   <img v-for="(photo, idx) in matchDetail.photos" :key="idx" :src="getImageUrl(photo)" alt="Foto do pet" class="w-20 h-20 rounded-full object-cover" />
       </div>
       <div class="grid grid-cols-1 gap-2">
-        <div><strong>Espécie:</strong> {{ matchDetail.type.species }}</div>
+        <div><strong>Espécie:</strong> {{ speciesMap[matchDetail.type.species] || matchDetail.type.species }}</div>
         <div><strong>Raça:</strong> {{ matchDetail.type.breed }}</div>
-        <div><strong>Tamanho:</strong> {{ matchDetail.size }}</div>
+        <div><strong>Tamanho:</strong> {{ sizeMap[matchDetail.size] || matchDetail.size }}</div>
         <div><strong>Peso:</strong> {{ matchDetail.weight }} kg</div>
         <div><strong>Idade:</strong> {{ matchDetail.age.ageBetweenStart }} - {{ matchDetail.age.ageBetweenEnd }} {{ matchDetail.age.monthOrYear === 'YEAR' ? 'anos' : 'meses' }}</div>
         <div><strong>Cor:</strong> {{ matchDetail.color }}</div>
-        <div><strong>Sexo:</strong> {{ matchDetail.gender }}</div>
+        <div><strong>Sexo:</strong> {{ genderMap[matchDetail.gender] || matchDetail.gender }}</div>
         <div><strong>Compatibilidade:</strong> {{ matchDetail.compatibility }}</div>
         <div><strong>Descrição:</strong> {{ matchDetail.info.description }}</div>
       </div>

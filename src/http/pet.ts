@@ -268,41 +268,41 @@ export const updatePet = async (petId: string, pet: Pet, files: File[]): Promise
       grooming: !!pet.needs?.grooming,
       specialCareInstructions: pet.needs?.specialCareInstructions || 'string'
     },
-    info: {
-      id: pet.info?.id || '',
-      vaccinated: !!pet.info?.vaccinated,
-      neuteredSpayed: !!pet.info?.neuteredSpayed,
-      medicalHistory: pet.info?.medicalHistory || 'string',
-      temperament: mapToEnum(pet.info?.temperament) || 'FRIENDLY',
-      goodWithKids: !!pet.info?.goodWithKids,
-      goodWithPets: !!pet.info?.goodWithPets,
-      activityLevel: mapActivity(pet.info?.activityLevel) || 'SEDENTARY',
-      description: pet.info?.description || 'string',
-      adoptionStatus: pet.info?.adoptionStatus || 'PENDING',
-      conditions: pet.info?.conditions || ['NONE'],
-      city: pet.info?.city || 'string',
-      neighborhood: pet.info?.neighborhood || 'string',
-      photos: pet.info?.photos || [] // fotos antigas permanecem se não removidas
-    },
+     info: {
+       id: pet.info?.id || '',
+       vaccinated: !!pet.info?.vaccinated,
+       neuteredSpayed: !!pet.info?.neuteredSpayed,
+       medicalHistory: pet.info?.medicalHistory || 'string',
+       temperament: mapToEnum(pet.info?.temperament) || 'FRIENDLY',
+       goodWithKids: !!pet.info?.goodWithKids,
+       goodWithPets: !!pet.info?.goodWithPets,
+       activityLevel: mapActivity(pet.info?.activityLevel) || 'SEDENTARY',
+       description: pet.info?.description || 'string',
+       adoptionStatus: pet.info?.adoptionStatus || 'PENDING',
+       conditions: pet.info?.conditions || ['NONE'],
+       city: pet.info?.city || 'string',
+       neighborhood: pet.info?.neighborhood || 'string'
+       // Não incluir photos no payload de edição - elas são gerenciadas separadamente
+     },
     specialNeeds: pet.specialNeeds || ['NONE']
   };
 
-  // Monta o FormData para enviar dados e fotos juntos
-  const formData = new FormData();
-  formData.append('petData', JSON.stringify(payload));
-  if (files && files.length > 0) {
-    files.forEach((file) => {
-      formData.append('photos', file);
-    });
-  }
+  console.log('📤 Payload de atualização sendo enviado:', payload);
+  console.log('📤 Campos específicos:');
+  console.log('- Nome:', payload.name);
+  console.log('- Peso:', payload.weight);
+  console.log('- Sexo:', payload.gender);
+  console.log('- Cor:', payload.color);
+  console.log('📤 Fotos não incluídas no payload de edição (gerenciadas separadamente)');
 
+  // Envia apenas JSON para o endpoint de edição (sem fotos)
   const response = await fetch(`${apiUrl}/v1/pet/edit/${petId}`, {
     method: 'PUT',
     headers: {
+      'Content-Type': 'application/json',
       'Authorization': `Bearer ${token}`,
-      // Não definir Content-Type manualmente
     },
-    body: formData,
+    body: JSON.stringify(payload),
   });
 
   if (!response.ok) {
@@ -310,13 +310,32 @@ export const updatePet = async (petId: string, pet: Pet, files: File[]): Promise
     throw new Error(`Erro ao atualizar pet: ${response.status} ${text}`);
   }
 
-  return await response.json();
+  const result = await response.json();
+
+  // Se há fotos novas, envia separadamente para o endpoint de upload
+  if (files && files.length > 0) {
+    console.log('📤 Enviando fotos novas separadamente...');
+    try {
+      await uploadPetPhotos(petId, files);
+      console.log('📤 Fotos novas enviadas com sucesso');
+    } catch (error) {
+      console.warn('⚠️ Erro ao enviar fotos novas, mas pet foi atualizado:', error);
+    }
+  }
+
+  return result;
 };
 
 export const uploadPetPhotos = async (petId: string, files: File[], guardianId?: string): Promise<void> => {
   if (!files || files.length === 0) return;
   const token = localStorage.getItem('token');
   const apiUrl = BASE_URL || 'https://petmatch-back-end.onrender.com';
+
+  console.log('📤 Upload de fotos para pet:', petId);
+  console.log('📤 Número de fotos a enviar:', files.length);
+  files.forEach((file, index) => {
+    console.log(`📤 Foto ${index + 1}:`, file.name, file.size, 'bytes');
+  });
 
   const formData = new FormData();
   files.forEach((file) => formData.append('photos', file));
