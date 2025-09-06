@@ -77,6 +77,12 @@ const router = createRouter({
       component: (await import('@/views/EditPetView.vue')).default,
       props: true
     },
+    {
+      path: "/match/:matchId",
+      name: "match-detail",
+      component: (await import('@/views/MatchDetailView.vue')).default,
+      props: true
+    },
   ],
 });
 

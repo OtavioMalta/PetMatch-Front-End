@@ -1,6 +1,6 @@
 <template>
   <HeaderComponent />
-  <div class="flex flex-col h-full">
+  <div class="flex flex-col h-full" style="padding-bottom: 80px;">
     <div class="flex flex-row items-center justify-between px-3">
       <h2 class="text-2xl font-bold my-3">Detalhes do Pet</h2>
       <div class="flex items-center gap-3">
@@ -15,7 +15,7 @@
         </div>
       </div>
     </div>
-  <div class="flex flex-col gap-4 text-base text-foreground mx-5 flex-1">
+  <div class="flex flex-col gap-4 text-base text-foreground mx-5 flex-1 overflow-y-auto">
       <div class="flex flex-col gap-2 py-2">
         <div class="flex gap-2 flex-wrap">
           <img v-for="(photo, idx) in pet?.photos ?? []" :key="idx" :src="getImageUrl(photo)" alt="Foto do pet" class="w-20 h-20 rounded-full object-cover" />
@@ -33,7 +33,7 @@
   <!-- Id removido -->
         <div>
           <p class="font-medium">Espécie</p>
-          <p class="text-sm">{{ pet?.type?.species || '-' }}</p>
+          <p class="text-sm">{{ pet?.type?.species ? (speciesMap[pet.type.species] ?? pet.type.species) : '-' }}</p>
         </div>
         <div>
           <p class="font-medium">Raça</p>
@@ -82,13 +82,49 @@
         </div>
         <div>
           <p class="font-medium">Condições</p>
-          <p class="text-sm">{{ pet?.info?.conditions?.join(', ') || '-' }}</p>
+          <p class="text-sm">{{ pet?.info?.conditions?.length ? pet.info.conditions.map(c => conditionMap[c] || c).join(', ') : '-' }}</p>
         </div>
         <div>
           <p class="font-medium">Especialidades</p>
-          <p class="text-sm">{{ pet?.specialNeeds?.join(', ') || '-' }}</p>
+          <p class="text-sm">{{ pet?.specialNeeds?.length ? pet.specialNeeds.map(c => conditionMap[c] || c).join(', ') : '-' }}</p>
         </div>
   <!-- Matches removido devido à tipagem do Pet. Adicione novamente se o campo for incluído na interface. -->
+      </div>
+    </div>
+    <!-- Remover bloco duplicado de matchs -->
+    <!-- MANTER APENAS ESTE BLOCO ABAIXO -->
+    <div class="px-5 py-3">
+      <h3 class="text-xl font-bold mb-3">Usuários que deram match</h3>
+      <div v-if="isLoadingMatches" class="animate-pulse flex flex-col gap-3">
+        <div class="flex gap-3">
+          <div class="w-16 h-16 rounded-full bg-gray-300"></div>
+          <div class="flex-1 flex flex-col gap-1">
+            <div class="h-4 bg-gray-300 rounded w-3/4"></div>
+            <div class="h-4 bg-gray-300 rounded w-full"></div>
+          </div>
+        </div>
+        <div class="flex gap-3">
+          <div class="w-16 h-16 rounded-full bg-gray-300"></div>
+          <div class="flex-1 flex flex-col gap-1">
+            <div class="h-4 bg-gray-300 rounded w-3/4"></div>
+            <div class="h-4 bg-gray-300 rounded w-full"></div>
+          </div>
+        </div>
+      </div>
+      <div v-else-if="petMatches.length === 0" class="text-center text-sm text-muted-foreground py-5">
+        Nenhum usuário encontrou este pet ainda.
+      </div>
+      <div v-else class="grid grid-cols-1 gap-4">
+        <div v-for="match in petMatches" :key="match.id" class="bg-card rounded-lg p-4 flex flex-col gap-2">
+          <div class="flex gap-3">
+            <img :src="getImageUrl(match.user.photo)" alt="Foto do usuário" class="w-16 h-16 rounded-full object-cover" />
+            <div class="flex-1 flex flex-col justify-center">
+              <p class="text-lg font-semibold">{{ match.user.name }}</p>
+              <p class="text-sm text-muted-foreground">{{ match.user.bio }}</p>
+              <p class="text-sm text-muted-foreground">{{ match.user.phone }}</p>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -107,6 +143,7 @@ import { useRouter, useRoute } from 'vue-router';
 import { ref, onMounted } from 'vue';
 import { Edit, Trash2, ArrowLeft } from 'lucide-vue-next';
 import type Pet from '@/http/pet';
+import { fetchPetMatches, type PetMatch } from '@/http/match';
 // Função para buscar detalhes do pet
 // Traduções para enums
 const temperamentMap: Record<string, string> = {
@@ -137,10 +174,49 @@ const needsMap: Record<string, string> = {
   needsToys: 'Precisa de brinquedos',
   grooming: 'Necessita de tosa',
 };
+const speciesMap: Record<string, string> = {
+  DOG: 'Cachorro',
+  CAT: 'Gato',
+  BIRD: 'Pássaro',
+  RABBIT: 'Coelho',
+  HAMSTER: 'Hamster',
+  FISH: 'Peixe',
+  OTHER: 'Outro',
+};
+const conditionMap: Record<string, string> = {
+  NONE: 'Nenhuma',
+  BLIND: 'Cego(a)',
+  MISSING_LEG_FRONT: 'Sem pata dianteira',
+  MISSING_LEG_REAR: 'Sem pata traseira',
+  AMPUTEE: 'Amputado(a)',
+  PARAPLEGIC: 'Paraplégico(a)',
+  QUADRIPLEGIC: 'Tetraplégico(a)',
+  WHEELCHAIR_DEPENDENT: 'Depende de cadeira de rodas',
+  CHRONIC_KIDNEY_DISEASE: 'Doença renal crônica',
+  KIDNEY_FAILURE: 'Insuficiência renal',
+  KIDNEY_STONES: 'Cálculo renal',
+  URINARY_TRACT_INFECTION: 'Infecção urinária',
+  PROTEINURIA: 'Proteinúria',
+  HEART_MURMUR: 'Sopro no coração',
+  CONGESTIVE_HEART_FAILURE: 'Insuficiência cardíaca congestiva',
+  CARDIOMYOPATHY: 'Cardiomiopatia',
+  HEARTWORM_DISEASE: 'Dirofilariose',
+  HYPERTENSION: 'Hipertensão',
+  ARTHRITIS: 'Artrite',
+  DIABETES: 'Diabetes',
+  HYPOTHYROIDISM: 'Hipotireoidismo',
+  DENTAL_DISEASE: 'Doença dental',
+  INCONTINENCE: 'Incontinência',
+  DISABLED: 'Deficiência',
+  CHRONIC_ILLNESS: 'Doença crônica',
+  OTHER: 'Outra',
+};
 
 const router = useRouter();
 const route = useRoute();
 const pet = ref<Pet | null>(null);
+const petMatches = ref<PetMatch[]>([]);
+const isLoadingMatches = ref(true);
 
 const getImageUrl = (img: any) => {
   if (!img) return '';
@@ -163,6 +239,12 @@ const getImageUrl = (img: any) => {
   return '';
 };
 
+const fetchMatches = async (petId: string) => {
+  isLoadingMatches.value = true;
+  petMatches.value = await fetchPetMatches(petId);
+  isLoadingMatches.value = false;
+};
+
 const fetchPet = async () => {
   const petId = route.params.petId as string;
   if (!petId) return;
@@ -177,6 +259,7 @@ const fetchPet = async () => {
   if (!response.ok) return;
   const data = await response.json();
   pet.value = data;
+  await fetchMatches(petId);
 };
 
 onMounted(fetchPet);

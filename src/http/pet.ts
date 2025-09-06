@@ -66,6 +66,7 @@ interface Type {
 interface Age {
   ageBetweenStart: number;
   ageBetweenEnd: number;
+  monthOrYear?: string;
 }
 
 export const loadPets = async (page = 0, userId?: string): Promise<Pet[]> => {
@@ -222,19 +223,16 @@ export const updatePet = async (petId: string, pet: Pet, files: File[]): Promise
   const apiUrl = BASE_URL || 'https://petmatch-back-end.onrender.com';
 
   // Mapeia strings livres para os enums esperados pelo backend (UPPERCASE)
-  const mapToEnum = (value?: string | null) => {
-    if (!value || value.trim() === '') return '';
-    return value.toString().trim().toUpperCase();
-  };
+  const mapToEnum = (value?: string | null) => (value || '').toString().trim().toUpperCase();
   const mapActivity = (value?: string | null) => {
     const v = (value || '').toString().trim().toUpperCase();
     if (!v) return 'SEDENTARY';
     if (v === 'ACTIVE') return 'HIGH';
     if (v === 'VERY_ACTIVE') return 'HYPERACTIVE';
-    return v; // SEDENTARY, LIGHT, MODERATE, HIGH, HYPERACTIVE, NONE
+    return v;
   };
 
-  // Monta o payload conforme esperado pelo backend (apenas dados JSON)
+  // Monta o payload conforme esperado pelo backend
   const payload: any = {
     id: petId,
     name: pet.name || '',
@@ -243,26 +241,14 @@ export const updatePet = async (petId: string, pet: Pet, files: File[]): Promise
     age: {
       ageBetweenStart: pet.age?.ageBetweenStart || 0,
       ageBetweenEnd: pet.age?.ageBetweenEnd || 0,
-      monthOrYear: 'MONTH' // Campo obrigatório
+      monthOrYear: pet.age?.monthOrYear || 'MONTH'
     },
     color: pet.color || '',
     gender: mapToEnum(pet.gender) || 'MALE',
-    info: {
-      id: pet.info?.id || '',
-      vaccinated: !!pet.info?.vaccinated,
-      neuteredSpayed: !!pet.info?.neuteredSpayed,
-      medicalHistory: pet.info?.medicalHistory || 'string',
-      temperament: mapToEnum(pet.info?.temperament) || 'FRIENDLY',
-      goodWithKids: !!pet.info?.goodWithKids,
-      goodWithPets: !!pet.info?.goodWithPets,
-      activityLevel: mapActivity(pet.info?.activityLevel) || 'SEDENTARY',
-      guardianTemporary: pet.info?.guardianTemporary || { id: '' },
-      description: pet.info?.description || 'string',
-      photos: pet.info?.photos || [],
-      adoptionStatus: pet.info?.adoptionStatus || 'PENDING',
-      conditions: pet.info?.conditions || ['NONE'],
-      city: pet.info?.city || 'string',
-      neighborhood: pet.info?.neighborhood || 'string'
+    type: {
+      id: pet.type?.id || '',
+      species: mapToEnum(pet.type?.species) || 'DOG',
+      breed: pet.type?.breed || 'string'
     },
     needs: {
       id: pet.needs?.id || '',
@@ -282,23 +268,41 @@ export const updatePet = async (petId: string, pet: Pet, files: File[]): Promise
       grooming: !!pet.needs?.grooming,
       specialCareInstructions: pet.needs?.specialCareInstructions || 'string'
     },
-    type: {
-      id: pet.type?.id || '',
-      species: mapToEnum(pet.type?.species) || 'DOG',
-      breed: pet.type?.breed || 'string'
+    info: {
+      id: pet.info?.id || '',
+      vaccinated: !!pet.info?.vaccinated,
+      neuteredSpayed: !!pet.info?.neuteredSpayed,
+      medicalHistory: pet.info?.medicalHistory || 'string',
+      temperament: mapToEnum(pet.info?.temperament) || 'FRIENDLY',
+      goodWithKids: !!pet.info?.goodWithKids,
+      goodWithPets: !!pet.info?.goodWithPets,
+      activityLevel: mapActivity(pet.info?.activityLevel) || 'SEDENTARY',
+      description: pet.info?.description || 'string',
+      adoptionStatus: pet.info?.adoptionStatus || 'PENDING',
+      conditions: pet.info?.conditions || ['NONE'],
+      city: pet.info?.city || 'string',
+      neighborhood: pet.info?.neighborhood || 'string',
+      photos: pet.info?.photos || [] // fotos antigas permanecem se não removidas
     },
-    specialNeeds: pet.specialNeeds || ['NONE'],
-    score: pet.score || 0
+    specialNeeds: pet.specialNeeds || ['NONE']
   };
 
-  // Envia apenas JSON para o endpoint de edição
+  // Monta o FormData para enviar dados e fotos juntos
+  const formData = new FormData();
+  formData.append('petData', JSON.stringify(payload));
+  if (files && files.length > 0) {
+    files.forEach((file) => {
+      formData.append('photos', file);
+    });
+  }
+
   const response = await fetch(`${apiUrl}/v1/pet/edit/${petId}`, {
     method: 'PUT',
     headers: {
-      'Content-Type': 'application/json',
       'Authorization': `Bearer ${token}`,
+      // Não definir Content-Type manualmente
     },
-    body: JSON.stringify(payload),
+    body: formData,
   });
 
   if (!response.ok) {
@@ -306,20 +310,7 @@ export const updatePet = async (petId: string, pet: Pet, files: File[]): Promise
     throw new Error(`Erro ao atualizar pet: ${response.status} ${text}`);
   }
 
-  const result = await response.json();
-
-  // Se há fotos novas, envia separadamente para o endpoint de upload
-  if (files && files.length > 0) {
-    console.log('Enviando fotos separadamente...');
-    try {
-      await uploadPetPhotos(petId, files);
-      console.log('Fotos enviadas com sucesso');
-    } catch (error) {
-      console.warn('Erro ao enviar fotos, mas pet foi atualizado:', error);
-    }
-  }
-
-  return result;
+  return await response.json();
 };
 
 export const uploadPetPhotos = async (petId: string, files: File[], guardianId?: string): Promise<void> => {
