@@ -1,36 +1,85 @@
 <template>
   <HeaderComponent />
-  <div class="flex flex-col items-center w-full min-h-screen bg-gray-50">
+  <div class="flex flex-col h-full" style="padding-bottom: 120px;">
+    <div class="flex flex-row items-center justify-between px-3">
+      <h2 class="text-2xl font-bold my-3">Detalhes do Match</h2>
+      <div class="flex items-center gap-3">
+        <div class="p-2 bg-gray-500 rounded-lg cursor-pointer hover:bg-gray-600 transition-colors" @click="goBack" title="Voltar">
+          <ArrowLeft class="h-5 w-5 text-white" />
+        </div>
+      </div>
+    </div>
+    
     <div v-if="isLoading" class="flex flex-col items-center justify-center py-8">
       <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-primary mb-2"></div>
       <span class="text-sm text-muted-foreground">Carregando detalhes do match...</span>
     </div>
+    
     <div v-else-if="!matchDetail" class="text-center text-muted-foreground py-8">
       Não foi possível carregar os detalhes do match.
     </div>
-    <div v-else class="w-full max-w-2xl flex flex-col gap-6 mt-4 mb-4 px-4 py-4 bg-white rounded-lg shadow-md">
-      <h2 class="text-2xl font-bold mb-2">Pet: {{ matchDetail.name }}</h2>
-      <div class="flex gap-3 flex-wrap mb-2">
-  <img v-for="(photo, idx) in matchDetail.photos" :key="idx" :src="getImageUrl(photo)" alt="Foto do pet" class="w-20 h-20 rounded-full object-cover" />
-      </div>
-      <div class="grid grid-cols-1 gap-2">
-        <div><strong>Espécie:</strong> {{ speciesMap[matchDetail.type.species] || matchDetail.type.species }}</div>
-        <div><strong>Raça:</strong> {{ matchDetail.type.breed }}</div>
-        <div><strong>Tamanho:</strong> {{ sizeMap[matchDetail.size] || matchDetail.size }}</div>
-        <div><strong>Peso:</strong> {{ matchDetail.weight }} kg</div>
-        <div><strong>Idade:</strong> {{ matchDetail.age.ageBetweenStart }} - {{ matchDetail.age.ageBetweenEnd }} {{ matchDetail.age.monthOrYear === 'YEAR' ? 'anos' : 'meses' }}</div>
-        <div><strong>Cor:</strong> {{ matchDetail.color }}</div>
-        <div><strong>Sexo:</strong> {{ genderMap[matchDetail.gender] || matchDetail.gender }}</div>
-        <div><strong>Compatibilidade:</strong> {{ matchDetail.compatibility }}</div>
-        <div><strong>Descrição:</strong> {{ matchDetail.info.description }}</div>
-      </div>
-      <h3 class="text-xl font-bold mt-6 mb-2">Tutor Temporário</h3>
-      <div class="flex gap-3 items-center">
-        <img :src="getImageUrl(matchDetail.guardianTemporary.photo)" alt="Foto do tutor" class="w-16 h-16 rounded-full object-cover" />
+    
+    <div v-else class="flex flex-col gap-4 text-base text-foreground mx-5 flex-1 overflow-y-auto">
+      <div class="flex flex-col gap-2 py-2">
+        <div class="flex gap-2 flex-wrap">
+          <img v-for="(photo, idx) in matchDetail.photos" :key="idx" :src="getImageUrl(photo)" alt="Foto do pet" class="w-20 h-20 rounded-full object-cover" />
+        </div>
         <div>
-          <div class="font-semibold">{{ matchDetail.guardianTemporary.name }}</div>
-          <div class="text-sm text-muted-foreground">{{ matchDetail.guardianTemporary.bio }}</div>
-          <div class="text-sm text-muted-foreground">{{ matchDetail.guardianTemporary.phone }}</div>
+          <p class="text-xl font-semibold">{{ matchDetail.name || '-' }}</p>
+          <p class="text-sm text-muted-foreground">{{ matchDetail.type?.species ? (speciesMap[matchDetail.type.species] ?? matchDetail.type.species) : '-' }} - {{ matchDetail.type?.breed || '-' }}</p>
+        </div>
+      </div>
+      
+      <div class="grid grid-cols-1 gap-3">
+        <div>
+          <p class="font-medium">Descrição</p>
+          <p class="text-sm">{{ matchDetail.info?.description || '-' }}</p>
+        </div>
+        <div>
+          <p class="font-medium">Espécie</p>
+          <p class="text-sm">{{ matchDetail.type?.species ? (speciesMap[matchDetail.type.species] ?? matchDetail.type.species) : '-' }}</p>
+        </div>
+        <div>
+          <p class="font-medium">Raça</p>
+          <p class="text-sm">{{ matchDetail.type?.breed || '-' }}</p>
+        </div>
+        <div>
+          <p class="font-medium">Tamanho</p>
+          <p class="text-sm">{{ matchDetail.size ? (sizeMap[matchDetail.size] ?? matchDetail.size) : '-' }}</p>
+        </div>
+        <div>
+          <p class="font-medium">Peso</p>
+          <p class="text-sm">{{ matchDetail.weight || '-' }} kg</p>
+        </div>
+        <div>
+          <p class="font-medium">Idade</p>
+          <p class="text-sm">{{ matchDetail.age?.ageBetweenStart || '-' }} - {{ matchDetail.age?.ageBetweenEnd || '-' }} {{ matchDetail.age && 'monthOrYear' in matchDetail.age && matchDetail.age.monthOrYear === 'YEAR' ? 'anos' : 'meses' }}</p>
+        </div>
+        <div>
+          <p class="font-medium">Cor</p>
+          <p class="text-sm">{{ matchDetail.color || '-' }}</p>
+        </div>
+        <div>
+          <p class="font-medium">Sexo</p>
+          <p class="text-sm">{{ matchDetail.gender ? (genderMap[matchDetail.gender as string] ?? matchDetail.gender) : '-' }}</p>
+        </div>
+        <div>
+          <p class="font-medium">Compatibilidade</p>
+          <p class="text-sm">{{ matchDetail.compatibility || '-' }}</p>
+        </div>
+      </div>
+      
+      <div class="px-0 py-3">
+        <h3 class="text-xl font-bold mb-3">Tutor Temporário</h3>
+        <div class="bg-card rounded-lg p-4 flex flex-col gap-2">
+          <div class="flex gap-3">
+            <img :src="getImageUrl(matchDetail.guardianTemporary?.photo)" alt="Foto do tutor" class="w-16 h-16 rounded-full object-cover" />
+            <div class="flex-1 flex flex-col justify-center">
+              <p class="text-lg font-semibold">{{ matchDetail.guardianTemporary?.name || '-' }}</p>
+              <p class="text-sm text-muted-foreground">{{ matchDetail.guardianTemporary?.bio || '-' }}</p>
+              <p class="text-sm text-muted-foreground">{{ matchDetail.guardianTemporary?.phone || '-' }}</p>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -42,7 +91,8 @@
 import HeaderComponent from '@/components/HeaderComponent.vue';
 import NavBarComponent from '@/components/NavBarComponent.vue';
 import { ref, onMounted } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
+import { ArrowLeft } from 'lucide-vue-next';
 import { fetchMatchDetail, type MatchDetail } from '@/http/matchDetail';
 
 const speciesMap: Record<string, string> = {
@@ -65,6 +115,7 @@ const genderMap: Record<string, string> = {
 };
 
 const route = useRoute();
+const router = useRouter();
 const matchDetail = ref<MatchDetail | null>(null);
 const isLoading = ref(true);
 
@@ -96,6 +147,10 @@ async function loadMatchDetail() {
   }
   isLoading.value = false;
 }
+
+const goBack = () => {
+  router.go(-1); // Volta para a página anterior
+};
 
 onMounted(loadMatchDetail);
 </script>

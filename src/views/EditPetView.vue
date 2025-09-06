@@ -802,6 +802,8 @@ const handleSubmit = async () => {
     console.log('- Peso:', payload.weight);
     console.log('- Sexo:', payload.gender);
     console.log('- Cor:', payload.color);
+    console.log('- Fotos existentes no payload:', payload.info?.photos?.length || 0);
+    console.log('- Fotos existentes detalhadas:', payload.info?.photos);
     
     // Busca o email do usuário no backend e inclui no guardianTemporary.customer
     const uid = pet.value.info.guardianTemporary?.id || getUserId();
@@ -820,8 +822,8 @@ const handleSubmit = async () => {
       }
     }
 
-    // Envia apenas as fotos novas (selectedFiles), as existentes já estão no backend
-    await updatePet(pet.value.id, payload, selectedFiles.value);
+    // Envia as fotos novas e informações sobre fotos removidas
+    await updatePet(pet.value.id, payload, selectedFiles.value, removedExistingPhotos.value);
     isSavingPet.value = false;
     showSuccessMessage.value = true;
     
@@ -875,18 +877,33 @@ const updateSpecialNeeds = (value: string, checked: any) => {
   }
 };
 
+// Lista para rastrear fotos existentes removidas (índices originais)
+const removedExistingPhotos = ref<number[]>([]);
+
 const removePhoto = (index: number) => {
-  // Remove da lista de previews
-  photoPreviews.value.splice(index, 1);
-  
-  // Se a foto removida era uma nova foto (não existente), remove também dos selectedFiles
-  // As fotos existentes não estão em selectedFiles, apenas as novas
+  // Se a foto removida era uma foto existente, adiciona à lista de removidas
   const existingPhotoCount = pet.value?.info?.photos?.length || 0;
-  if (index >= existingPhotoCount) {
+  if (index < existingPhotoCount) {
+    // É uma foto existente, calcula o índice original
+    // O índice original é o índice atual + quantas fotos existentes já foram removidas
+    const alreadyRemovedCount = removedExistingPhotos.value.length;
+    const originalIndex = index + alreadyRemovedCount;
+    
+    removedExistingPhotos.value.push(originalIndex);
+    console.log('📤 Foto existente removida:');
+    console.log('  - Índice atual:', index);
+    console.log('  - Fotos já removidas:', alreadyRemovedCount);
+    console.log('  - Índice original:', originalIndex);
+    console.log('  - Lista de removidas:', removedExistingPhotos.value);
+  } else {
     // É uma foto nova, remove dos selectedFiles
     const newPhotoIndex = index - existingPhotoCount;
     selectedFiles.value.splice(newPhotoIndex, 1);
+    console.log('📤 Foto nova removida, índice:', newPhotoIndex);
   }
+  
+  // Remove da lista de previews
+  photoPreviews.value.splice(index, 1);
 };
 
 onMounted(() => {

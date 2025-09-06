@@ -48,13 +48,14 @@
               </p>
             </div>
             <button
-              class="border-2 rounded-2xl border-gray-400 hover:border-gray-600 transition-colors"
+              class="border-2 rounded-2xl border-gray-400 hover:border-gray-600 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center touch-manipulation"
               @touchstart="onDetailToggle"
               @click="onDetailToggle"
               @mousedown.stop
+              :class="{ 'active:scale-95': true }"
             >
-              <ArrowUp class="bg-gray-600 rounded-full p-1 text-white" v-if="!showDetailedPetInformations"/>
-              <ArrowDown class="bg-gray-600 rounded-full p-1 text-white" v-else/>
+              <ArrowUp class="bg-gray-600 rounded-full p-1 text-white w-6 h-6" v-if="!showDetailedPetInformations"/>
+              <ArrowDown class="bg-gray-600 rounded-full p-1 text-white w-6 h-6" v-else/>
             </button>
           </div>
         </div>
@@ -302,13 +303,20 @@ const toggleDetailedPetInformation = () => {
 // Controle para evitar clique duplo (touch dispara click depois)
 const ignoreNextClick = ref(false);
 const onDetailToggle = (e: Event) => {
+  // Previne execução dupla em dispositivos touch
   if (ignoreNextClick.value && e.type === 'click') {
     ignoreNextClick.value = false;
     return;
   }
+  
   e.stopPropagation();
   e.preventDefault();
-  toggleDetailedPetInformation();
+  
+  // Adiciona um pequeno delay para melhorar a responsividade em mobile
+  setTimeout(() => {
+    toggleDetailedPetInformation();
+  }, 50);
+  
   if (e.type === 'touchstart') {
     ignoreNextClick.value = true;
   }

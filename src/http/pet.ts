@@ -218,7 +218,7 @@ export const createPet = async (pet: Pet, files: File[]): Promise<Pet> => {
   return await response.json();
 };
 
-export const updatePet = async (petId: string, pet: Pet, files: File[]): Promise<Pet> => {
+export const updatePet = async (petId: string, pet: Pet, files: File[], removedPhotoIndices: number[] = []): Promise<Pet> => {
   const token = localStorage.getItem('token');
   const apiUrl = BASE_URL || 'https://petmatch-back-end.onrender.com';
 
@@ -232,7 +232,41 @@ export const updatePet = async (petId: string, pet: Pet, files: File[]): Promise
     return v;
   };
 
-  // Monta o payload conforme esperado pelo backend
+  // Processa fotos novas para base64
+  const processNewPhotos = async (files: File[]) => {
+    if (!files || files.length === 0) return { base64: [], names: [] };
+    
+    const base64Photos: string[] = [];
+    const photoNames: string[] = [];
+    
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      try {
+        const base64 = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const result = reader.result as string;
+            resolve(result); // Mantém o prefixo data:image/...;base64,
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+        
+        base64Photos.push(base64);
+        photoNames.push(file.name);
+        console.log(`📤 Foto nova ${i} convertida para base64:`, base64.substring(0, 50) + '...');
+      } catch (error) {
+        console.error(`📤 Erro ao converter foto nova ${i} para base64:`, error);
+      }
+    }
+    
+    return { base64: base64Photos, names: photoNames };
+  };
+
+  // Processa fotos novas para base64
+  const newPhotosData = await processNewPhotos(files);
+
+  // Monta o payload usando o novo comportamento JSON com photoManagement
   const payload: any = {
     id: petId,
     name: pet.name || '',
@@ -268,34 +302,52 @@ export const updatePet = async (petId: string, pet: Pet, files: File[]): Promise
       grooming: !!pet.needs?.grooming,
       specialCareInstructions: pet.needs?.specialCareInstructions || 'string'
     },
-     info: {
-       id: pet.info?.id || '',
-       vaccinated: !!pet.info?.vaccinated,
-       neuteredSpayed: !!pet.info?.neuteredSpayed,
-       medicalHistory: pet.info?.medicalHistory || 'string',
-       temperament: mapToEnum(pet.info?.temperament) || 'FRIENDLY',
-       goodWithKids: !!pet.info?.goodWithKids,
-       goodWithPets: !!pet.info?.goodWithPets,
-       activityLevel: mapActivity(pet.info?.activityLevel) || 'SEDENTARY',
-       description: pet.info?.description || 'string',
-       adoptionStatus: pet.info?.adoptionStatus || 'PENDING',
-       conditions: pet.info?.conditions || ['NONE'],
-       city: pet.info?.city || 'string',
-       neighborhood: pet.info?.neighborhood || 'string'
-       // Não incluir photos no payload de edição - elas são gerenciadas separadamente
-     },
+    info: {
+      id: pet.info?.id || '',
+      vaccinated: !!pet.info?.vaccinated,
+      neuteredSpayed: !!pet.info?.neuteredSpayed,
+      medicalHistory: pet.info?.medicalHistory || 'string',
+      temperament: mapToEnum(pet.info?.temperament) || 'FRIENDLY',
+      goodWithKids: !!pet.info?.goodWithKids,
+      goodWithPets: !!pet.info?.goodWithPets,
+      activityLevel: mapActivity(pet.info?.activityLevel) || 'SEDENTARY',
+      description: pet.info?.description || 'string',
+      adoptionStatus: pet.info?.adoptionStatus || 'PENDING',
+      conditions: pet.info?.conditions || ['NONE'],
+      city: pet.info?.city || 'string',
+      neighborhood: pet.info?.neighborhood || 'string'
+    },
     specialNeeds: pet.specialNeeds || ['NONE']
   };
 
-  console.log('📤 Payload de atualização sendo enviado:', payload);
+  // Adiciona photoManagement se há fotos novas ou removidas
+  if (newPhotosData.base64.length > 0 || removedPhotoIndices.length > 0) {
+    payload.photoManagement = {};
+    
+    // Adiciona fotos novas se houver
+    if (newPhotosData.base64.length > 0) {
+      payload.photoManagement.newPhotosBase64 = newPhotosData.base64;
+      payload.photoManagement.newPhotosBase64Names = newPhotosData.names;
+    }
+    
+    // Adiciona fotos removidas se houver
+    if (removedPhotoIndices.length > 0) {
+      payload.photoManagement.deleteExistingPhotos = removedPhotoIndices;
+    }
+  }
+
+  console.log('📤 Payload de atualização sendo enviado (JSON com photoManagement):', payload);
   console.log('📤 Campos específicos:');
   console.log('- Nome:', payload.name);
   console.log('- Peso:', payload.weight);
   console.log('- Sexo:', payload.gender);
   console.log('- Cor:', payload.color);
-  console.log('📤 Fotos não incluídas no payload de edição (gerenciadas separadamente)');
+  console.log('- Fotos novas:', newPhotosData.base64.length);
+  console.log('- Fotos existentes originais:', pet.info?.photos?.length || 0);
+  console.log('- Fotos removidas (índices):', removedPhotoIndices);
+  console.log('- photoManagement:', payload.photoManagement);
 
-  // Envia apenas JSON para o endpoint de edição (sem fotos)
+  // Usa application/json com o novo comportamento photoManagement
   const response = await fetch(`${apiUrl}/v1/pet/edit/${petId}`, {
     method: 'PUT',
     headers: {
@@ -311,18 +363,9 @@ export const updatePet = async (petId: string, pet: Pet, files: File[]): Promise
   }
 
   const result = await response.json();
-
-  // Se há fotos novas, envia separadamente para o endpoint de upload
-  if (files && files.length > 0) {
-    console.log('📤 Enviando fotos novas separadamente...');
-    try {
-      await uploadPetPhotos(petId, files);
-      console.log('📤 Fotos novas enviadas com sucesso');
-    } catch (error) {
-      console.warn('⚠️ Erro ao enviar fotos novas, mas pet foi atualizado:', error);
-    }
-  }
-
+  console.log('📤 Pet atualizado com sucesso:', result);
+  console.log('📤 Fotos no resultado:', result.info?.photos?.length || 0);
+  
   return result;
 };
 

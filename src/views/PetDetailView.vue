@@ -1,6 +1,6 @@
 <template>
   <HeaderComponent />
-  <div class="flex flex-col h-full" style="padding-bottom: 80px;">
+  <div class="flex flex-col h-full" style="padding-bottom: 120px;">
     <div class="flex flex-row items-center justify-between px-3">
       <h2 class="text-2xl font-bold my-3">Detalhes do Pet</h2>
       <div class="flex items-center gap-3">
@@ -22,7 +22,7 @@
         </div>
         <div>
           <p class="text-xl font-semibold">{{ pet?.name || '-' }}</p>
-          <p class="text-sm text-muted-foreground">{{ pet?.type?.species || '-' }} - {{ pet?.type?.breed || '-' }}</p>
+          <p class="text-sm text-muted-foreground">{{ pet?.type?.species ? (speciesMap[pet.type.species] ?? pet.type.species) : '-' }} - {{ pet?.type?.breed || '-' }}</p>
         </div>
       </div>
       <div class="grid grid-cols-1 gap-3">
@@ -84,15 +84,8 @@
           <p class="font-medium">Condições</p>
           <p class="text-sm">{{ pet?.info?.conditions?.length ? pet.info.conditions.map(c => conditionMap[c] || c).join(', ') : '-' }}</p>
         </div>
-        <div>
-          <p class="font-medium">Especialidades</p>
-          <p class="text-sm">{{ pet?.specialNeeds?.length ? pet.specialNeeds.map(c => conditionMap[c] || c).join(', ') : '-' }}</p>
-        </div>
-  <!-- Matches removido devido à tipagem do Pet. Adicione novamente se o campo for incluído na interface. -->
       </div>
     </div>
-    <!-- Remover bloco duplicado de matchs -->
-    <!-- MANTER APENAS ESTE BLOCO ABAIXO -->
     <div class="px-5 py-3">
       <h3 class="text-xl font-bold mb-3">Usuários que deram match</h3>
       <div v-if="isLoadingMatches" class="animate-pulse flex flex-col gap-3">
