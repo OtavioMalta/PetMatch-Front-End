@@ -68,19 +68,19 @@ const router = createRouter({
     {
       path: "/pet/:petId",
       name: "pet-detail",
-      component: (await import('@/views/PetDetailView.vue')).default,
+      component: () => import('@/views/PetDetailView.vue'),
       props: true
     },
     {
       path: "/edit-pet/:petId",
       name: "edit-pet",
-      component: (await import('@/views/EditPetView.vue')).default,
+      component: () => import('@/views/EditPetView.vue'),
       props: true
     },
     {
       path: "/match/:matchId",
       name: "match-detail",
-      component: (await import('@/views/MatchDetailView.vue')).default,
+      component: () => import('@/views/MatchDetailView.vue'),
       props: true
     },
   ],

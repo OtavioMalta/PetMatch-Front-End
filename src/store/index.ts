@@ -6,6 +6,7 @@ import {
 import { createStore } from "vuex";
 import type { Store } from "vuex/types/index.js";
 import { userModule } from "./user";
+import { petsModule } from "./pets";
 
 export const AUTHENTICATE = "AUTHENTICATE";
 export const STORED_CREDENTIALS = "CREDENTIALS";
@@ -36,7 +37,7 @@ const appStore = createStore({
   state: createBaseStoreState(),
   modules: {
     user: userModule,
-    pets: (await import('./pets')).petsModule
+    pets: petsModule
   },
   getters: {
     [IS_USER_AUTH]: (state: PetMatchStore): boolean => {  // tipo explícito do state
