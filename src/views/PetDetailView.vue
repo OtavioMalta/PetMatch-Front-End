@@ -1,6 +1,8 @@
 <template>
   <HeaderComponent />
   <div class="flex flex-col h-full" style="padding-bottom: 120px;">
+    <!-- ...existing code... -->
+  </div>
     <div class="flex flex-row items-center justify-between px-3">
       <h2 class="text-2xl font-bold my-3">Detalhes do Pet</h2>
       <div class="flex items-center gap-3">
@@ -15,7 +17,15 @@
         </div>
       </div>
     </div>
-  <div class="flex flex-col gap-4 text-base text-foreground mx-5 flex-1 overflow-y-auto">
+
+    <!-- Loading indicator for pet details -->
+    <div v-if="isLoading" class="flex flex-col items-center justify-center py-8">
+      <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-primary mb-2"></div>
+      <span class="text-sm text-muted-foreground">Carregando detalhes do pet...</span>
+    </div>
+
+    <div v-else class="flex flex-col gap-4 text-base text-foreground mx-5 flex-1 overflow-y-auto">
+      <!-- ...existing code... -->
       <div class="flex flex-col gap-2 py-2">
         <div class="flex gap-2 flex-wrap">
           <img v-for="(photo, idx) in pet?.info?.photos ?? []" :key="idx" :src="getImageUrl(photo)" alt="Foto do pet" class="w-20 h-20 rounded-full object-cover" />
@@ -30,7 +40,7 @@
           <p class="font-medium">Descrição</p>
           <p class="text-sm">{{ pet?.info?.description || '-' }}</p>
         </div>
-  <!-- Id removido -->
+        <!-- ...existing code... -->
         <div>
           <p class="font-medium">Espécie</p>
           <p class="text-sm">{{ pet?.type?.species ? (speciesMap[pet.type.species] ?? pet.type.species) : '-' }}</p>
@@ -63,7 +73,7 @@
           <p class="font-medium">Temperamento</p>
           <p class="text-sm">{{ pet?.info?.temperament ? (temperamentMap[pet.info.temperament as string] ?? pet.info.temperament) : '-' }}</p>
         </div>
-  <!-- Status de adoção removido -->
+        <!-- ...existing code... -->
         <div>
           <p class="font-medium">Cuidados especiais</p>
           <p class="text-sm">{{ pet?.needs?.specialCareInstructions || '-' }}</p>
@@ -83,7 +93,9 @@
         </div>
         <div>
           <p class="font-medium">Histórico médico</p>
-          <p class="text-sm">{{ pet?.info?.medicalHistory || '-' }}</p>
+          <p class="text-sm">
+            {{ (!pet?.info?.medicalHistory || pet?.info?.medicalHistory === 'string') ? 'Nenhum' : pet?.info?.medicalHistory }}
+          </p>
         </div>
         <div>
           <p class="font-medium">Condições</p>
@@ -99,64 +111,65 @@
           </div>
         </div>
       </div>
-    </div>
-    <div class="px-5 py-3">
-      <h3 class="text-xl font-bold mb-3">Usuários que deram match</h3>
-      <div v-if="isLoadingMatches" class="animate-pulse flex flex-col gap-3">
-        <div class="flex gap-3">
-          <div class="w-16 h-16 rounded-full bg-gray-300"></div>
-          <div class="flex-1 flex flex-col gap-1">
-            <div class="h-4 bg-gray-300 rounded w-3/4"></div>
-            <div class="h-4 bg-gray-300 rounded w-full"></div>
-          </div>
-        </div>
-        <div class="flex gap-3">
-          <div class="w-16 h-16 rounded-full bg-gray-300"></div>
-          <div class="flex-1 flex flex-col gap-1">
-            <div class="h-4 bg-gray-300 rounded w-3/4"></div>
-            <div class="h-4 bg-gray-300 rounded w-full"></div>
-          </div>
-        </div>
-      </div>
-      <div v-else-if="petMatches.length === 0" class="text-center text-sm text-muted-foreground py-5">
-        Nenhum usuário encontrou este pet ainda.
-      </div>
-    <div v-else class="grid grid-cols-1 gap-4">
-  <div v-for="match in sortedPetMatches" :key="match.id" class="bg-primary text-white rounded-lg p-4 flex flex-col gap-2">
+      <!-- ...existing code... -->
+      <div class="px-5 py-3">
+        <h3 class="text-xl font-bold mb-3">Usuários que deram match</h3>
+        <div v-if="isLoadingMatches" class="animate-pulse flex flex-col gap-3">
           <div class="flex gap-3">
-            <div class="flex flex-col items-center">
-              <img :src="getImageUrl(match.user.photo)" alt="Foto do usuário" class="w-16 h-16 rounded-full object-cover ring-2 ring-white/70" />
-        <div class="mt-1 text-[11px] sm:text-xs font-semibold px-2 py-0.5 rounded-full select-none bg-white text-primary">
-                {{ formatCompatibility(match.compatibility) }}
-              </div>
+            <div class="w-16 h-16 rounded-full bg-gray-300"></div>
+            <div class="flex-1 flex flex-col gap-1">
+              <div class="h-4 bg-gray-300 rounded w-3/4"></div>
+              <div class="h-4 bg-gray-300 rounded w-full"></div>
             </div>
-            <div class="flex-1 flex flex-col justify-center">
-              <p class="text-lg font-semibold">{{ match.user.name }}</p>
-        <p class="text-sm text-white/90">{{ match.user.bio }}</p>
-              <div class="mt-1 flex items-center gap-2">
-                <button
-                  class="p-2 rounded-lg bg-white text-primary hover:bg-white/90 disabled:opacity-50 disabled:pointer-events-none"
-                  :disabled="!match.user?.phone"
-                  @click="callUser(match.user?.phone)"
-                  title="Ligar"
-                  aria-label="Ligar para o usuário"
-                >
-                  <Phone class="h-4 w-4" />
-                </button>
-                <template v-if="match.user?.phone">
-          <a :href="`tel:${sanitizePhone(match.user.phone)}`" class="text-sm text-white hover:underline select-text break-all">
-                    {{ match.user.phone }}
-                  </a>
-                </template>
-                <span v-else class="text-sm text-white/70">-</span>
+          </div>
+          <div class="flex gap-3">
+            <div class="w-16 h-16 rounded-full bg-gray-300"></div>
+            <div class="flex-1 flex flex-col gap-1">
+              <div class="h-4 bg-gray-300 rounded w-3/4"></div>
+              <div class="h-4 bg-gray-300 rounded w-full"></div>
+            </div>
+          </div>
+        </div>
+        <div v-else-if="petMatches.length === 0" class="text-center text-sm text-muted-foreground py-5">
+          Nenhum usuário encontrou este pet ainda.
+        </div>
+        <div v-else class="grid grid-cols-1 gap-4">
+          <!-- ...existing code... -->
+          <div v-for="match in sortedPetMatches" :key="match.id" class="bg-primary text-white rounded-lg p-4 flex flex-col gap-2">
+            <div class="flex gap-3">
+              <div class="flex flex-col items-center">
+                <img :src="getImageUrl(match.user.photo)" alt="Foto do usuário" class="w-16 h-16 rounded-full object-cover ring-2 ring-white/70" />
+                <div class="mt-1 text-[11px] sm:text-xs font-semibold px-2 py-0.5 rounded-full select-none bg-white text-primary">
+                  {{ formatCompatibility(match.compatibility) }}
+                </div>
+              </div>
+              <div class="flex-1 flex flex-col justify-center">
+                <p class="text-lg font-semibold">{{ match.user.name }}</p>
+                <p class="text-sm text-white/90">{{ match.user.bio }}</p>
+                <div class="mt-1 flex items-center gap-2">
+                  <button
+                    class="p-2 rounded-lg bg-white text-primary hover:bg-white/90 disabled:opacity-50 disabled:pointer-events-none"
+                    :disabled="!match.user?.phone"
+                    @click="callUser(match.user?.phone)"
+                    title="Ligar"
+                    aria-label="Ligar para o usuário"
+                  >
+                    <Phone class="h-4 w-4" />
+                  </button>
+                  <template v-if="match.user?.phone">
+                    <a :href="`tel:${sanitizePhone(match.user.phone)}`" class="text-sm text-white hover:underline select-text break-all">
+                      {{ match.user.phone }}
+                    </a>
+                  </template>
+                  <span v-else class="text-sm text-white/70">-</span>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </div>
     </div>
-  </div>
-  <NavBarComponent />
+    <NavBarComponent />
 </template>
 
 <script setup lang="ts">
@@ -248,6 +261,7 @@ const router = useRouter();
 const route = useRoute();
 const pet = ref<Pet | null>(null);
 const petMatches = ref<PetMatch[]>([]);
+const isLoading = ref(true);
 const isLoadingMatches = ref(true);
 const sortedPetMatches = computed(() => {
   return [...petMatches.value].sort((a, b) => (b.compatibility ?? 0) - (a.compatibility ?? 0));
@@ -295,8 +309,12 @@ const fetchMatches = async (petId: string) => {
 };
 
 const fetchPet = async () => {
+  isLoading.value = true;
   const petId = route.params.petId as string;
-  if (!petId) return;
+  if (!petId) {
+    isLoading.value = false;
+    return;
+  }
   const token = localStorage.getItem('token');
   const url = `${import.meta.env.VITE_API_URL || 'https://petmatch-back-end.onrender.com'}/v1/pet/detail/${petId}`;
   const response = await fetch(url, {
@@ -305,10 +323,14 @@ const fetchPet = async () => {
       'Authorization': `Bearer ${token}`,
     },
   });
-  if (!response.ok) return;
+  if (!response.ok) {
+    isLoading.value = false;
+    return;
+  }
   const data = await response.json();
   pet.value = data;
   await fetchMatches(petId);
+  isLoading.value = false;
 };
 
 onMounted(fetchPet);
