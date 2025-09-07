@@ -21,7 +21,7 @@
       
       <!-- Pet Card Content -->
       <div v-else-if="currentPet"
-        class="relative w-full max-w-xs md:max-w-sm lg:max-w-md xl:max-w-lg h-auto aspect-[4/5] px-1 bg-white rounded-lg shadow-lg overflow-hidden flex flex-col items-center touch-none select-none"
+        class="relative w-full max-w-xs md:max-w-sm lg:max-w-md xl:max-w-lg h-auto aspect-[4/5] px-1 bg-transparent rounded-lg shadow-lg overflow-hidden flex flex-col items-center touch-none select-none"
         :style="cardStyle" @mousedown="startDrag" @mousemove="onDrag" @mouseup="endDrag" @mouseleave="endDrag"
         @touchstart="startDrag" @touchmove="onDrag" @touchend="endDrag" @click="nextImage">
         <!-- Progress Bars -->
@@ -36,14 +36,14 @@
         <!-- Pet Image -->
         <img v-if="currentPet?.info?.photos?.length" :src="getImageUrl(currentPet.info.photos[currentImageIndex])" alt="Pet" class="w-full h-full object-cover pointer-events-none" />
 
-        <!-- Pet Name and Description with white background -->
-        <div class="absolute bottom-0 left-0 right-0 bg-white/95 backdrop-blur-sm p-3 rounded-t-lg">
+    <!-- Pet Name and Description on primary background -->
+    <div class="absolute bottom-0 left-0 right-0 bg-primary p-3 rounded-t-lg">
           <div class="flex flex-row items-start justify-between">
             <div class="flex-1 pr-3">
-              <h3 class="text-xl font-bold text-gray-800 mb-1">
+      <h3 class="text-xl font-bold text-white mb-1">
                 {{ currentPet?.name || '' }}
               </h3>
-              <p v-if="currentPet?.info?.description" class="text-xs text-gray-600 line-clamp-2">
+      <p v-if="currentPet?.info?.description" class="text-xs text-white/90 line-clamp-2">
                 {{ currentPet.info.description }}
               </p>
             </div>
@@ -87,42 +87,40 @@
 
     <!-- Informações detalhadas do pet -->
     <div v-if="!isLoading && currentPet && showDetailedPetInformations" class="mx-4 mb-4">
-      <div class="bg-primary/20 p-2 rounded-sm my-3">
-        <h4 class="font-bold text-lg">Informações básicas</h4>
-        <p><span class="font-bold">Tamanho: </span>{{ formatSize(currentPet?.size) }}</p>
-        <p><span class="font-bold">Peso: </span>{{ currentPet?.weight }} Kg</p>
-        <p><span class="font-bold">Gênero: </span>{{ formatGender(currentPet?.gender) }}</p>
-        <p><span class="font-bold">Cor: </span>{{ currentPet?.color }}</p>
+      <div class="bg-primary p-2 rounded-sm my-3">
+        <h4 class="font-bold text-lg text-white">Informações básicas</h4>
+  <p><span class="font-bold text-white/90">Tamanho: </span><span class="text-white/90">{{ formatSize(currentPet?.size) }}</span></p>
+  <p><span class="font-bold text-white/90">Peso: </span><span class="text-white/90">{{ currentPet?.weight }} Kg</span></p>
+  <p><span class="font-bold text-white/90">Gênero: </span><span class="text-white/90">{{ formatGender(currentPet?.gender) }}</span></p>
+  <p><span class="font-bold text-white/90">Cor: </span><span class="text-white/90">{{ currentPet?.color }}</span></p>
       </div>
 
-      <div class="bg-primary/20 p-2 rounded-sm my-3">
-        <h4 class="font-bold text-lg">Descrição</h4>
-        <p>{{ currentPet?.info?.description }}</p>
+  <div class="bg-primary p-2 rounded-sm my-3">
+        <h4 class="font-bold text-lg text-white">Descrição</h4>
+        <p class="text-white/90">{{ currentPet?.info?.description }}</p>
       </div>
 
-      <div class="bg-primary/20 p-2 rounded-sm my-3">
-        <h4 class="font-bold text-lg">Informações Médicas e comportamentais</h4>
-        <p><span class="font-bold">Histórico médico: </span>{{ currentPet?.info?.medicalHistory || 'Não informado' }}</p>
-        <p><span class="font-bold">Vacinado: </span>{{ formatBoolean(currentPet?.info?.vaccinated) }}</p>
-        <p><span class="font-bold">Castrado: </span>{{ formatBoolean(currentPet?.info?.neuteredSpayed) }}</p>
-        <p><span class="font-bold">Temperamento: </span>{{ formatTemperament(currentPet?.info?.temperament) }}</p>
-        <p><span class="font-bold">Bom com crianças: </span>{{ formatBoolean(currentPet?.info?.goodWithKids) }}</p>
-        <p><span class="font-bold">Bom com pets: </span>{{ formatBoolean(currentPet?.info?.goodWithPets) }}</p>
-        <p><span class="font-bold">Nível de atividade: </span>{{ formatActivityLevel(currentPet?.info?.activityLevel) }}</p>
+  <div class="bg-primary p-2 rounded-sm my-3">
+        <h4 class="font-bold text-lg text-white">Informações Médicas e comportamentais</h4>
+  <p><span class="font-bold text-white/90">Histórico médico: </span><span class="text-white/90">{{ currentPet?.info?.medicalHistory || 'Não informado' }}</span></p>
+  <p><span class="font-bold text-white/90">Vacinado: </span><span class="text-white/90">{{ formatBoolean(currentPet?.info?.vaccinated) }}</span></p>
+  <p><span class="font-bold text-white/90">Castrado: </span><span class="text-white/90">{{ formatBoolean(currentPet?.info?.neuteredSpayed) }}</span></p>
+  <p><span class="font-bold text-white/90">Temperamento: </span><span class="text-white/90">{{ formatTemperament(currentPet?.info?.temperament) }}</span></p>
+  <p><span class="font-bold text-white/90">Bom com crianças: </span><span class="text-white/90">{{ formatBoolean(currentPet?.info?.goodWithKids) }}</span></p>
+  <p><span class="font-bold text-white/90">Bom com pets: </span><span class="text-white/90">{{ formatBoolean(currentPet?.info?.goodWithPets) }}</span></p>
+  <p><span class="font-bold text-white/90">Nível de atividade: </span><span class="text-white/90">{{ formatActivityLevel(currentPet?.info?.activityLevel) }}</span></p>
       </div>
 
-      <div class="bg-primary/20 p-2 rounded-sm my-3">
-        <h4 class="font-bold text-lg pb-2">Necessidades do pet</h4>
+  <div class="bg-primary p-2 rounded-sm my-3">
+        <h4 class="font-bold text-lg pb-2 text-white">Necessidades do pet</h4>
         <div class="flex flex-wrap gap-2">
-          <span v-for="(value, key) in (currentPet?.needs || {})" :key="key">
-            <span class="need-tag" v-if="value && String(key) !== 'id'"> {{ formatNeedKey(key) }}</span>
-          </span>
+          <span v-for="label in needLabels" :key="label" class="need-tag">{{ label }}</span>
         </div>
       </div>
     </div>
     
     <!-- Botões de like/dislike -->
-    <div v-if="!isLoading && !isReloading && currentPet" class="buttons-container flex justify-center gap-10 pb-24 mb-4">
+  <div v-if="!isLoading && !isReloading && currentPet" class="buttons-container flex justify-center gap-10 pb-24 mb-4 mt-6 sm:mt-8">
       <button @click="dislike" class="bg-red-500 shadow-md/40 rounded-full p-4">
         <X class="text-white w-8 h-8" />
       </button>
@@ -471,6 +469,15 @@ const formatNeedKey = (key: string): string => {
 
 const router = useRouter();
 
+// Lista de necessidades formatadas, somente as ativas
+const needLabels = computed(() => {
+  const needs = (currentPet.value as any)?.needs as Record<string, any> | undefined;
+  if (!needs) return [] as string[];
+  return Object.entries(needs)
+    .filter(([k, v]) => k !== 'id' && !!v)
+    .map(([k]) => formatNeedKey(k));
+});
+
 onBeforeMount(async () => {
   try {
     isLoading.value = true;
@@ -528,15 +535,14 @@ onBeforeMount(async () => {
 </style>
 <style scoped>
 .need-tag {
-  background-color: #1d527e;
-  color: #fff;
+  background-color: rgba(255, 255, 255, 0.9);
+  color: #1d527e;
   border-radius: 0.75rem;
-  padding: 0.25rem 0;
-  width: 180px;
+  padding: 0.25rem 0.5rem;
   text-align: center;
   display: inline-block;
-  font-size: 0.6rem;
-  margin: 0.25rem 0;
+  font-size: 0.7rem;
+  font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
