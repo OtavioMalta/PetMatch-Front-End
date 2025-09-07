@@ -93,48 +93,49 @@
         </div>
         <div>
           <p class="font-medium">Histórico médico</p>
-          <p class="text-sm">
-            {{ (!pet?.info?.medicalHistory || pet?.info?.medicalHistory === 'string') ? 'Nenhum' : pet?.info?.medicalHistory }}
-          </p>
-        </div>
-        <div>
-          <p class="font-medium">Condições</p>
-          <div class="text-sm">
-            <template v-if="conditionsList.length > 0">
-              <ul class="list-disc ml-5 space-y-1">
-                <li v-for="(cond, idx) in conditionsList" :key="idx">{{ cond }}</li>
-              </ul>
-            </template>
-            <template v-else>
-              <span>-</span>
-            </template>
-          </div>
-        </div>
-      </div>
-      <!-- ...existing code... -->
-      <div class="px-5 py-3">
-        <h3 class="text-xl font-bold mb-3">Usuários que deram match</h3>
-        <div v-if="isLoadingMatches" class="animate-pulse flex flex-col gap-3">
-          <div class="flex gap-3">
-            <div class="w-16 h-16 rounded-full bg-gray-300"></div>
-            <div class="flex-1 flex flex-col gap-1">
-              <div class="h-4 bg-gray-300 rounded w-3/4"></div>
-              <div class="h-4 bg-gray-300 rounded w-full"></div>
+
+          <template>
+            <div class="min-h-screen flex flex-col bg-gray-100">
+              <HeaderComponent />
+              <div class="flex-1 flex flex-col items-center justify-start pt-8 pb-24">
+                <div v-if="isLoading" class="fixed inset-0 flex flex-col items-center justify-center bg-gray-100 bg-opacity-80 z-50">
+                  <svg class="animate-spin h-8 w-8 text-blue-600 mb-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+                  </svg>
+                  <span class="text-gray-600">Os dados estão sendo carregados...</span>
+                </div>
+                <div v-else class="w-full max-w-2xl mx-auto bg-gray-100 rounded-lg p-6 shadow flex flex-col items-center">
+                  <!-- Detalhes do pet -->
+                  <h2 class="text-2xl font-bold mb-4">Detalhes do Pet</h2>
+            <img :src="pet?.photo || '/public/petmatchlogo.png'" alt="Foto do pet" class="w-24 h-24 rounded-full object-cover mb-2" />
+                  <div class="text-xl font-semibold">{{ pet?.name }}</div>
+            <div class="text-gray-600 mb-4">{{ pet?.type }} - {{ pet?.race }}</div>
+                  <div class="w-full text-left">
+                    <div class="mb-2"><span class="font-semibold">Descrição</span><br>{{ pet?.description }}</div>
+                    <div class="mb-2"><span class="font-semibold">Espécie</span><br>{{ pet?.type }}</div>
+                    <div class="mb-2"><span class="font-semibold">Raça</span><br>{{ pet?.race }}</div>
+                    <div class="mb-2"><span class="font-semibold">Tamanho</span><br>{{ pet?.size }}</div>
+                    <div class="mb-2"><span class="font-semibold">Peso</span><br>{{ pet?.weight }}</div>
+                    <div class="mb-2"><span class="font-semibold">Idade</span><br>{{ pet?.age }}</div>
+                    <div class="mb-2"><span class="font-semibold">Cor</span><br>{{ pet?.color }}</div>
+                    <div class="mb-2"><span class="font-semibold">Sexo</span><br>{{ pet?.gender }}</div>
+                    <div class="mb-2"><span class="font-semibold">Histórico Médico</span><br>{{ pet?.medical_history && pet?.medical_history !== 'string' ? pet?.medical_history : 'Nenhum' }}</div>
+                  </div>
+                  <!-- ... outros detalhes ... -->
+                  <!-- Matchs -->
+                  <div class="w-full mt-8">
+                    <h3 class="text-lg font-bold mb-2">Matchs</h3>
+                    <div v-if="matches && matches.length === 0" class="text-gray-500 pb-8">Nenhum usuário encontrou este pet ainda</div>
+                    <div v-else>
+                      <!-- ...cards de matchs... -->
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <NavBarComponent class="fixed bottom-0 left-0 w-full" />
             </div>
-          </div>
-          <div class="flex gap-3">
-            <div class="w-16 h-16 rounded-full bg-gray-300"></div>
-            <div class="flex-1 flex flex-col gap-1">
-              <div class="h-4 bg-gray-300 rounded w-3/4"></div>
-              <div class="h-4 bg-gray-300 rounded w-full"></div>
-            </div>
-          </div>
-        </div>
-        <div v-else-if="petMatches.length === 0" class="text-center text-sm text-muted-foreground py-5">
-          Nenhum usuário encontrou este pet ainda.
-        </div>
-        <div v-else class="grid grid-cols-1 gap-4">
-          <!-- ...existing code... -->
+          </template>
           <div v-for="match in sortedPetMatches" :key="match.id" class="bg-primary text-white rounded-lg p-4 flex flex-col gap-2">
             <div class="flex gap-3">
               <div class="flex flex-col items-center">
