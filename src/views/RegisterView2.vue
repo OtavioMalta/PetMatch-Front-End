@@ -438,7 +438,7 @@ import {
 } from "@/components/ui/select";
 
 import type { CustomerDTO } from "@/http/customer";
-import { registerGuardianDefinitive, registerGuardianTemporary, buildGuardianDefinitivePayload, buildGuardianTemporaryPayload, checkEmailExists, checkCpfExists } from "@/http/customer";
+import { registerGuardianDefinitive, buildGuardianDefinitivePayload, checkEmailExists, checkCpfExists } from "@/http/customer";
 import CheckboxField from "@/components/CheckboxField.vue";
 import { fetchAddressByCEP, validateCEP } from "@/lib/cep";
 import { brazilianStates } from "@/lib/states";
@@ -827,19 +827,11 @@ const registerCustomer = async () => {
   try {
     let data, response;
     
-    if (selectedUserType.value === 'temporary') {
-      // Usuário temporário - usa endpoint guardian-temporary
-      data = buildGuardianTemporaryPayload(form);
-      console.log("Enviando dados para cadastro guardian-temporary:", data);
-      response = await registerGuardianTemporary(data);
-      console.log("Guardian-temporary cadastrado com sucesso:", response);
-    } else {
-      // Usuário adotante - usa endpoint guardian-definitive
-      data = buildGuardianDefinitivePayload(form);
-      console.log("Enviando dados para cadastro guardian-definitive:", data);
-      response = await registerGuardianDefinitive(data);
-      console.log("Guardian-definitive cadastrado com sucesso:", response);
-    }
+  // Ambos os tipos de usuário usam o mesmo endpoint (guardian-definitive)
+  data = buildGuardianDefinitivePayload(form);
+  console.log("Enviando dados para cadastro (endpoint unificado guardian-definitive):", data);
+  response = await registerGuardianDefinitive(data);
+  console.log("Usuário cadastrado com sucesso:", response);
     
     // Redireciona para a tela de login
     alert("Usuário cadastrado com sucesso! Faça login para continuar.");
@@ -862,18 +854,10 @@ const submitRegistration = async () => {
     isLoading.value = true;
     try {
       let data, response;
-      
-      if (selectedUserType.value === 'temporary') {
-        // Usuário temporário - usa endpoint guardian-temporary
-        data = buildGuardianTemporaryPayload(form);
-        response = await registerGuardianTemporary(data);
-        console.log('Guardian-temporary cadastrado OK:', response);
-      } else {
-        // Usuário adotante - usa endpoint guardian-definitive
-        data = buildGuardianDefinitivePayload(form);
-        response = await registerGuardianDefinitive(data);
-        console.log('Guardian-definitive cadastrado OK:', response);
-      }
+  // Ambos os tipos de usuário usam o mesmo endpoint (guardian-definitive)
+  data = buildGuardianDefinitivePayload(form);
+  response = await registerGuardianDefinitive(data);
+  console.log('Cadastro (endpoint unificado guardian-definitive) OK:', response);
       
       alert('Cadastro concluído com sucesso!');
       router.push('/login');
@@ -886,13 +870,8 @@ const submitRegistration = async () => {
   };
 
   const handlePrimaryAction = async () => {
-    // Se for tutor temporário, finaliza no passo 3 (Foto e Bio)
-    if (currentRegisterStep.value === 3 && selectedUserType.value === 'temporary') {
-      await submitRegistration();
-      return;
-    }
-    // Se for adotante, finaliza no passo 5; nos demais passos, avança
-    if (selectedUserType.value === 'adopter' && currentRegisterStep.value === 5) {
+    // Com endpoint unificado, ambos finalizam no passo 5
+    if (currentRegisterStep.value === 5) {
       await submitRegistration();
       return;
     }
