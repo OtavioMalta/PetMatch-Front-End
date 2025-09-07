@@ -121,21 +121,21 @@
       <div v-else-if="petMatches.length === 0" class="text-center text-sm text-muted-foreground py-5">
         Nenhum usuário encontrou este pet ainda.
       </div>
-      <div v-else class="grid grid-cols-1 gap-4">
-  <div v-for="match in sortedPetMatches" :key="match.id" class="bg-card rounded-lg p-4 flex flex-col gap-2">
+    <div v-else class="grid grid-cols-1 gap-4">
+  <div v-for="match in sortedPetMatches" :key="match.id" class="bg-primary text-white rounded-lg p-4 flex flex-col gap-2">
           <div class="flex gap-3">
             <div class="flex flex-col items-center">
-              <img :src="getImageUrl(match.user.photo)" alt="Foto do usuário" class="w-16 h-16 rounded-full object-cover ring-2 ring-primary" />
-              <div class="mt-1 text-[11px] sm:text-xs font-semibold px-2 py-0.5 rounded-full select-none" :style="compatibilityStyle(match.compatibility)">
+              <img :src="getImageUrl(match.user.photo)" alt="Foto do usuário" class="w-16 h-16 rounded-full object-cover ring-2 ring-white/70" />
+        <div class="mt-1 text-[11px] sm:text-xs font-semibold px-2 py-0.5 rounded-full select-none bg-white text-primary">
                 {{ formatCompatibility(match.compatibility) }}
               </div>
             </div>
             <div class="flex-1 flex flex-col justify-center">
               <p class="text-lg font-semibold">{{ match.user.name }}</p>
-              <p class="text-sm text-muted-foreground">{{ match.user.bio }}</p>
+        <p class="text-sm text-white/90">{{ match.user.bio }}</p>
               <div class="mt-1 flex items-center gap-2">
                 <button
-                  class="p-2 rounded-lg bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 disabled:pointer-events-none"
+                  class="p-2 rounded-lg bg-white text-primary hover:bg-white/90 disabled:opacity-50 disabled:pointer-events-none"
                   :disabled="!match.user?.phone"
                   @click="callUser(match.user?.phone)"
                   title="Ligar"
@@ -144,11 +144,11 @@
                   <Phone class="h-4 w-4" />
                 </button>
                 <template v-if="match.user?.phone">
-                  <a :href="`tel:${sanitizePhone(match.user.phone)}`" class="text-sm text-primary hover:underline select-text break-all">
+          <a :href="`tel:${sanitizePhone(match.user.phone)}`" class="text-sm text-white hover:underline select-text break-all">
                     {{ match.user.phone }}
                   </a>
                 </template>
-                <span v-else class="text-sm text-muted-foreground">-</span>
+                <span v-else class="text-sm text-white/70">-</span>
               </div>
             </div>
           </div>
@@ -350,38 +350,11 @@ function callUser(phone?: string) {
   window.location.href = `tel:${sanitizePhone(phone)}`;
 }
 
-function normalizeCompatibility(value?: number) {
-  if (value == null || Number.isNaN(value)) return 0;
-  let v = value;
-  // aceita 0-1 ou 0-100
-  if (v > 1) v = v / 100;
-  if (v < 0) v = 0;
-  if (v > 1) v = 1;
-  return v;
-}
-
 function formatCompatibility(value?: number) {
   if (value == null || Number.isNaN(value)) return '--';
   let v = value;
   if (v <= 1) v = v * 100; // aceita escala 0-1
   v = Math.max(0, Math.min(100, v));
   return String(Math.round(v));
-}
-
-function compatibilityStyle(value?: number) {
-  const t = normalizeCompatibility(value);
-  // Cor base da marca #1d527e (29, 82, 126)
-  const br = 29, bg = 82, bb = 126;
-  // Mix do branco com a cor da marca conforme t (0 -> branco; 1 -> marca)
-  const r = Math.round(255 * (1 - t) + br * t);
-  const g = Math.round(255 * (1 - t) + bg * t);
-  const b = Math.round(255 * (1 - t) + bb * t);
-  const text = `rgb(${r}, ${g}, ${b})`;
-  const alpha = Math.max(0.08, 0.15 * t);
-  const bgCol = `rgba(${r}, ${g}, ${b}, ${alpha})`;
-  return {
-    color: text,
-    backgroundColor: bgCol,
-  } as Record<string, string>;
 }
 </script>

@@ -20,8 +20,13 @@
 				</template>
 				<template v-else>
 					<div class="grid grid-cols-1 gap-3">
-						<div v-for="pet in pets" :key="pet.id" class="flex items-center gap-3 p-2 rounded-lg bg-gray-100 cursor-pointer hover:bg-gray-200 transition" @click="openPetDetail(pet.id)">
-							<img v-if="pet.photo" :src="getImageUrl(pet.photo)" alt="Foto do pet" class="w-12 h-12 rounded-full object-cover" />
+						<div
+							v-for="pet in pets"
+							:key="pet.id"
+							class="flex items-center gap-3 p-3 rounded-lg bg-primary text-white cursor-pointer hover:brightness-110 transition"
+							@click="openPetDetail(pet.id)"
+						>
+							<img v-if="pet.photo" :src="getImageUrl(pet.photo)" alt="Foto do pet" class="w-12 h-12 rounded-full object-cover ring-2 ring-white/70" />
 							<div>
 								<p class="font-semibold">{{ pet.name }}</p>
 							</div>
@@ -42,15 +47,19 @@
 				</template>
 				<template v-else>
 					<div class="grid grid-cols-1 gap-3">
-						<div v-for="match in sortedMatches" :key="match.id" class="relative flex items-center gap-3 p-2 rounded-lg bg-gray-100 cursor-pointer hover:bg-gray-200 transition" @click="goToMatchDetail(match.id)">
-							<div class="absolute top-2 right-2 text-[11px] sm:text-xs font-semibold px-2 py-0.5 rounded-full select-none"
-								 :style="compatibilityStyle(match.compatibility)">
+						<div
+							v-for="match in sortedMatches"
+							:key="match.id"
+							class="relative flex items-center gap-3 p-3 rounded-lg bg-primary text-white cursor-pointer hover:brightness-110 transition"
+							@click="goToMatchDetail(match.id)"
+						>
+							<div class="absolute top-2 right-2 text-[11px] sm:text-xs font-semibold px-2 py-0.5 rounded-full select-none bg-white text-primary">
 								{{ formatCompatibility(match.compatibility) }}
 							</div>
-							<img v-if="match.pet.photo" :src="getImageUrl(match.pet.photo)" alt="Foto do pet" class="w-12 h-12 rounded-full object-cover" />
+							<img v-if="match.pet.photo" :src="getImageUrl(match.pet.photo)" alt="Foto do pet" class="w-12 h-12 rounded-full object-cover ring-2 ring-white/70" />
 							<div>
 								<p class="font-semibold">{{ match.pet.name }}</p>
-								<p class="text-sm text-muted-foreground">{{ match.pet.bio }}</p>
+								<p class="text-sm text-white/90">{{ match.pet.bio }}</p>
 							</div>
 						</div>
 					</div>
@@ -127,38 +136,11 @@ const addPet = async () => {
 	await router.push('/register-pet');
 };
 
-function normalizeCompatibility(value?: number) {
-	if (value == null || Number.isNaN(value)) return 0;
-	let v = value;
-	// aceita 0-1 ou 0-100
-	if (v > 1) v = v / 100;
-	if (v < 0) v = 0;
-	if (v > 1) v = 1;
-	return v;
-}
-
 function formatCompatibility(value?: number) {
 	if (value == null || Number.isNaN(value)) return '--';
 	let v = value;
 	if (v <= 1) v = v * 100; // aceita escala 0-1
 	v = Math.max(0, Math.min(100, v));
 	return String(Math.round(v));
-}
-
-function compatibilityStyle(value?: number) {
-	const t = normalizeCompatibility(value);
-	// Cor base da marca #1d527e (29, 82, 126)
-	const br = 29, bg = 82, bb = 126;
-	// Faz um mix do branco com a cor da marca conforme o t (0 -> branco; 1 -> marca)
-	const r = Math.round(255 * (1 - t) + br * t);
-	const g = Math.round(255 * (1 - t) + bg * t);
-	const b = Math.round(255 * (1 - t) + bb * t);
-	const text = `rgb(${r}, ${g}, ${b})`;
-	const alpha = Math.max(0.08, 0.15 * t);
-	const bgCol = `rgba(${r}, ${g}, ${b}, ${alpha})`;
-	return {
-		color: text,
-		backgroundColor: bgCol,
-	} as Record<string, string>;
 }
 </script>

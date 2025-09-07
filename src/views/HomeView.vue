@@ -1,10 +1,10 @@
 <template>
-  <div class="flex flex-col h-full">
+  <div class="flex flex-col min-h-screen overflow-x-hidden overflow-y-auto pb-24 md:pb-28">
 
     <HeaderComponent :show-notifications="false" />
 
     <!-- Pet Card -->
-    <div class="flex-1 flex items-center justify-center relative px-4 pt-8">
+  <div class="flex-1 flex items-start justify-center relative px-4 pt-2 md:pt-3">
       <!-- Loading Indicator -->
       <div v-if="isLoading" class="flex flex-col items-center justify-center space-y-4">
         <div class="animate-spin rounded-full h-16 w-16 border-b-2 border-primary"></div>
@@ -21,7 +21,7 @@
       
       <!-- Pet Card Content -->
       <div v-else-if="currentPet"
-        class="relative w-full max-w-xs md:max-w-sm lg:max-w-md xl:max-w-lg h-auto aspect-[4/5] px-1 bg-transparent rounded-lg shadow-lg overflow-hidden flex flex-col items-center touch-none select-none"
+        class="relative mt-2 md:mt-3 mb-2 md:mb-3 aspect-[4/5] h-[64vh] md:h-[66vh] lg:h-[68vh] px-1 bg-transparent rounded-lg shadow-lg overflow-hidden flex flex-col items-center touch-none select-none"
         :style="cardStyle" @mousedown="startDrag" @mousemove="onDrag" @mouseup="endDrag" @mouseleave="endDrag"
         @touchstart="startDrag" @touchmove="onDrag" @touchend="endDrag" @click="nextImage">
         <!-- Progress Bars -->
@@ -34,7 +34,7 @@
         </div>
 
         <!-- Pet Image -->
-        <img v-if="currentPet?.info?.photos?.length" :src="getImageUrl(currentPet.info.photos[currentImageIndex])" alt="Pet" class="w-full h-full object-cover pointer-events-none" />
+  <img v-if="currentPet?.info?.photos?.length" :src="getImageUrl(currentPet.info.photos[currentImageIndex])" alt="Pet" class="w-full h-full object-cover pointer-events-none select-none" draggable="false" />
 
     <!-- Pet Name and Description on primary background -->
     <div class="absolute bottom-0 left-0 right-0 bg-primary p-3 rounded-t-lg">
@@ -86,8 +86,8 @@
     </div>
 
     <!-- Informações detalhadas do pet -->
-    <div v-if="!isLoading && currentPet && showDetailedPetInformations" class="mx-4 mb-4">
-      <div class="bg-primary p-2 rounded-sm my-3">
+  <div v-if="!isLoading && currentPet && showDetailedPetInformations" class="mx-4 mb-32 md:mb-36">
+      <div class="bg-primary p-2 rounded-sm my-2">
         <h4 class="font-bold text-lg text-white">Informações básicas</h4>
   <p><span class="font-bold text-white/90">Tamanho: </span><span class="text-white/90">{{ formatSize(currentPet?.size) }}</span></p>
   <p><span class="font-bold text-white/90">Peso: </span><span class="text-white/90">{{ currentPet?.weight }} Kg</span></p>
@@ -95,12 +95,12 @@
   <p><span class="font-bold text-white/90">Cor: </span><span class="text-white/90">{{ currentPet?.color }}</span></p>
       </div>
 
-  <div class="bg-primary p-2 rounded-sm my-3">
+  <div class="bg-primary p-2 rounded-sm my-2">
         <h4 class="font-bold text-lg text-white">Descrição</h4>
         <p class="text-white/90">{{ currentPet?.info?.description }}</p>
       </div>
 
-  <div class="bg-primary p-2 rounded-sm my-3">
+  <div class="bg-primary p-2 rounded-sm my-2">
         <h4 class="font-bold text-lg text-white">Informações Médicas e comportamentais</h4>
   <p><span class="font-bold text-white/90">Histórico médico: </span><span class="text-white/90">{{ currentPet?.info?.medicalHistory || 'Não informado' }}</span></p>
   <p><span class="font-bold text-white/90">Vacinado: </span><span class="text-white/90">{{ formatBoolean(currentPet?.info?.vaccinated) }}</span></p>
@@ -111,7 +111,7 @@
   <p><span class="font-bold text-white/90">Nível de atividade: </span><span class="text-white/90">{{ formatActivityLevel(currentPet?.info?.activityLevel) }}</span></p>
       </div>
 
-  <div class="bg-primary p-2 rounded-sm my-3">
+  <div class="bg-primary p-2 rounded-sm my-2">
         <h4 class="font-bold text-lg pb-2 text-white">Necessidades do pet</h4>
         <div class="flex flex-wrap gap-2">
           <span v-for="label in needLabels" :key="label" class="need-tag">{{ label }}</span>
@@ -120,7 +120,7 @@
     </div>
     
     <!-- Botões de like/dislike -->
-  <div v-if="!isLoading && !isReloading && currentPet" class="buttons-container flex justify-center gap-10 pb-24 mb-4 mt-6 sm:mt-8">
+  <div v-if="!isLoading && !isReloading && currentPet" class="buttons-container fixed left-1/2 -translate-x-1/2 bottom-12 md:bottom-16 flex justify-center gap-10 z-40">
       <button @click="dislike" class="bg-red-500 shadow-md/40 rounded-full p-4">
         <X class="text-white w-8 h-8" />
       </button>
@@ -179,11 +179,11 @@ function endDrag() {
   if (!isDragging.value) return;
 
   if (dragX.value > 100) {
-    swipeLabel.value = 'Interessado';
-    animateSwipe('right');
+    // Swipe right = like (send decision + animate)
+    like();
   } else if (dragX.value < -100) {
-    swipeLabel.value = 'Passo';
-    animateSwipe('left');
+    // Swipe left = dislike (send decision + animate)
+    dislike();
   } else {
     resetDrag();
   }
@@ -527,11 +527,7 @@ onBeforeMount(async () => {
   right: 0 !important;
 }
 
-/* Garantir que os botões mantenham posicionamento estável */
-.buttons-container {
-  position: relative;
-  z-index: 10;
-}
+/* Espaçamentos e camadas controlados pelas classes utilitárias (Tailwind) */
 </style>
 <style scoped>
 .need-tag {

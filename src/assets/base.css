@@ -1,3 +1,10 @@
-body {
-  width: 100vw;
+html, body, #app {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+/* Optional: ensure smooth layout */
+*, *::before, *::after {
+  box-sizing: border-box;
 }

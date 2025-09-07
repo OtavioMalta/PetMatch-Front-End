@@ -71,15 +71,15 @@
       
       <div class="px-0 py-3">
         <h3 class="text-xl font-bold mb-3">Tutor Temporário</h3>
-        <div class="bg-card rounded-lg p-4 flex flex-col gap-2">
+        <div class="bg-primary text-white rounded-lg p-4 flex flex-col gap-2">
           <div class="flex gap-3">
-            <img :src="getImageUrl(matchDetail.guardianTemporary?.photo)" alt="Foto do tutor" class="w-16 h-16 rounded-full object-cover" />
+            <img :src="getImageUrl(matchDetail.guardianTemporary?.photo)" alt="Foto do tutor" class="w-16 h-16 rounded-full object-cover ring-2 ring-white/70" />
             <div class="flex-1 flex flex-col justify-center">
               <p class="text-lg font-semibold">{{ matchDetail.guardianTemporary?.name || '-' }}</p>
-              <p class="text-sm text-muted-foreground">{{ matchDetail.guardianTemporary?.bio || '-' }}</p>
+              <p class="text-sm text-white/90">{{ matchDetail.guardianTemporary?.bio || '-' }}</p>
               <div class="mt-1 flex items-center gap-2">
                 <button
-                  class="p-2 rounded-lg bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 disabled:pointer-events-none"
+                  class="p-2 rounded-lg bg-white text-primary hover:bg-white/90 disabled:opacity-50 disabled:pointer-events-none"
                   :disabled="!hasPhone"
                   @click="callGuardian"
                   title="Ligar"
@@ -89,12 +89,12 @@
                 </button>
                 <a
                   v-if="hasPhone"
-                  class="text-sm text-primary hover:underline select-text break-all"
+                  class="text-sm text-white hover:underline select-text break-all"
                   :href="`tel:${sanitizedPhone}`"
                 >
                   {{ matchDetail.guardianTemporary?.phone }}
                 </a>
-                <span v-else class="text-sm text-muted-foreground">-</span>
+                <span v-else class="text-sm text-white/70">-</span>
               </div>
             </div>
           </div>
